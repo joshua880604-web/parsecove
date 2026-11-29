@@ -124,7 +124,7 @@ with sync_playwright() as p:
     # Both entry points are discoverable through the site directory and search.
     page.goto(BASE + '/')
     page.locator('#tool-filter').fill('rem')
-    expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(2)
+    expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(3)
     page.locator('.search-trigger').click()
     page.locator('#global-search').fill('REM to PX')
     expect(page.locator('#search-list a:visible')).to_have_count(1)

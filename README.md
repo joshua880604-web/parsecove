@@ -1,6 +1,6 @@
 # ParseCove
 
-A browser-local developer toolbox with twenty-three statically generated pages. Try it at [parsecove.com](https://parsecove.com/).
+A browser-local developer toolbox with 16 tools, 6 guides and 2 task collections across 28 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
 ## Use the tools
 
@@ -9,6 +9,7 @@ A browser-local developer toolbox with twenty-three statically generated pages. 
 | [Unix timestamp converter](https://parsecove.com/unix-timestamp-converter/) | Convert seconds or milliseconds to dates, convert timezone-explicit dates to timestamps, and check current Unix time. |
 | [PX to REM converter](https://parsecove.com/px-to-rem/) | Convert PX to REM or REM to PX with a custom root font size, including lists of values. |
 | [REM to PX converter](https://parsecove.com/rem-to-px/) | Start with REM values, set the computed root font size, and copy or download pixel results as CSV. |
+| [CSS clamp font-size generator](https://parsecove.com/css-clamp-generator/) | Set two font sizes and viewport widths, copy fluid CSS in px or rem, and inspect an isolated viewport at different root sizes. |
 | [Base64 decoder and encoder](https://parsecove.com/base64/) | Decode UTF-8 text or encode it using standard Base64 or Base64URL, with explicit padding controls and validation. |
 | [Base64URL decoder and encoder](https://parsecove.com/base64url-decode/) | Decode the URL-safe alphabet as UTF-8 text or hex, encode with optional padding, compare standard Base64 and download original bytes. |
 | [Base64 to image converter](https://parsecove.com/base64-to-image/) | Preview PNG, JPEG, GIF or WebP bytes and download the original image, or encode a local image as Base64. |
@@ -17,6 +18,8 @@ A browser-local developer toolbox with twenty-three statically generated pages. 
 The toolbox also includes [HEX to RGB](https://parsecove.com/hex-to-rgb/) with explicit alpha-byte rounding, [JSON unescape / escape](https://parsecove.com/json-unescape/) with separate string formats and one-layer decoding, and [HEX to text](https://parsecove.com/hex-to-text/) with strict UTF-8 and original-byte downloads.
 
 The tools are free to use without an account. Conversion inputs are processed in your browser; they are not uploaded to a conversion API. Supported formats, size limits and validation rules are documented on each tool page and below.
+
+The CSS clamp generator uses explicit reference-root and viewport assumptions, sorted size bounds for decreasing type, and up to 10 decimal places in the copied expression. Its preview has a real isolated CSS viewport, visually scaled to fit; changing the preview root freezes the generated CSS to show shifted rem breakpoints. `node --test tests/clamp.test.mjs` checks the model; `python3 tests/clamp.py` verifies the generated syntax in Chromium, clipboard, root changes, validation, navigation and responsive controls. Browser UI zoom and accessibility of a consuming layout require separate checks.
 
 ## Read the guides
 

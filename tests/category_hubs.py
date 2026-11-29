@@ -12,7 +12,7 @@ OUT=Path('/workspace/work/parsecove-hubs-qa');OUT.mkdir(exist_ok=True)
 F=json.loads((ROOT/'collection-fixtures.json').read_text())
 TASKS={
  'data-format-tools':{'format':'json-minify','yaml':'yaml-to-json','csv':'csv-to-json','compare':'json-compare','string':'json-unescape'},
- 'css-tools':{'px':'px-to-rem','rem':'rem-to-px','rgb':'hex-to-rgb','alpha':'hex-to-rgba'},
+ 'css-tools':{'px':'px-to-rem','rem':'rem-to-px','fluid':'css-clamp-generator','rgb':'hex-to-rgb','alpha':'hex-to-rgba'},
 }
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
@@ -74,8 +74,8 @@ with sync_playwright() as p:
  assert rendered=={'at16':'24px','at20':'30px','color':F['alpha']['rgba']},rendered
  # Guide navigation supports returning to a collection without changing article URLs.
  for route,target in [('guides/yaml-vs-json','data-format-tools'),('guides/json-double-encoding','data-format-tools'),('guides/rem-vs-em','css-tools')]:
-  page.goto(BASE+'/'+route+'/');expect(page.locator('.hub-guide-callout a')).to_have_attribute('href','/'+target+'/')
-  page.locator('.hub-guide-callout a').click();expect(page).to_have_url(BASE+'/'+target+'/')
+  page.goto(BASE+'/'+route+'/');expect(page.locator('.hub-guide-callout a[href="/'+target+'/"]')).to_have_attribute('href','/'+target+'/')
+  page.locator('.hub-guide-callout a[href="/'+target+'/"]').click();expect(page).to_have_url(BASE+'/'+target+'/')
  layouts=[]
  for width in [320,390,768,1024,1440]:
   page.set_viewport_size({'width':width,'height':900})
@@ -131,8 +131,8 @@ for file,doc in docs.items():
   else:assert (dist/key).is_file(),(file,href)
   checks+=1
 urls=[n.text for n in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==27 and len(docs)==28
+assert len(urls)==len(set(urls))==28 and len(docs)==29
 assert all(v==1 for v in Counter(p.name for key,p in docs.items() if key!='404.html').values())
 assert all(v==1 for v in Counter(p.description for key,p in docs.items() if key!='404.html').values())
-result={'task_destinations':9,'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'clipboard_examples':8,'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
+result={'task_destinations':10,'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'clipboard_examples':8,'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))

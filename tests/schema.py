@@ -56,7 +56,7 @@ for file in (ROOT/'dist').rglob('*.html'):
     doc=Document();doc.feed(file.read_text());docs[file.relative_to(ROOT/'dist').as_posix()]=doc
 sitemap={n.text for n in ET.parse(ROOT/'dist/sitemap.xml').findall('.//{*}loc')}
 indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap}
-assert len(indexed)==len(sitemap)==27
+assert len(indexed)==len(sitemap)==28
 assert not docs['404.html'].schemas
 definitions={};counts=Counter();references=[];rows=[]
 for file,doc in indexed.items():
@@ -128,16 +128,16 @@ for file,doc in indexed.items():
         assert len(breadcrumbs[0]['itemListElement'])==3
     rows.append({'url':doc.canonical,'types':[n['@type'] for n in graph]})
 for file,identifier in references:assert identifier in definitions,(file,'unresolved entity reference',identifier)
-for file,expected_count in [('index.html',15),('guides/index.html',6),('data-format-tools/index.html',5),('css-tools/index.html',4)]:
+for file,expected_count in [('index.html',16),('guides/index.html',6),('data-format-tools/index.html',5),('css-tools/index.html',5)]:
     doc=indexed[file];local={x['@id']:x for x in doc.schemas[0]['@graph']}
     listing=local[local[doc.canonical+'#webpage']['mainEntity']['@id']]
     items=listing['itemListElement'];cards=doc.guides if file=='guides/index.html' else doc.tools
     assert listing['@type']=='ItemList' and listing['numberOfItems']==len(items)==expected_count
     assert [(x['name'],x['url']) for x in items]==[(x['name'],x['url']) for x in cards]
     assert [x['position'] for x in items]==list(range(1,expected_count+1))
-assert counts['Organization']==counts['WebSite']==counts['ImageObject']==27
-assert counts['WebApplication']==counts['Offer']==15
-assert counts['TechArticle']==6 and counts['BreadcrumbList']==26 and counts['ItemList']==4
+assert counts['Organization']==counts['WebSite']==counts['ImageObject']==28
+assert counts['WebApplication']==counts['Offer']==16
+assert counts['TechArticle']==6 and counts['BreadcrumbList']==27 and counts['ItemList']==4
 assert counts['AboutPage']==1 and counts['CollectionPage']==3
 svg=ET.parse(ROOT/'dist/assets/parsecove-logo.svg').getroot()
 assert svg.attrib['width']==svg.attrib['height']=='512' and svg.attrib['viewBox']=='0 0 64 64'
@@ -149,6 +149,6 @@ danger={'@context':'https://schema.org','@type':'WebPage','name':'</script><scri
 encoded=schema_script(danger)
 assert encoded.count('</script>')==1 and encoded.count('<script')==1
 roundtrip=Document();roundtrip.feed(encoded);assert roundtrip.schemas==[danger]
-report={'indexed_pages':len(indexed),'entities_by_type':dict(counts),'resolved_references':len(references),'tool_prices':'15 genuine zero-priced offers','directory_order_matches_visible_cards':True,'logo_dimensions':[512,512],'error_page_excluded':True,'syntax_metadata_and_cross_page_links':'passed','google_rich_results':'not certified by local checks','pages':sorted(rows,key=lambda x:x['url'])}
+report={'indexed_pages':len(indexed),'entities_by_type':dict(counts),'resolved_references':len(references),'tool_prices':'16 genuine zero-priced offers','directory_order_matches_visible_cards':True,'logo_dimensions':[512,512],'error_page_excluded':True,'syntax_metadata_and_cross_page_links':'passed','google_rich_results':'not certified by local checks','pages':sorted(rows,key=lambda x:x['url'])}
 (OUT/'schema-report.json').write_text(json.dumps(report,indent=2))
 print(json.dumps({k:v for k,v in report.items() if k!='pages'},indent=2))

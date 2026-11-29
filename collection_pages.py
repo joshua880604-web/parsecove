@@ -16,14 +16,15 @@ HUBS = [
          {'id':'compare','label':'Compare values in two JSON documents','tool':'json-compare','reason':'Find added, removed and changed values by path, ignoring object display order.','rule':'Arrays compare by index; number values compare exactly. The report has bounded previews and is not an automatic patch.'},
          {'id':'string','label':'Decode one known JSON string layer','tool':'json-unescape','reason':'Unescape a complete quoted JSON string or escaped string content before inspecting its resulting value.','rule':'This handles a string layer, not a whole object. It does not recursively decode every field.'},
      ]},
-    {'slug':'css-tools','label':'CSS unit & color tools','group':'CSS & layout',
-     'title':'CSS Unit & Color Converters — PX, REM, HEX & RGBA',
-     'heading':'CSS unit & color tools',
-     'description':'Choose PX/REM and HEX/RGB/RGBA converters. Compare root font-size and alpha rules, follow checked CSS examples, and find the right tool for the task.',
+    {'slug':'css-tools','label':'CSS tools','group':'CSS & layout',
+     'title':'CSS Tools — Units, Fluid Typography & Color',
+     'heading':'CSS units, fluid type & color',
+     'description':'Choose PX/REM and HEX/RGBA converters or generate fluid font-size CSS. Compare root-size, viewport and alpha rules, with complete worked examples.',
      'guides':['guides/rem-vs-em'],
      'tasks':[
          {'id':'px','label':'Convert pixel measurements to rem','tool':'px-to-rem','reason':'Use the computed root font size to convert one pixel value or a list into rem.','rule':'Enter numeric values, not a whole stylesheet. The root size is explicit; 16px is an example rather than a universal value.'},
          {'id':'rem','label':'Convert rem values back to pixels','tool':'rem-to-px','reason':'Check what a rem value becomes at a chosen root size, including batch values.','rule':'A different root changes the pixel result. em, viewport units and percentages need different reference rules.'},
+         {'id':'fluid','label':'Generate a fluid font-size rule','tool':'css-clamp-generator','reason':'Interpolate font sizes across two viewport widths, then copy a clamp() expression in px or rem.','rule':'rem output matches endpoint sizes at the reference root. Root changes can move the breakpoints; test real zoom in your layout.'},
          {'id':'rgb','label':'Read HEX channels or convert RGB back to HEX','tool':'hex-to-rgb','reason':'Inspect red, green, blue and an optional encoded alpha byte; reverse separate channel values to HEX.','rule':'An 8-digit CSS HEX value stores alpha last. Decimal alpha displayed from a byte is rounded.'},
          {'id':'alpha','label':'Add an explicit decimal opacity to HEX','tool':'hex-to-rgba','reason':'Choose opacity for a 3- or 6-digit HEX color and preview the RGBA color over light and dark backgrounds.','rule':'RGBA keeps your chosen decimal opacity. Its nearest 8-digit HEX alpha can differ slightly; an input alpha byte takes precedence.'},
      ]},
@@ -54,7 +55,8 @@ def guide_collection_link(slug):
     hub=next((h for h in HUBS if slug in h['guides']),None)
     if not hub:return ''
     label=hub['label'] if hub['slug']=='css-tools' else hub['label'].lower()
-    return f'<aside class="hub-guide-callout"><h2>Choose your next tool</h2><p>Use the <a href="/{hub["slug"]}/">{html.escape(label)} collection</a> to compare supported inputs, important assumptions and worked handoffs.</p></aside>'
+    fluid='<p>For responsive typography, use the <a href="/css-clamp-generator/">CSS clamp font-size generator</a> to set viewport endpoints and compare root-size behavior.</p>' if slug=='guides/rem-vs-em' else ''
+    return f'<aside class="hub-guide-callout"><h2>Choose your next tool</h2><p>Use the <a href="/{hub["slug"]}/">{html.escape(label)} collection</a> to compare supported inputs, important assumptions and worked handoffs.</p>{fluid}</aside>'
 
 
 def sample(title,identifier,value,copy):
@@ -107,7 +109,7 @@ def collection_pages(tools,guides,groups,card,copy,faq):
             ('What does browser-local processing mean?','The tools process your pasted values and selected files in your browser. Normal website loading still creates network requests. Input is not sent to a conversion service or put into navigation URLs. Copy and downloads happen only when you choose them.'),
         ]
         if hub['slug']=='data-format-tools':questions.append(('Can every JSON tool use the same numbers and input shape?','No. JSON layout and comparison preserve exact number tokens or decimal values; cross-format conversion applies its documented safe-number policy. JSON string decoding expects a known string layer, and JSONL output is not the same as one JSON array document.'))
-        else:questions.append(('Does this cover every CSS unit, color space or generator?','This collection covers the four linked PX/REM and HEX/RGB/RGBA workflows. It does not offer em or viewport-unit conversion, whole-stylesheet transformation, contrast testing, grid or gradient generation.'))
+        else:questions.append(('Does this cover every CSS unit, color space or generator?','This collection covers the linked PX/REM, fluid font-size and HEX/RGB/RGBA workflows. It does not offer arbitrary unit conversion, whole-stylesheet transformation, contrast testing, grid or gradient generation.'))
         body+=''.join(faq(q,a) for q,a in questions)+'</section><p class="hub-back"><a href="/">Browse the full toolbox</a></p>'
         pages.append((hub['slug'],hub['title'],hub['description'],body))
     return pages
