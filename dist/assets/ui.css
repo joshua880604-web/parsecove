@@ -452,6 +452,57 @@ dialog #global-search { min-height: 48px; font-size: 16px; }
 /* A fluid type workbench keeps the mathematical rule separate from its viewport. */
 .clamp-fields, .clamp-endpoints, .clamp-preview-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .encoding-options { padding: 20px 24px; border-bottom: 1px solid #cdd8e9; background: #fbfcff; }
+.jsonl-source-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+.jsonl-workbench #jsonl-input-mode { width: 100%; margin-bottom: 18px; }
+.jsonl-workbench .data-editor { white-space: pre; }
+.jsonl-overview { padding: 26px 24px; background: #f3f6fc; border-left: 1px solid #cdd8e9; min-width: 0; }
+.jsonl-overview h2 { font-size: 22px; margin: 10px 0 22px; }
+.jsonl-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0 0 20px; }
+.jsonl-metrics>div { background: white; border: 1px solid #cdd8e9; border-radius: 7px; padding: 12px; }
+.jsonl-metrics dt { font-size: 13px; color: #52637c; }
+.jsonl-metrics dd { margin: 6px 0 0; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.jsonl-overview #jsonl-summary { font-size: 15px; }
+.jsonl-browser, .jsonl-export { padding: 24px; border-top: 1px solid #cdd8e9; }
+.jsonl-browser h2, .jsonl-export h2 { font-size: 24px; }
+.jsonl-browser-controls { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(100px,.7fr); gap: 16px; margin: 22px 0; }
+.jsonl-browser-controls>div { min-width: 0; }
+.jsonl-workbench input, .jsonl-workbench select { width: 100%; }
+.jsonl-inspector-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 24px; }
+.jsonl-inspector-grid>div { min-width: 0; }
+.jsonl-record-table { max-height: 590px; overflow: auto; }
+.jsonl-record-table table { min-width: 560px; width: 100%; }
+.jsonl-record-table th { position: sticky; top: 0; z-index: 1; background: #edf2fb; }
+.jsonl-record-table td { vertical-align: top; padding: 10px 12px; }
+.jsonl-record-table code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.jsonl-row-button { border: 1px solid #b8c8e4; background: white; color: #244cda; padding: 7px 11px; border-radius: 5px; font-size: 14px; min-height: 36px; }
+.jsonl-row-button[aria-pressed=true] { background: #244cda; color: white; border-color: #244cda; }
+.jsonl-invalid-row { background: #fff6f3; }
+.jsonl-invalid-label { color: #a33326; font-size: 14px; font-weight: 600; }
+.jsonl-pager { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 18px; }
+.jsonl-pager span { font-size: 14px; }
+.jsonl-detail-panel h3 { font-size: 17px; line-height: 1.6; margin-bottom: 16px; }
+.jsonl-detail-panel select { margin-bottom: 16px; }
+.jsonl-detail-panel #jsonl-record { min-height: 320px; }
+.jsonl-detail-panel #jsonl-record-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.jsonl-export-options { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 20px 0; }
+.jsonl-export-options>div { min-width: 240px; flex: 0 1 430px; }
+.jsonl-export .result-head { margin-top: 24px; }
+#jsonl-format-examples table { min-width: 620px; }
+@media(max-width:1000px) {
+ .jsonl-source-grid { grid-template-columns: 1fr; }
+ .jsonl-overview { border-left: 0; border-top: 1px solid #cdd8e9; }
+ .jsonl-inspector-grid { grid-template-columns: 1fr; gap: 28px; }
+}
+@media(max-width:600px) {
+ .jsonl-browser, .jsonl-export, .jsonl-overview { padding: 20px 16px; }
+ .jsonl-browser-controls { grid-template-columns: 1fr; gap: 14px; }
+ .jsonl-metrics { gap: 8px; }
+ .jsonl-metrics>div { padding: 10px 8px; }
+ .jsonl-metrics dd { font-size: 18px; }
+ .jsonl-workbench .bench-toolbar { flex-wrap: wrap; }
+ .jsonl-workbench input, .jsonl-workbench textarea, .jsonl-workbench select { font-size: 16px; }
+ .jsonl-export-options>div { min-width: 0; width: 100%; flex-basis: 100%; }
+}
 .encoding-options>div { max-width: 600px; }
 .encoding-options select { width: 100%; }
 .encoding-workbench textarea, .uuid-workbench textarea { min-height: 250px; }

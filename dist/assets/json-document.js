@@ -12,13 +12,13 @@ export function jsonDocument(raw){
   if([1,3,7,8,9,10,11].includes(token)&&++values>LIMITS.nodes)throw Error('Document exceeds 50,000 values and fields.');
  }
  const errors=[],root=parseTree(source,errors,{allowTrailingComma:false,disallowComments:true,allowEmptyContent:false});
- if(errors.length||!root){const error=errors[0]||{offset:0,error:4};const lines=source.slice(0,error.offset).split(/\r\n|\r|\n/);throw Error(`Invalid JSON at line ${lines.length}, column ${lines.at(-1).length+1}: ${printParseErrorCode(error.error)}. Use double quotes, without comments or trailing commas.`);}
+ if(errors.length||!root){const detail=errors[0]||{offset:0,error:4};const lines=source.slice(0,detail.offset).split(/\r\n|\r|\n/);const error=Error(`Invalid JSON at line ${lines.length}, column ${lines.at(-1).length+1}: ${printParseErrorCode(detail.error)}. Use double quotes, without comments or trailing commas.`);error.offset=detail.offset;error.syntaxCode=printParseErrorCode(detail.error);throw error;}
  const budget=treeBudget();
  function check(node,level=0){
   budget(level);
   if(node.type==='object'){
    const keys=new Set();
-   for(const property of node.children||[]){budget(level+1);const key=property.children[0].value;requireUnicode(key);if(keys.has(key))throw Error(`Duplicate JSON key: ${JSON.stringify(key)}.`);keys.add(key);check(property.children[1],level+1);}
+   for(const property of node.children||[]){budget(level+1);const key=property.children[0].value;requireUnicode(key);if(keys.has(key)){const error=Error(`Duplicate JSON key: ${JSON.stringify(key)}.`);error.offset=property.children[0].offset;throw error;}keys.add(key);check(property.children[1],level+1);}
   }else if(node.type==='array'){for(const child of node.children||[])check(child,level+1);}
   else if(node.type==='string')requireUnicode(node.value);
  }

@@ -11,7 +11,7 @@ BASE=os.environ.get('PARSECOVE_TEST_URL','http://127.0.0.1:3014').rstrip('/')
 OUT=Path('/workspace/work/parsecove-hubs-qa');OUT.mkdir(exist_ok=True)
 F=json.loads((ROOT/'collection-fixtures.json').read_text())
 TASKS={
- 'data-format-tools':{'format':'json-minify','yaml':'yaml-to-json','csv':'csv-to-json','compare':'json-compare','string':'json-unescape','uuid':'uuid-generator'},
+ 'data-format-tools':{'format':'json-minify','yaml':'yaml-to-json','csv':'csv-to-json','jsonl':'jsonl-viewer','compare':'json-compare','string':'json-unescape','uuid':'uuid-generator'},
  'css-tools':{'px':'px-to-rem','rem':'rem-to-px','fluid':'css-clamp-generator','rgb':'hex-to-rgb','alpha':'hex-to-rgba'},
 }
 with sync_playwright() as p:
@@ -131,8 +131,8 @@ for file,doc in docs.items():
   else:assert (dist/key).is_file(),(file,href)
   checks+=1
 urls=[n.text for n in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==31 and len(docs)==32
+assert len(urls)==len(set(urls))==32 and len(docs)==33
 assert all(v==1 for v in Counter(p.name for key,p in docs.items() if key!='404.html').values())
 assert all(v==1 for v in Counter(p.description for key,p in docs.items() if key!='404.html').values())
-result={'task_destinations':11,'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'clipboard_examples':8,'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
+result={'task_destinations':12,'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'clipboard_examples':8,'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
