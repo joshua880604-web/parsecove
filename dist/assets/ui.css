@@ -143,6 +143,13 @@ main { max-width: 1440px; padding: 36px 40px 56px; min-height: calc(100vh - 160p
 .hub-guide-callout h2 { font-size: 22px; }
 .hub-guide-callout p { font-size: 16px; margin: 0; }
 .hub-back { margin-top: 32px; font-size: 14px; }
+.hub-image-example { display: grid; grid-template-columns: minmax(0,320px) minmax(0,1fr); gap: 24px; align-items: center; margin: 20px 0; }
+.hub-image-example img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.hub-image-example p:first-child { margin-top: 0; }
+.hub-image-payload { margin: 24px 0; }
+.hub-image-payload>summary { min-height: 44px; font-size: 16px; overflow-wrap: anywhere; }
+#representation-workflow td .button { display: block; margin-top: 12px; }
+@media(max-width:700px) { .hub-image-example { grid-template-columns: 1fr; } }
 @media(max-width:900px) {
   .hub-picker { grid-template-columns: 1fr; }
   .hub-recommendation { border-left: 0; border-top: 1px solid #d5def0; }

@@ -12,5 +12,10 @@
     "document": "{\"status\":\"ok\",\"id\":\"001\"}"
   },
   "units": {"pixels": 24, "root": 16, "rem": "1.5", "css": ".caption {\n  font-size: 1.5rem;\n}"},
-  "alpha": {"hex": "#244cda", "opacity": "0.5", "rgba": "rgba(36, 76, 218, 0.5)", "nearest_hex": "#244CDA80", "css": ".overlay {\n  background-color: rgba(36, 76, 218, 0.5);\n}"}
+  "alpha": {"hex": "#244cda", "opacity": "0.5", "rgba": "rgba(36, 76, 218, 0.5)", "nearest_hex": "#244CDA80", "css": ".overlay {\n  background-color: rgba(36, 76, 218, 0.5);\n}"},
+  "encoding": {
+    "layers": {"input":"SGVsbG8%3D", "base64":"SGVsbG8=", "text":"Hello"},
+    "representations": {"text":"A&B", "html":"A&amp;B", "url_component":"A%26B", "base64":"QSZC", "hex":"41 26 42"},
+    "image": {"path":"/assets/examples/sample.png", "mime":"image/png", "width":320, "height":180}
+  }
 }

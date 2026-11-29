@@ -66,7 +66,7 @@ with sync_playwright() as p:
     static = nojs.new_page()
     static.goto(BASE)
     expect(static.locator('.tools-grid a.tool-card:visible')).to_have_count(20)
-    expect(static.locator('.group-overview:visible')).to_have_count(2)
+    expect(static.locator('.group-overview:visible')).to_have_count(3)
     nojs.close()
 
     samples = [('', 'home'), ('csv-to-json/', 'csv'), ('hex-to-rgba/', 'rgba'),

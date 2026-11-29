@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from collections import Counter
-import json, os, xml.etree.ElementTree as ET
+import base64, json, os, xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
 BASE=os.environ.get('PARSECOVE_TEST_URL','http://127.0.0.1:3014').rstrip('/')
@@ -13,10 +13,11 @@ F=json.loads((ROOT/'collection-fixtures.json').read_text())
 TASKS={
  'data-format-tools':{'format':'json-minify','yaml':'yaml-to-json','csv':'csv-to-json','jsonl':'jsonl-viewer','compare':'json-compare','string':'json-unescape','uuid':'uuid-generator'},
  'css-tools':{'px':'px-to-rem','rem':'rem-to-px','fluid':'css-clamp-generator','rgb':'hex-to-rgb','alpha':'hex-to-rgba'},
+ 'encoding-tools':{'text':'base64','bytes':'base64url-decode','html':'html-encode-decode','url':'url-encode-decode','hex':'hex-to-text','image':'base64-to-image','image-text':'image-to-base64'},
 }
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
- context=browser.new_context(viewport={'width':1440,'height':1000},permissions=['clipboard-read','clipboard-write'])
+ context=browser.new_context(viewport={'width':1440,'height':1000},permissions=['clipboard-read','clipboard-write'],accept_downloads=True)
  page=context.new_page();page.emulate_media(reduced_motion='reduce');errors=[];external=[];requests=[];uploads=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  def requested(r):
@@ -24,8 +25,9 @@ with sync_playwright() as p:
   if not r.url.startswith((BASE,'blob:','data:')):external.append(r.url)
   if r.method not in ['GET','HEAD']:uploads.append(r.url)
  page.on('request',requested)
- page.goto(BASE+'/');expect(page.locator('.group-overview:visible')).to_have_count(2)
- page.locator('#tool-filter').fill('image');expect(page.locator('.group-overview:visible')).to_have_count(0)
+ page.goto(BASE+'/');expect(page.locator('.group-overview:visible')).to_have_count(3)
+ page.locator('#tool-filter').fill('image');expect(page.locator('.group-overview:visible')).to_have_count(1)
+ expect(page.locator('.group-overview:visible')).to_have_attribute('href','/encoding-tools/')
  page.locator('#tool-filter-clear').click();page.locator('#tool-group-0 .group-overview').click()
  expect(page).to_have_url(BASE+'/data-format-tools/')
  for slug,mapping in TASKS.items():
@@ -72,8 +74,43 @@ with sync_playwright() as p:
   doc.documentElement.style.fontSize='20px';result.at20=view.getComputedStyle(doc.querySelector('.caption')).fontSize;frame.remove();return result;
  }''',{'unit':F['units']['css'],'alpha':F['alpha']['css']})
  assert rendered=={'at16':'24px','at20':'30px','color':F['alpha']['rgba']},rendered
+ # Follow the published encoding handoffs using the real linked tool controls.
+ encoding=F['encoding'];forms=encoding['representations'];layers=encoding['layers']
+ original_image=(ROOT/'dist'/encoding['image']['path'].lstrip('/')).read_bytes()
+ data_url='data:image/png;base64,'+base64.b64encode(original_image).decode('ascii')
+ page.goto(BASE+'/encoding-tools/');expect(page.locator('#collection-task')).to_be_enabled()
+ page.locator('.hub-image-payload summary').click()
+ encoding_examples=[('hub-percent-input',layers['input']),('hub-percent-result',layers['base64']),('hub-layer-text',layers['text']),('hub-representation-text',forms['text']),('hub-image-data-url',data_url)]
+ encoding_examples+=[('hub-representation-'+key,forms[key]) for key in ['html','url_component','base64','hex']]
+ for identifier,value in encoding_examples:
+  assert page.locator('#'+identifier).text_content()==value
+  page.locator('[data-copy="'+identifier+'"]').click();assert page.evaluate('navigator.clipboard.readText()')==value
+ page.locator('#collection-task').select_option('url');page.locator('#collection-choice-link').click()
+ expect(page.locator('#enc-run')).to_be_enabled()
+ page.locator('#enc-modes [data-mode="decode"]').click();page.locator('#enc-context').select_option('component')
+ page.locator('#enc-input').fill(layers['input']);page.locator('#enc-run').click()
+ assert page.locator('#enc-copy').text_content()==layers['base64']
+ page.locator('.collection-link a').click();page.locator('#collection-task').select_option('text');page.locator('#collection-choice-link').click()
+ page.locator('#b64-input').fill(layers['base64']);page.locator('#b64-convert').click();expect(page.locator('#b64-output')).to_have_value(layers['text'])
+ for task,identifier,run,output,mode in [('html','enc-input','enc-run','enc-output','#enc-modes [data-mode="encode"]'),('url','enc-input','enc-run','enc-output','#enc-modes [data-mode="encode"]'),('text','b64-input','b64-convert','b64-output','#b64-modes [data-mode="encode"]'),('hex','hex-input','hex-convert','hex-output','#hex-modes [data-mode="encode"]')]:
+  page.goto(BASE+'/encoding-tools/');page.locator('#collection-task').select_option(task);page.locator('#collection-choice-link').click()
+  expect(page.locator('#'+run)).to_be_enabled();page.locator(mode).click()
+  page.locator('#'+identifier).fill(forms['text']);page.locator('#'+run).click()
+  expected=forms[{'html':'html','url':'url_component','text':'base64','hex':'hex'}[task]]
+  expect(page.locator('#'+output)).to_have_value(expected)
+ page.goto(BASE+'/encoding-tools/')
+ with page.expect_download() as downloaded:page.locator('.hub-image-example a[download]').click()
+ bundled=OUT/'hub-original.png';downloaded.value.save_as(str(bundled));assert bundled.read_bytes()==original_image
+ page.locator('#collection-task').select_option('image-text');page.locator('#collection-choice-link').click()
+ page.locator('#image-file').set_input_files(str(bundled));expect(page.locator('#image-status')).to_have_text('Ready')
+ page.locator('#image-format').select_option('uri');expect(page.locator('#image-text')).to_have_value(data_url)
+ page.locator('.collection-link a').click();page.locator('#collection-task').select_option('image');page.locator('#collection-choice-link').click()
+ page.locator('#image-input').fill(data_url);page.locator('#image-convert').click()
+ expect(page.locator('#image-status')).to_have_text('Ready');expect(page.locator('#image-dimensions')).to_have_text('320 × 180')
+ with page.expect_download() as downloaded:page.locator('#image-download').click()
+ restored=OUT/'hub-restored.png';downloaded.value.save_as(str(restored));assert restored.read_bytes()==original_image
  # Guide navigation supports returning to a collection without changing article URLs.
- for route,target in [('guides/yaml-vs-json','data-format-tools'),('guides/json-double-encoding','data-format-tools'),('guides/rem-vs-em','css-tools')]:
+ for route,target in [('guides/yaml-vs-json','data-format-tools'),('guides/json-double-encoding','data-format-tools'),('guides/rem-vs-em','css-tools'),('guides/fix-invalid-base64','encoding-tools'),('guides/save-base64-image','encoding-tools')]:
   page.goto(BASE+'/'+route+'/');expect(page.locator('.hub-guide-callout a[href="/'+target+'/"]')).to_have_attribute('href','/'+target+'/')
   page.locator('.hub-guide-callout a[href="/'+target+'/"]').click();expect(page).to_have_url(BASE+'/'+target+'/')
  layouts=[]
@@ -98,8 +135,8 @@ with sync_playwright() as p:
  for slug,mapping in TASKS.items():
   static.goto(BASE+'/'+slug+'/');expect(static.locator('#collection-task')).to_be_disabled()
   expect(static.locator('.hub-tool-grid .tool-card:visible')).to_have_count(len(mapping))
-  expect(static.locator('.hub-comparison tbody tr')).to_have_count(len(mapping))
-  expect(static.locator('.hub-workflow')).to_have_count(3 if slug=='data-format-tools' else 2)
+  expect(static.locator('#compare-tools .hub-comparison tbody tr')).to_have_count(len(mapping))
+  expect(static.locator('.hub-workflow')).to_have_count(2 if slug=='css-tools' else 3)
   expect(static.locator('h1')).to_be_visible()
   assert json.loads(static.locator('script[type="application/ld+json"]').text_content())['@graph'][0]['@type']=='CollectionPage'
  nojs.close();assert not errors and not external and not uploads,(errors,external,uploads);browser.close()
@@ -131,8 +168,8 @@ for file,doc in docs.items():
   else:assert (dist/key).is_file(),(file,href)
   checks+=1
 urls=[n.text for n in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==32 and len(docs)==33
+assert len(urls)==len(set(urls))==33 and len(docs)==34
 assert all(v==1 for v in Counter(p.name for key,p in docs.items() if key!='404.html').values())
 assert all(v==1 for v in Counter(p.description for key,p in docs.items() if key!='404.html').values())
-result={'task_destinations':12,'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'clipboard_examples':8,'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
+result={'task_destinations':sum(len(m) for m in TASKS.values()),'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'encoding_layer_and_representation_handoffs':'passed','image_roundtrip_bytes_equal':True,'clipboard_examples':8+len(encoding_examples),'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))

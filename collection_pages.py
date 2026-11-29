@@ -2,6 +2,7 @@
 from pathlib import Path
 import html
 import json
+from encoding_collection import encoding_workflows
 
 HUBS = [
     {'slug':'data-format-tools','label':'Data format tools','group':'Data formats',
@@ -29,6 +30,20 @@ HUBS = [
          {'id':'fluid','label':'Generate a fluid font-size rule','tool':'css-clamp-generator','reason':'Interpolate font sizes across two viewport widths, then copy a clamp() expression in px or rem.','rule':'rem output matches endpoint sizes at the reference root. Root changes can move the breakpoints; test real zoom in your layout.'},
          {'id':'rgb','label':'Read HEX channels or convert RGB back to HEX','tool':'hex-to-rgb','reason':'Inspect red, green, blue and an optional encoded alpha byte; reverse separate channel values to HEX.','rule':'An 8-digit CSS HEX value stores alpha last. Decimal alpha displayed from a byte is rounded.'},
          {'id':'alpha','label':'Add an explicit decimal opacity to HEX','tool':'hex-to-rgba','reason':'Choose opacity for a 3- or 6-digit HEX color and preview the RGBA color over light and dark backgrounds.','rule':'RGBA keeps your chosen decimal opacity. Its nearest 8-digit HEX alpha can differ slightly; an input alpha byte takes precedence.'},
+     ]},
+    {'slug':'encoding-tools','label':'Encoding & image tools','group':'Encoding & images',
+     'title':'Encoding Tools — Base64, URL, HTML, HEX & Images',
+     'heading':'Text encoding & Base64 image tools',
+     'description':'Choose a browser-local tool for Base64, Base64URL, URL encoding, HTML entities, HEX bytes or Base64 images. Compare inputs and follow complete examples.',
+     'guides':['guides/fix-invalid-base64','guides/save-base64-image'],
+     'tasks':[
+         {'id':'text','label':'Encode text as Base64 or decode it back','tool':'base64','reason':'Convert UTF-8 text to Base64, or decode a standard or URL-safe Base64 string into readable text.','rule':'Decoded bytes must be valid UTF-8. Encoding represents bytes; it does not encrypt or authenticate them.'},
+         {'id':'bytes','label':'Inspect Base64URL as text, HEX or original bytes','tool':'base64url-decode','reason':'Read the URL-safe Base64 alphabet, inspect its bytes as HEX, or download the original binary data.','rule':'Base64URL uses - and _ instead of + and /. It is different from URL percent encoding; binary bytes may not be valid text.'},
+         {'id':'html','label':'Encode or decode HTML character references','tool':'html-encode-decode','reason':'Represent characters such as & and < in HTML, or decode character references with an explicit text or attribute context.','rule':'Choose the HTML context and decode one known layer. Results remain text; decoding is not an HTML sanitizer.'},
+         {'id':'url','label':'Encode or decode URL percent escapes','tool':'url-encode-decode','reason':'Handle a URL component, a full URI or one form value using its matching percent-encoding rules.','rule':'A + means a space only in the form-value context. This tool does not split a URL into host, path and query fields.'},
+         {'id':'hex','label':'Convert HEX bytes and UTF-8 text','tool':'hex-to-text','reason':'Decode hexadecimal bytes into UTF-8 text, encode text as HEX, or inspect and download the original bytes.','rule':'This is a byte representation, not a hexadecimal-number calculator. Invalid UTF-8 is reported rather than silently replaced.'},
+         {'id':'image','label':'Preview or download a Base64 image','tool':'base64-to-image','reason':'Decode supported image bytes from raw Base64 or a data URL, inspect dimensions and download the original file.','rule':'PNG, JPEG, GIF and WebP are supported. Decoding does not convert the image format, compress it or improve its quality.'},
+         {'id':'image-text','label':'Turn a local image into Base64 or a data URL','tool':'image-to-base64','reason':'Read a local PNG, JPEG, GIF or WebP and copy Base64, a data URL, or an HTML/CSS representation.','rule':'The original image bytes stay on your device. This represents an image as text; it does not extract the words in the image.'},
      ]},
 ]
 FIXTURES=json.loads(Path(__file__).with_name('collection-fixtures.json').read_text())
@@ -100,7 +115,12 @@ def collection_pages(tools,guides,groups,card,copy,faq):
         body='<header class="page-heading hub-heading"><span class="eyebrow">TOOL COLLECTION</span><h1>'+html.escape(hub['heading'])+'</h1><p>'+html.escape(hub['description'])+'</p><div class="hub-meta"><span>'+str(len(members))+' tools</span><span>Free · browser-local</span><span>No account required</span></div><nav class="hub-jumps" aria-label="Collection sections"><a href="#choose-tool">Choose a tool</a><a href="#compare-tools">Compare capabilities</a><a href="#workflows">Worked examples</a></nav></header>'
         body+=picker(hub,lookup)+comparison(hub,lookup)
         body+='<section class="hub-section" id="collection-tools"><div class="section-heading"><h2>Tools in this collection</h2><span>'+str(len(members))+' focused tools</span></div><div class="tools-grid hub-tool-grid">'+''.join(card(t) for t in members)+'</div></section>'
-        body+=data_workflows(copy) if hub['slug']=='data-format-tools' else css_workflows(copy)
+        workflow_renderers={
+            'data-format-tools':lambda:data_workflows(copy),
+            'css-tools':lambda:css_workflows(copy),
+            'encoding-tools':lambda:encoding_workflows(FIXTURES['encoding'],copy,sample),
+        }
+        body+=workflow_renderers[hub['slug']]()
         body+='<section class="hub-section"><h2>Read the connected guides</h2><div class="hub-guide-grid">'
         for slug in hub['guides']:
             guide=guide_lookup[slug]
@@ -111,7 +131,8 @@ def collection_pages(tools,guides,groups,card,copy,faq):
             ('What does browser-local processing mean?','The tools process your pasted values and selected files in your browser. Normal website loading still creates network requests. Input is not sent to a conversion service or put into navigation URLs. Copy and downloads happen only when you choose them.'),
         ]
         if hub['slug']=='data-format-tools':questions.append(('Can every JSON tool use the same numbers and input shape?','No. JSON layout and comparison preserve exact number tokens or decimal values; cross-format conversion applies its documented safe-number policy. JSON string decoding expects a known string layer, and JSONL output is not the same as one JSON array document.'))
-        else:questions.append(('Does this cover every CSS unit, color space or generator?','This collection covers the linked PX/REM, fluid font-size and HEX/RGB/RGBA workflows. It does not offer arbitrary unit conversion, whole-stylesheet transformation, contrast testing, grid or gradient generation.'))
+        elif hub['slug']=='css-tools':questions.append(('Does this cover every CSS unit, color space or generator?','This collection covers the linked PX/REM, fluid font-size and HEX/RGB/RGBA workflows. It does not offer arbitrary unit conversion, whole-stylesheet transformation, contrast testing, grid or gradient generation.'))
+        else:questions.append(('What if I need image conversion, OCR or an encrypted value?','Choose these tools for the specific representations in the table. Base64 image tools preserve supported image bytes rather than changing formats or reading words from pictures. Base64 decoding does not decrypt a value or verify a token.'))
         body+=''.join(faq(q,a) for q,a in questions)+'</section><p class="hub-back"><a href="/">Browse the full toolbox</a></p>'
         pages.append((hub['slug'],hub['title'],hub['description'],body))
     return pages

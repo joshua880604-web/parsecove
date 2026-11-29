@@ -1,6 +1,6 @@
 # ParseCove
 
-A browser-local developer toolbox with 20 tools, 6 guides and 2 task collections across 32 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
+A browser-local developer toolbox with 20 tools, 6 guides and 3 task collections across 33 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
 ## Use the tools
 
@@ -157,9 +157,9 @@ Official references: [Organization](https://developers.google.com/search/docs/ap
 
 ## Tool collections
 
-[JSON, YAML & CSV tools](https://parsecove.com/data-format-tools/) and [CSS unit & color tools](https://parsecove.com/css-tools/) are scoped CollectionPages, separate from the 20 tool applications and six guides. `collection_pages.py` provides their task recommendations, input-rule comparison tables, existing tool cards, guide links and complete examples. `collection-fixtures.json` contains the examples checked against the conversion cores and actual browser CSS. The selector is progressively enabled by `dist/assets/collections.js`; direct tool links, comparisons and examples remain readable without JavaScript. Collection navigation appears in the two relevant sidebar group headings and home groups. Twelve tool pages link back to their collection through real breadcrumb paths and contextual browse links; three guides include a collection handoff.
+[JSON, YAML & CSV tools](https://parsecove.com/data-format-tools/), [CSS unit & color tools](https://parsecove.com/css-tools/) and [Encoding & Base64 image tools](https://parsecove.com/encoding-tools/) are scoped CollectionPages, separate from the 20 tool applications and six guides. `collection_pages.py` provides their task recommendations, input-rule comparison tables, existing tool cards, guide links and complete examples. `encoding_collection.py` supplies the encoding workflows: a percent-encoded Base64 value decoded in two known steps, one text represented as HTML/URL/Base64/HEX, and a bundled PNG converted to a data URL and back to identical image bytes. `collection-fixtures.json` contains the worked text examples; the full image data URL is generated from the bundled example PNG. The selector is progressively enabled by `dist/assets/collections.js`; direct tool links, comparisons and examples remain readable without JavaScript. Collection navigation appears in the three relevant sidebar group headings and home groups. Nineteen tool pages link back to their collection through real breadcrumb paths and contextual browse links; five guides include a collection handoff.
 
-The schema uses CollectionPage and ordered positions for each visible tool list, without treating a collection as another software application. The existing tool URLs, canonical URLs and pricing remain unchanged. `python3 tests/schema.py` checks all 32 sitemap pages. `PARSECOVE_TEST_URL=http://127.0.0.1:3014 python3 tests/category_hubs.py` checks all twelve recommendations, full data handoffs, exact example copying, CSS values at two root sizes, no-JavaScript links, mobile navigation, responsive layouts and all internal destinations. The keyword-intent review used general live search; no US-localized positions, search volumes or traffic gains are inferred from it.
+The schema uses CollectionPage and ordered positions for each visible tool list, without treating a collection as another software application. The existing tool URLs, canonical URLs and pricing remain unchanged. `python3 tests/schema.py` checks all 33 sitemap pages. `PARSECOVE_TEST_URL=http://127.0.0.1:3014 python3 tests/category_hubs.py` checks all nineteen recommendations, full data and encoding handoffs, exact example copying, byte-identical PNG downloads, CSS values at two root sizes, no-JavaScript links, mobile navigation, responsive layouts and all internal destinations. The encoding collection addresses existing task navigation; no search-volume or traffic claim is made for the collection keyword.
 
 ## JSON Lines inspection
 
