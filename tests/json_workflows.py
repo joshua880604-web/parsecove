@@ -20,7 +20,7 @@ with sync_playwright() as p:
   item=pending.value;path=OUT/item.suggested_filename;item.save_as(path)
   return item.suggested_filename,path.read_bytes()
  def report():return json.loads(page.locator('#compare-report').text_content())
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(16)
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(19)
  assert not any('json-document.js' in r or 'json-workflows.js' in r for r in requests)
  page.locator('#tool-filter').fill('minify');expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(1)
  page.locator('.tools-grid a[href="/json-minify/"]').click()
@@ -153,6 +153,6 @@ with sync_playwright() as p:
  browser.close()
 dist=Path(__file__).resolve().parents[1]/'dist'
 urls=[x.text for x in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==28 and len(list(dist.rglob('*.html')))==29
+assert len(urls)==len(set(urls))==31 and len(list(dist.rglob('*.html')))==32
 result={'lossless_layout_and_UTF8_bytes':'passed','strict_validation_and_stale_output':'passed','exact_numeric_comparison_and_pointers':'passed','limited_reports_and_XSS_text_rendering':'passed','local_files_and_cancelled_reads':'passed','CSV_JSONL_exact_copy_download_and_reverse_handoff':'passed','responsive_checks':responsive,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))

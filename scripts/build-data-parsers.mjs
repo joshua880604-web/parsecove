@@ -5,6 +5,7 @@ const vendors=[
  ['yaml',"export {parseDocument,stringify} from 'yaml';",'LICENSE'],
  ['papaparse',"import Papa from 'papaparse'; export const parse=Papa.parse,unparse=Papa.unparse;",'LICENSE'],
  ['jsonc-parser',"export {parseTree,createScanner,SyntaxKind,printParseErrorCode} from 'jsonc-parser';",'LICENSE.md'],
+ ['entities',"export {decodeHTML,decodeHTMLAttribute,decodeHTMLStrict,encodeNonAsciiHTML} from 'entities';",'LICENSE'],
 ];
 const records=[];
 await mkdir('dist/assets/vendor',{recursive:true});

@@ -451,6 +451,23 @@ dialog #global-search { min-height: 48px; font-size: 16px; }
 
 /* A fluid type workbench keeps the mathematical rule separate from its viewport. */
 .clamp-fields, .clamp-endpoints, .clamp-preview-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.encoding-options { padding: 20px 24px; border-bottom: 1px solid #cdd8e9; background: #fbfcff; }
+.encoding-options>div { max-width: 600px; }
+.encoding-options select { width: 100%; }
+.encoding-workbench textarea, .uuid-workbench textarea { min-height: 250px; }
+.encoding-limits { padding: 16px 24px; margin: 0; border-top: 1px solid #cdd8e9; font-size: 13px; }
+.encoding-workbench .result-panel .actions, .uuid-workbench .result-panel .actions { flex-wrap: wrap; }
+.uuid-workbench #uuid-count, .uuid-workbench #uuid-format { width: 100%; }
+.uuid-workbench #uuid-format { margin-bottom: 20px; }
+.uuid-case { display: flex; align-items: center; gap: 9px; min-height: 40px; }
+.uuid-case input { width: 17px; height: 17px; accent-color: var(--blue); }
+.uuid-workbench #uuid-output { min-height: 330px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#html-entity-examples table, #url-context-examples table, #uuid-test-data table { min-width: 620px; }
+@media(max-width:600px) {
+ .encoding-options, .encoding-limits { padding: 18px 16px; }
+ .encoding-workbench .bench-toolbar, .uuid-workbench .bench-toolbar { flex-wrap: wrap; }
+ .encoding-workbench input, .encoding-workbench textarea, .encoding-workbench select, .uuid-workbench input:not([type=checkbox]), .uuid-workbench textarea, .uuid-workbench select { font-size: 16px; }
+}
 .clamp-fields>div, .clamp-preview-controls>div { min-width: 0; }
 .clamp-fields select, .clamp-preview-controls select, .clamp-workbench input { width: 100%; }
 .clamp-endpoints { margin: 22px 0; }

@@ -9,6 +9,7 @@
     "vendor:data": "node scripts/build-data-parsers.mjs"
   },
   "devDependencies": {
+    "entities": "9.0.0",
     "esbuild": "0.28.2",
     "jsonc-parser": "3.3.1",
     "papaparse": "5.7.1",

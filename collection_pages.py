@@ -5,9 +5,9 @@ import json
 
 HUBS = [
     {'slug':'data-format-tools','label':'Data format tools','group':'Data formats',
-     'title':'JSON, YAML & CSV Tools — Format, Compare & Convert',
-     'heading':'JSON, YAML & CSV tools',
-     'description':'Choose a browser-local tool for JSON, YAML and CSV. Compare conversion, formatting, structural differences and string decoding, with complete workflow examples.',
+     'title':'JSON, YAML & CSV Tools — Convert, Compare & Create IDs',
+     'heading':'Data formats & test IDs',
+     'description':'Choose browser-local JSON, YAML and CSV tools or generate UUID v4 test IDs. Compare conversion, formatting, structural differences and string decoding with worked examples.',
      'guides':['guides/yaml-vs-json','guides/json-double-encoding'],
      'tasks':[
          {'id':'format','label':'Format, minify or validate a JSON document','tool':'json-minify','reason':'Change the layout of one JSON document while retaining original number tokens and string escapes.','rule':'Strict JSON; duplicate keys and malformed Unicode are rejected. This is syntax checking, not JSON Schema validation.'},
@@ -15,6 +15,7 @@ HUBS = [
          {'id':'csv','label':'Turn CSV rows into JSON or JSON Lines','tool':'csv-to-json','reason':'Choose object records or array rows, keep cells as strings by default, then download JSON or JSONL.','rule':'JSONL is an output option. The reverse CSV mode accepts one JSON array, not JSONL records.'},
          {'id':'compare','label':'Compare values in two JSON documents','tool':'json-compare','reason':'Find added, removed and changed values by path, ignoring object display order.','rule':'Arrays compare by index; number values compare exactly. The report has bounded previews and is not an automatic patch.'},
          {'id':'string','label':'Decode one known JSON string layer','tool':'json-unescape','reason':'Unescape a complete quoted JSON string or escaped string content before inspecting its resulting value.','rule':'This handles a string layer, not a whole object. It does not recursively decode every field.'},
+         {'id':'uuid','label':'Generate random UUIDs for test records','tool':'uuid-generator','reason':'Create a bounded batch of UUID v4 string IDs, with line-separated or JSON array output.','rule':'Web Crypto supplies the random values. Case and output changes preserve the batch; a UUID does not provide an absolute uniqueness guarantee.'},
      ]},
     {'slug':'css-tools','label':'CSS tools','group':'CSS & layout',
      'title':'CSS Tools — Units, Fluid Typography & Color',

@@ -64,6 +64,7 @@ if($('#tool-filter')){
 
 function download(data,name,type='text/plain;charset=utf-8'){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const page=document.body.dataset.page;
+if(['html-encode-decode','url-encode-decode','uuid-generator'].includes(page)){const {initEncodingTool}=await import('./encoding-tools.js');await initEncodingTool(page,{$,$$,text,showError,modes,download});}
 if(page==='css-clamp-generator'){const {initClampTool}=await import('./clamp-tool.js');initClampTool({$,text,showError});}
 if(['data-format-tools','css-tools'].includes(page)){const {initCollection}=await import('./collections.js');initCollection();}
 if(['json-minify','json-compare'].includes(page)){const {initJsonWorkflow}=await import('./json-workflows.js');initJsonWorkflow(page,{$,$$,text,showError,modes,download});}

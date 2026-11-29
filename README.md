@@ -1,6 +1,6 @@
 # ParseCove
 
-A browser-local developer toolbox with 16 tools, 6 guides and 2 task collections across 28 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
+A browser-local developer toolbox with 19 tools, 6 guides and 2 task collections across 31 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
 ## Use the tools
 
@@ -10,6 +10,9 @@ A browser-local developer toolbox with 16 tools, 6 guides and 2 task collections
 | [PX to REM converter](https://parsecove.com/px-to-rem/) | Convert PX to REM or REM to PX with a custom root font size, including lists of values. |
 | [REM to PX converter](https://parsecove.com/rem-to-px/) | Start with REM values, set the computed root font size, and copy or download pixel results as CSV. |
 | [CSS clamp font-size generator](https://parsecove.com/css-clamp-generator/) | Set two font sizes and viewport widths, copy fluid CSS in px or rem, and inspect an isolated viewport at different root sizes. |
+| [HTML entity encoder / decoder](https://parsecove.com/html-encode-decode/) | Encode HTML characters or decode named/numeric references once, with text, attribute and semicolon-only decoding contexts. |
+| [URL encoder / decoder](https://parsecove.com/url-encode-decode/) | Separate component, full URI and form-value modes; preserve plus semantics and reject malformed percent-encoded UTF-8. |
+| [UUID v4 generator](https://parsecove.com/uuid-generator/) | Generate up to 1000 random identifiers using Web Crypto; reformat the same batch as lines or a JSON string array. |
 | [Base64 decoder and encoder](https://parsecove.com/base64/) | Decode UTF-8 text or encode it using standard Base64 or Base64URL, with explicit padding controls and validation. |
 | [Base64URL decoder and encoder](https://parsecove.com/base64url-decode/) | Decode the URL-safe alphabet as UTF-8 text or hex, encode with optional padding, compare standard Base64 and download original bytes. |
 | [Base64 to image converter](https://parsecove.com/base64-to-image/) | Preview PNG, JPEG, GIF or WebP bytes and download the original image, or encode a local image as Base64. |
@@ -18,6 +21,8 @@ A browser-local developer toolbox with 16 tools, 6 guides and 2 task collections
 The toolbox also includes [HEX to RGB](https://parsecove.com/hex-to-rgb/) with explicit alpha-byte rounding, [JSON unescape / escape](https://parsecove.com/json-unescape/) with separate string formats and one-layer decoding, and [HEX to text](https://parsecove.com/hex-to-text/) with strict UTF-8 and original-byte downloads.
 
 The tools are free to use without an account. Conversion inputs are processed in your browser; they are not uploaded to a conversion API. Supported formats, size limits and validation rules are documented on each tool page and below.
+
+`encoding_pages.py` renders the HTML, URL and UUID entry points. HTML uses the pinned local `entities` bundle (including its license); URL and UUID do not load that parser. HTML output stays plain text, URL inputs are never fetched, and UUID v4 generation uses Web Crypto with no Math.random fallback. HTML/URL accept 250,000 input UTF-16 code units and 3,000,000 output characters. UUID batches are limited to 1000. The shared controller clears stale output after input changes, preserves exact clipboard/download text and keeps values out of storage and navigation URLs. `node --test tests/encoding.test.mjs` checks context, Unicode and UUID generation rules. `PARSECOVE_TEST_URL=http://127.0.0.1:3016 python3 tests/encoding_tools.py` checks all 2231 HTML5 named references, native browser URL modes, exact control-character copies/downloads, inert markup, capability failures, stable UUID reformatting and responsive layouts.
 
 The CSS clamp generator uses explicit reference-root and viewport assumptions, sorted size bounds for decreasing type, and up to 10 decimal places in the copied expression. Its preview has a real isolated CSS viewport, visually scaled to fit; changing the preview root freezes the generated CSS to show shifted rem breakpoints. `node --test tests/clamp.test.mjs` checks the model; `python3 tests/clamp.py` verifies the generated syntax in Chromium, clipboard, root changes, validation, navigation and responsive controls. Browser UI zoom and accessibility of a consuming layout require separate checks.
 
@@ -41,7 +46,7 @@ Connect `joshua880604-web/parsecove` in **Cloudflare → Workers & Pages → Cre
 | Build output directory | `dist` |
 | Root directory | Leave at the repository root |
 
-The production build uses only Python’s standard library and the committed static assets. No server, Worker entrypoint, API keys or environment variables are needed. Pinned development dependencies reproduce the locally vendored data parsers; Cloudflare does not need to rebuild those bundles. Git integration deploys future pushes to `main` automatically after the initial setup. This checkout alone does not create a Cloudflare project or authorize access to the account.
+The production build uses only Python’s standard library and the committed static assets. No server, Worker entrypoint, API keys or environment variables are needed. Pinned development dependencies reproduce the locally vendored parsers; Cloudflare does not need to rebuild those bundles. Git integration deploys future pushes to `main` automatically after the initial setup. This checkout alone does not create a Cloudflare project or authorize access to the account.
 
 See [the deployment guide](DEPLOYMENT.md) for custom-domain setup and launch checks.
 
@@ -145,7 +150,7 @@ The existing [CSV converter](https://parsecove.com/csv-to-json/#csv-to-jsonl) no
 
 The graph contains no invented ratings, reviews, social identities, contact details or unsupported search action. Valid Schema.org markup and Google rich-result eligibility are different checks: Google’s software-app result also needs a genuine review or rating, and a generic developer-tool ItemList does not imply carousel eligibility. FAQ rich results were discontinued in May 2026, so no FAQPage batch was added.
 
-`python3 tests/schema.py` checks all 27 sitemap pages against their HTML metadata, the shared entities, real destinations, free offers, visible directory order, guide authors/dates, logo dimensions, script escaping and cross-page ID resolution. Existing browser suites locate the intended entities inside the graph. This local test does not certify Google rich-result eligibility.
+`python3 tests/schema.py` checks all 31 sitemap pages against their HTML metadata, the shared entities, real destinations, free offers, visible directory order, guide authors/dates, logo dimensions, script escaping and cross-page ID resolution. Existing browser suites locate the intended entities inside the graph. This local test does not certify Google rich-result eligibility.
 
 Official references: [Organization](https://developers.google.com/search/docs/appearance/structured-data/organization), [Software app](https://developers.google.com/search/docs/appearance/structured-data/software-app), [Breadcrumbs](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb), [Search feature updates](https://developers.google.com/search/updates).
 
@@ -153,4 +158,4 @@ Official references: [Organization](https://developers.google.com/search/docs/ap
 
 [JSON, YAML & CSV tools](https://parsecove.com/data-format-tools/) and [CSS unit & color tools](https://parsecove.com/css-tools/) are scoped CollectionPages, separate from the 15 tool applications and six guides. `collection_pages.py` provides their task recommendations, input-rule comparison tables, existing tool cards, guide links and complete examples. `collection-fixtures.json` contains the examples checked against the conversion cores and actual browser CSS. The selector is progressively enabled by `dist/assets/collections.js`; direct tool links, comparisons and examples remain readable without JavaScript. Collection navigation appears in the two relevant sidebar group headings and home groups. Nine tool pages link back to their collection through real breadcrumb paths and contextual browse links; three guides include a collection handoff.
 
-The schema uses CollectionPage and ordered positions for each visible tool list, without treating a collection as another software application. The existing tool URLs, canonical URLs and pricing remain unchanged. `python3 tests/schema.py` checks all 27 sitemap pages. `PARSECOVE_TEST_URL=http://127.0.0.1:3014 python3 tests/category_hubs.py` checks all nine recommendations, full data handoffs, exact example copying, CSS values at two root sizes, no-JavaScript links, mobile navigation, responsive layouts and all internal destinations. The keyword-intent review used general live search; no US-localized positions, search volumes or traffic gains are inferred from it.
+The schema uses CollectionPage and ordered positions for each visible tool list, without treating a collection as another software application. The existing tool URLs, canonical URLs and pricing remain unchanged. `python3 tests/schema.py` checks all 31 sitemap pages. `PARSECOVE_TEST_URL=http://127.0.0.1:3014 python3 tests/category_hubs.py` checks all eleven recommendations, full data handoffs, exact example copying, CSS values at two root sizes, no-JavaScript links, mobile navigation, responsive layouts and all internal destinations. The keyword-intent review used general live search; no US-localized positions, search volumes or traffic gains are inferred from it.
