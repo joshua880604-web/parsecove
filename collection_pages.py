@@ -1,0 +1,113 @@
+"""Scoped tool collections with task selection, comparisons and checked examples."""
+from pathlib import Path
+import html
+import json
+
+HUBS = [
+    {'slug':'data-format-tools','label':'Data format tools','group':'Data formats',
+     'title':'JSON, YAML & CSV Tools — Format, Compare & Convert',
+     'heading':'JSON, YAML & CSV tools',
+     'description':'Choose a browser-local tool for JSON, YAML and CSV. Compare conversion, formatting, structural differences and string decoding, with complete workflow examples.',
+     'guides':['guides/yaml-vs-json','guides/json-double-encoding'],
+     'tasks':[
+         {'id':'format','label':'Format, minify or validate a JSON document','tool':'json-minify','reason':'Change the layout of one JSON document while retaining original number tokens and string escapes.','rule':'Strict JSON; duplicate keys and malformed Unicode are rejected. This is syntax checking, not JSON Schema validation.'},
+         {'id':'yaml','label':'Convert YAML and JSON configuration','tool':'yaml-to-json','reason':'Convert supported YAML 1.2 core values to JSON, or JSON back to YAML.','rule':'Comments and source layout are not retained. Unsupported tags, duplicate keys and unsafe numeric integers are rejected.'},
+         {'id':'csv','label':'Turn CSV rows into JSON or JSON Lines','tool':'csv-to-json','reason':'Choose object records or array rows, keep cells as strings by default, then download JSON or JSONL.','rule':'JSONL is an output option. The reverse CSV mode accepts one JSON array, not JSONL records.'},
+         {'id':'compare','label':'Compare values in two JSON documents','tool':'json-compare','reason':'Find added, removed and changed values by path, ignoring object display order.','rule':'Arrays compare by index; number values compare exactly. The report has bounded previews and is not an automatic patch.'},
+         {'id':'string','label':'Decode one known JSON string layer','tool':'json-unescape','reason':'Unescape a complete quoted JSON string or escaped string content before inspecting its resulting value.','rule':'This handles a string layer, not a whole object. It does not recursively decode every field.'},
+     ]},
+    {'slug':'css-tools','label':'CSS unit & color tools','group':'CSS & layout',
+     'title':'CSS Unit & Color Converters — PX, REM, HEX & RGBA',
+     'heading':'CSS unit & color tools',
+     'description':'Choose PX/REM and HEX/RGB/RGBA converters. Compare root font-size and alpha rules, follow checked CSS examples, and find the right tool for the task.',
+     'guides':['guides/rem-vs-em'],
+     'tasks':[
+         {'id':'px','label':'Convert pixel measurements to rem','tool':'px-to-rem','reason':'Use the computed root font size to convert one pixel value or a list into rem.','rule':'Enter numeric values, not a whole stylesheet. The root size is explicit; 16px is an example rather than a universal value.'},
+         {'id':'rem','label':'Convert rem values back to pixels','tool':'rem-to-px','reason':'Check what a rem value becomes at a chosen root size, including batch values.','rule':'A different root changes the pixel result. em, viewport units and percentages need different reference rules.'},
+         {'id':'rgb','label':'Read HEX channels or convert RGB back to HEX','tool':'hex-to-rgb','reason':'Inspect red, green, blue and an optional encoded alpha byte; reverse separate channel values to HEX.','rule':'An 8-digit CSS HEX value stores alpha last. Decimal alpha displayed from a byte is rounded.'},
+         {'id':'alpha','label':'Add an explicit decimal opacity to HEX','tool':'hex-to-rgba','reason':'Choose opacity for a 3- or 6-digit HEX color and preview the RGBA color over light and dark backgrounds.','rule':'RGBA keeps your chosen decimal opacity. Its nearest 8-digit HEX alpha can differ slightly; an input alpha byte takes precedence.'},
+     ]},
+]
+FIXTURES=json.loads(Path(__file__).with_name('collection-fixtures.json').read_text())
+
+
+def hub_for_group(group):
+    return next((h for h in HUBS if h['group']==group),None)
+
+
+def hub_for_tool(slug,groups):
+    return next((hub_for_group(label) for label,slugs,_ in groups if slug in slugs),None)
+
+
+def hub_tools(hub,tools,groups):
+    lookup={t[0]:t for t in tools}
+    slugs=next(slugs for label,slugs,_ in groups if label==hub['group'])
+    return [lookup[s] for s in slugs]
+
+
+def collection_link(hub):
+    label=hub['label'] if hub['slug']=='css-tools' else hub['label'].lower()
+    return f'<p class="collection-link">Choosing a different task? <a href="/{hub["slug"]}/">Compare all {html.escape(label)}</a>.</p>'
+
+
+def guide_collection_link(slug):
+    hub=next((h for h in HUBS if slug in h['guides']),None)
+    if not hub:return ''
+    label=hub['label'] if hub['slug']=='css-tools' else hub['label'].lower()
+    return f'<aside class="hub-guide-callout"><h2>Choose your next tool</h2><p>Use the <a href="/{hub["slug"]}/">{html.escape(label)} collection</a> to compare supported inputs, important assumptions and worked handoffs.</p></aside>'
+
+
+def sample(title,identifier,value,copy):
+    return '<div class="hub-sample"><div class="hub-sample-head"><h3>'+html.escape(title)+'</h3>'+copy(identifier,'Copy example')+'</div><pre><code id="'+identifier+'">'+html.escape(value)+'</code></pre></div>'
+
+
+def picker(hub,lookup):
+    tasks=[dict(task,title=lookup[task['tool']][1],href='/'+task['tool']+'/') for task in hub['tasks']]
+    first=tasks[0]
+    payload=json.dumps(tasks,ensure_ascii=True).replace('<','\\u003c')
+    return '<section class="hub-picker" id="choose-tool" aria-labelledby="hub-picker-title"><div><span class="eyebrow">START WITH YOUR TASK</span><h2 id="hub-picker-title">Which tool fits?</h2><label for="collection-task">What do you need to do?</label><select id="collection-task" disabled>'+''.join('<option value="'+t['id']+'">'+html.escape(t['label'])+'</option>' for t in tasks)+'</select><p class="hint">Compare the inputs and limits below before opening a tool.</p><noscript><p class="hint">Use the table for direct tool links. JavaScript enables the task selector.</p></noscript></div><div class="hub-recommendation" aria-live="polite"><span class="eyebrow">SUGGESTED TOOL</span><h3 id="collection-choice-title">'+html.escape(first['title'])+'</h3><p id="collection-choice-reason">'+html.escape(first['reason'])+'</p><p class="hub-rule" id="collection-choice-rule">'+html.escape(first['rule'])+'</p><a class="button primary" id="collection-choice-link" href="'+first['href']+'">Open '+html.escape(first['title'])+'</a></div></section><script id="collection-task-data" type="application/json">'+payload+'</script>'
+
+
+def comparison(hub,lookup):
+    rows=''.join('<tr><th scope="row"><a href="/'+t['tool']+'/">'+html.escape(lookup[t['tool']][1])+'</a></th><td>'+html.escape(t['reason'])+'</td><td>'+html.escape(t['rule'])+'</td></tr>' for t in hub['tasks'])
+    return '<section class="hub-section" id="compare-tools"><h2>Compare tools and input rules</h2><p>Match your input to the right operation. Check the type and format a tool accepts, and what its output preserves.</p><p class="table-scroll-hint">Scroll horizontally to compare all columns.</p><div class="table-wrap hub-comparison" tabindex="0" role="region" aria-label="Tool comparison"><table><thead><tr><th scope="col">Tool</th><th scope="col">Use it for</th><th scope="col">Keep in mind</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'
+
+
+def data_workflows(copy):
+    f=FIXTURES
+    body='<section class="hub-section" id="workflows"><h2>Follow a complete data workflow</h2><p>Copy a known example, choose its explicit mode in the linked tool, and inspect the result before the next step. These pages do not transfer your pasted input through URLs.</p>'
+    body+='<article class="hub-workflow" id="yaml-workflow"><h3>Configuration: YAML, then a compact JSON document</h3><p>Paste the YAML into <a href="/yaml-to-json/">YAML to JSON</a> with 2-space output. Quoting the owner ID keeps its leading zeros. Copy the JSON result into <a href="/json-minify/">JSON minify</a> to change layout, or use <a href="/json-compare/">JSON compare</a> to check it against another JSON version.</p><div class="code-grid">'+sample('Input YAML','hub-yaml-input',f['yaml']['input'],copy)+sample('After conversion and minification','hub-yaml-result',f['yaml']['compact'],copy)+'</div><p class="hint">YAML conversion preserves the supported values rather than comments or original layout. Layout-only JSON processing preserves original numeric tokens; cross-format conversion uses the stricter numeric limits documented by its converter.</p></article>'
+    body+='<article class="hub-workflow" id="jsonl-workflow"><h3>Records: CSV to JSON Lines</h3><p>In <a href="/csv-to-json/">CSV to JSON</a>, keep First row contains headers enabled, leave type inference off and choose JSON Lines as the output format. The quoted CSV cell below contains a real line break.</p><div class="code-grid">'+sample('Input CSV','hub-csv-input',f['csv']['input'],copy)+sample('One JSONL record, with final LF','hub-jsonl-result',f['csv']['jsonl'],copy)+'</div><p>The embedded newline becomes <code>\\n</code> inside the JSON string. Each output record ends with LF. JSONL has no surrounding array or commas between records. For JSON compare or JSON-to-CSV input, select a JSON array instead: neither accepts a multi-record JSONL document. <a href="/csv-to-json/#csv-to-jsonl">Read the JSONL output rules</a>.</p></article>'
+    body+='<article class="hub-workflow" id="string-workflow"><h3>String layers: decode once, then inspect the document</h3><p>Select Complete JSON string in <a href="/json-unescape/">JSON unescape</a> and paste the quoted value below. This known example contains a document inside one string layer. Decode it once, then use <a href="/json-minify/">JSON validate or format</a> on the resulting document.</p><div class="code-grid">'+sample('Complete JSON string','hub-string-input',f['string']['input'],copy)+sample('After one known string layer','hub-string-result',f['string']['document'],copy)+'</div><p>Do not delete every backslash or repeatedly parse until a value stops changing. A string field can intentionally remain a string. The <a href="/guides/json-double-encoding/">encoding-layer guide</a> shows how to distinguish those cases.</p></article></section>'
+    return body
+
+
+def css_workflows(copy):
+    f=FIXTURES
+    body='<section class="hub-section" id="workflows"><h2>Check the assumptions in a CSS workflow</h2><article class="hub-workflow" id="units-workflow"><h3>A pixel measurement with a known root size</h3><p>For a computed root font size of 16px, enter 24 in <a href="/px-to-rem/">PX to REM</a>: <code>24 ÷ 16 = 1.5rem</code>. The <a href="/rem-to-px/">reverse converter</a> returns 24px with the same root. At a 20px root, 1.5rem becomes 30px.</p>'+sample('CSS using the converted size','hub-unit-css',f['units']['css'],copy)+'<p>This example assumes a root size; it is not a recommendation to force every user’s root to 16px. Check the computed root in your project and respect font preferences. A child’s font size is not the reference for rem. See <a href="/guides/rem-vs-em/">REM vs EM</a> for inherited and nested examples.</p></article>'
+    body+='<article class="hub-workflow" id="alpha-workflow"><h3>A HEX color with decimal opacity</h3><p>Enter <code>#244cda</code> and opacity <code>0.5</code> in <a href="/hex-to-rgba/">HEX to RGBA</a>. Its channels are 36, 76 and 218, and the RGBA result keeps the chosen opacity.</p>'+sample('CSS with color alpha','hub-alpha-css',f['alpha']['css'],copy)+'<div class="hub-fact-pair"><p><strong>Chosen RGBA opacity</strong><code>0.5</code></p><p><strong>Nearest 8-digit HEX</strong><code>#244CDA80</code></p></div><p>The nearest alpha byte is 128, so reading that HEX value back gives <code>128 / 255 ≈ 0.501961</code>. It is close to 0.5, not exactly equal. Use <a href="/hex-to-rgb/">HEX to RGB</a> to inspect an encoded alpha byte or reverse separate channel values into HEX.</p><p>Color alpha changes that color, while the CSS opacity property affects the rendered element and its children. The converters do not measure contrast or certify accessible combinations. For inherited font-size behavior, use the linked unit guide rather than interpreting color alpha as a layout setting.</p></article></section>'
+    return body
+
+
+def collection_pages(tools,guides,groups,card,copy,faq):
+    lookup={t[0]:t for t in tools};guide_lookup={g['slug']:g for g in guides};pages=[]
+    for hub in HUBS:
+        members=hub_tools(hub,tools,groups)
+        body='<header class="page-heading hub-heading"><span class="eyebrow">TOOL COLLECTION</span><h1>'+html.escape(hub['heading'])+'</h1><p>'+html.escape(hub['description'])+'</p><div class="hub-meta"><span>'+str(len(members))+' tools</span><span>Free · browser-local</span><span>No account required</span></div><nav class="hub-jumps" aria-label="Collection sections"><a href="#choose-tool">Choose a tool</a><a href="#compare-tools">Compare capabilities</a><a href="#workflows">Worked examples</a></nav></header>'
+        body+=picker(hub,lookup)+comparison(hub,lookup)
+        body+='<section class="hub-section" id="collection-tools"><div class="section-heading"><h2>Tools in this collection</h2><span>'+str(len(members))+' focused tools</span></div><div class="tools-grid hub-tool-grid">'+''.join(card(t) for t in members)+'</div></section>'
+        body+=data_workflows(copy) if hub['slug']=='data-format-tools' else css_workflows(copy)
+        body+='<section class="hub-section"><h2>Read the connected guides</h2><div class="hub-guide-grid">'
+        for slug in hub['guides']:
+            guide=guide_lookup[slug]
+            body+='<a class="hub-guide-card" href="/'+slug+'/"><span class="eyebrow">WORKED GUIDE</span><h3>'+html.escape(guide['heading'])+'</h3><p>'+html.escape(guide['description'])+'</p><span>Read the guide</span></a>'
+        body+='</div></section><section class="hub-section hub-faq"><h2>Before choosing a tool</h2>'
+        questions=[
+            ('Are these separate tools or one universal converter?','These are separate, focused tools. The selector recommends an existing tool; it does not convert your input here. Follow its input shape, options and size limits before moving a result into another step.'),
+            ('What does browser-local processing mean?','The tools process your pasted values and selected files in your browser. Normal website loading still creates network requests. Input is not sent to a conversion service or put into navigation URLs. Copy and downloads happen only when you choose them.'),
+        ]
+        if hub['slug']=='data-format-tools':questions.append(('Can every JSON tool use the same numbers and input shape?','No. JSON layout and comparison preserve exact number tokens or decimal values; cross-format conversion applies its documented safe-number policy. JSON string decoding expects a known string layer, and JSONL output is not the same as one JSON array document.'))
+        else:questions.append(('Does this cover every CSS unit, color space or generator?','This collection covers the four linked PX/REM and HEX/RGB/RGBA workflows. It does not offer em or viewport-unit conversion, whole-stylesheet transformation, contrast testing, grid or gradient generation.'))
+        body+=''.join(faq(q,a) for q,a in questions)+'</section><p class="hub-back"><a href="/">Browse the full toolbox</a></p>'
+        pages.append((hub['slug'],hub['title'],hub['description'],body))
+    return pages

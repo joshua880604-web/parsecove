@@ -19,10 +19,12 @@ class Document(HTMLParser):
         super().__init__();self.ld=False;self.buffer='';self.schemas=[];self.canonical=None
         self.title=False;self.page_title='';self.description=None;self.h1=False;self.heading=''
         self.card=None;self.card_heading=False;self.tools=[];self.guides=[]
-        self.free_label=False;self.free_text=''
+        self.free_label=False;self.free_text='';self.crumb=False;self.crumb_links=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='script' and a.get('type')=='application/ld+json':self.ld=True;self.buffer=''
+        if tag=='nav' and a.get('aria-label')=='Breadcrumb':self.crumb=True
+        if tag=='a' and self.crumb and a.get('href'):self.crumb_links.append(ORIGIN+a['href'])
         if tag=='title':self.title=True
         if tag=='h1':self.h1=True
         if tag=='link' and a.get('rel')=='canonical':self.canonical=a['href']
@@ -35,6 +37,7 @@ class Document(HTMLParser):
         if self.card and tag in ['h2','h3']:self.card_heading=True
     def handle_endtag(self,tag):
         if tag=='script' and self.ld:self.schemas.append(json.loads(self.buffer));self.ld=False
+        if tag=='nav':self.crumb=False
         if tag=='title':self.title=False
         if tag=='h1':self.h1=False
         if tag=='span':self.free_label=False
@@ -53,7 +56,7 @@ for file in (ROOT/'dist').rglob('*.html'):
     doc=Document();doc.feed(file.read_text());docs[file.relative_to(ROOT/'dist').as_posix()]=doc
 sitemap={n.text for n in ET.parse(ROOT/'dist/sitemap.xml').findall('.//{*}loc')}
 indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap}
-assert len(indexed)==len(sitemap)==25
+assert len(indexed)==len(sitemap)==27
 assert not docs['404.html'].schemas
 definitions={};counts=Counter();references=[];rows=[]
 for file,doc in indexed.items():
@@ -113,7 +116,7 @@ for file,doc in indexed.items():
         offer=local[app['offers']['@id']]
         assert offer['@type']=='Offer' and offer['price']=='0' and offer['priceCurrency']=='USD'
         assert offer['itemOffered']=={'@id':app['@id']} and offer['seller']=={'@id':organization['@id']}
-        assert len(breadcrumbs[0]['itemListElement'])==2
+        assert [item['item'] for item in breadcrumbs[0]['itemListElement'][:-1]]==doc.crumb_links
     articles=[n for n in graph if n['@type']=='TechArticle']
     if articles:
         article=articles[0]
@@ -125,17 +128,17 @@ for file,doc in indexed.items():
         assert len(breadcrumbs[0]['itemListElement'])==3
     rows.append({'url':doc.canonical,'types':[n['@type'] for n in graph]})
 for file,identifier in references:assert identifier in definitions,(file,'unresolved entity reference',identifier)
-for file,expected_count in [('index.html',15),('guides/index.html',6)]:
+for file,expected_count in [('index.html',15),('guides/index.html',6),('data-format-tools/index.html',5),('css-tools/index.html',4)]:
     doc=indexed[file];local={x['@id']:x for x in doc.schemas[0]['@graph']}
     listing=local[local[doc.canonical+'#webpage']['mainEntity']['@id']]
-    items=listing['itemListElement'];cards=doc.tools if file=='index.html' else doc.guides
+    items=listing['itemListElement'];cards=doc.guides if file=='guides/index.html' else doc.tools
     assert listing['@type']=='ItemList' and listing['numberOfItems']==len(items)==expected_count
     assert [(x['name'],x['url']) for x in items]==[(x['name'],x['url']) for x in cards]
     assert [x['position'] for x in items]==list(range(1,expected_count+1))
-assert counts['Organization']==counts['WebSite']==counts['ImageObject']==25
+assert counts['Organization']==counts['WebSite']==counts['ImageObject']==27
 assert counts['WebApplication']==counts['Offer']==15
-assert counts['TechArticle']==6 and counts['BreadcrumbList']==24 and counts['ItemList']==2
-assert counts['AboutPage']==1 and counts['CollectionPage']==1
+assert counts['TechArticle']==6 and counts['BreadcrumbList']==26 and counts['ItemList']==4
+assert counts['AboutPage']==1 and counts['CollectionPage']==3
 svg=ET.parse(ROOT/'dist/assets/parsecove-logo.svg').getroot()
 assert svg.attrib['width']==svg.attrib['height']=='512' and svg.attrib['viewBox']=='0 0 64 64'
 favicon=ET.parse(ROOT/'dist/assets/favicon.svg').getroot()

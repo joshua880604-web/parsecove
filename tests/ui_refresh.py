@@ -16,7 +16,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(BASE)
     expect(page.locator('.nav-group')).to_have_count(4)
-    expect(page.locator('nav[aria-label="Tools"] a')).to_have_count(15)
+    expect(page.locator('nav[aria-label="Tools"] a.nav-item')).to_have_count(15)
     expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(15)
     page.locator('[data-category="2"]').click()
     expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(4)
@@ -65,7 +65,8 @@ with sync_playwright() as p:
     nojs = browser.new_context(java_script_enabled=False, viewport={'width': 1440, 'height': 1000})
     static = nojs.new_page()
     static.goto(BASE)
-    expect(static.locator('.tools-grid a:visible')).to_have_count(15)
+    expect(static.locator('.tools-grid a.tool-card:visible')).to_have_count(15)
+    expect(static.locator('.group-overview:visible')).to_have_count(2)
     nojs.close()
 
     samples = [('', 'home'), ('csv-to-json/', 'csv'), ('hex-to-rgba/', 'rgba'),

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {yamlToJson} from '../dist/assets/yaml-core.js';
+import {csvToJson} from '../dist/assets/csv-core.js';
+import {transformJson} from '../dist/assets/json-document.js';
+import {unescapeJson,hexColor} from '../dist/assets/conversion-core.js';
+import {convertUnits} from '../dist/assets/core.js';
+import {rgbaFromHex} from '../dist/assets/rgba-core.js';
+const fixtures=JSON.parse(await readFile(new URL('../collection-fixtures.json',import.meta.url),'utf8'));
+test('published collection data handoffs preserve IDs, string layers and JSONL record boundaries',()=>{
+ const yaml=yamlToJson(fixtures.yaml.input);
+ assert.equal(transformJson(yaml.output).output,fixtures.yaml.compact);
+ assert.equal(JSON.parse(yaml.output).owner.id,'001');
+ const jsonl=csvToJson(fixtures.csv.input,{headers:true,infer:false,format:'jsonl'}).output;
+ assert.equal(jsonl,fixtures.csv.jsonl);
+ assert.equal(jsonl.split('\n').length,2);
+ assert.deepEqual(JSON.parse(jsonl),{id:'001',note:'Line one\nLine two'});
+ const document=unescapeJson(fixtures.string.input,'literal');
+ assert.equal(document,fixtures.string.document);
+ assert.equal(transformJson(document).output,document);
+});
+test('published CSS collection examples agree with unit and color converters',()=>{
+ const {units,alpha}=fixtures;
+ assert.equal(convertUnits(String(units.pixels),String(units.root),'px')[0].output,units.rem);
+ assert.equal(convertUnits(units.rem,String(units.root),'rem')[0].output,String(units.pixels));
+ assert.equal(convertUnits(units.rem,'20','rem')[0].output,'30');
+ const rgba=rgbaFromHex(alpha.hex,alpha.opacity);
+ assert.equal(rgba.rgba,alpha.rgba);assert.equal(rgba.hex,alpha.nearest_hex);
+ assert.equal(hexColor(alpha.nearest_hex).alpha,128/255);
+ assert.notEqual(rgba.alpha,hexColor(alpha.nearest_hex).alpha);
+});

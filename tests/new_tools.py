@@ -126,7 +126,7 @@ with sync_playwright() as p:
    if u.fragment and target in docs:assert unquote(u.fragment) in docs[target].ids,(f,href)
    link_checks+=1
  urls=[n.text for n in ET.parse(ROOT/'dist/sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
- assert len(urls)==len(set(urls))==25 and len(docs)==26
+ assert len(urls)==len(set(urls))==27 and len(docs)==28
  for route in ROUTES:assert 'https://parsecove.com'+route in urls
  assert not errors,errors
  assert not external,external

@@ -1,0 +1,16 @@
+{
+  "yaml": {
+    "input": "service: ParseCove\nowner:\n  id: \"001\"\n  name: Ada\nenabled: true",
+    "compact": "{\"service\":\"ParseCove\",\"owner\":{\"id\":\"001\",\"name\":\"Ada\"},\"enabled\":true}"
+  },
+  "csv": {
+    "input": "id,note\n001,\"Line one\nLine two\"",
+    "jsonl": "{\"id\":\"001\",\"note\":\"Line one\\nLine two\"}\n"
+  },
+  "string": {
+    "input": "\"{\\\"status\\\":\\\"ok\\\",\\\"id\\\":\\\"001\\\"}\"",
+    "document": "{\"status\":\"ok\",\"id\":\"001\"}"
+  },
+  "units": {"pixels": 24, "root": 16, "rem": "1.5", "css": ".caption {\n  font-size: 1.5rem;\n}"},
+  "alpha": {"hex": "#244cda", "opacity": "0.5", "rgba": "rgba(36, 76, 218, 0.5)", "nearest_hex": "#244CDA80", "css": ".overlay {\n  background-color: rgba(36, 76, 218, 0.5);\n}"}
+}

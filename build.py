@@ -16,6 +16,7 @@ from json_workflow_pages import JSON_TOOLS, json_workflow_pages
 from data_guides import yaml_json_guide, json_encoding_guide
 from related_content import RELATED, TOOL_GROUPS
 from structured_data import page_schema, schema_script
+from collection_pages import HUBS, hub_for_group, hub_for_tool, collection_pages, collection_link, guide_collection_link
 ROOT=Path(__file__).resolve().parent
 DEFAULT_DIST=ROOT/'dist'
 D=Path(os.environ.get('PARSECOVE_BUILD_DIR',str(DEFAULT_DIST))).resolve()
@@ -39,18 +40,23 @@ def layout(slug,title,desc,body):
  route='/' if slug=='home' else f'/{slug}/';canonical=ORIGIN+route
  tools_by_slug={t[0]:t for t in TOOLS};nav=''
  for index,(label,slugs,_) in enumerate(TOOL_GROUPS):
-  nav+=f'<div class="nav-group"><div class="nav-label" id="nav-group-{index}">{label}</div><div role="group" aria-labelledby="nav-group-{index}">'
+  hub=hub_for_group(label)
+  heading=(f'<a href="/{hub["slug"]}/" class="nav-group-link" {"aria-current=page" if slug==hub["slug"] else ""}>{label}<span>Overview</span></a>' if hub else label)
+  nav+=f'<div class="nav-group"><div class="nav-label" id="nav-group-{index}">{heading}</div><div role="group" aria-labelledby="nav-group-{index}">'
   for s in slugs:
    _,name,_,_,ico=tools_by_slug[s]
    name={'base64':'Base64 text','base64url-decode':'Base64URL'}.get(s,name)
    nav+=f'<a href="/{s}/" class="nav-item {"active" if s==slug else ""}" {"aria-current=page" if s==slug else ""}>{icon(ico)}<span>{name}</span></a>'
   nav+='</div></div>'
  crumbs='All tools' if slug=='home' else title
+ parent=hub_for_tool(slug,TOOL_GROUPS)
+ parent_crumb=f'<a class="crumb-collection" href="/{parent["slug"]}/">{parent["label"]}</a><span class="slash">/</span>' if parent else ''
+ body+=guide_collection_link(slug)
  schema=page_schema(slug,title,desc,TOOLS,GUIDES,TOOL_GROUPS,ORIGIN)
  og_type="article" if slug in [g["slug"] for g in GUIDES] else "website"
  return f'''<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#244cda"><title>{html.escape(title)} | ParseCove</title><meta name="description" content="{html.escape(desc,quote=True)}"><link rel="canonical" href="{canonical}"><meta property="og:title" content="{html.escape(title,quote=True)} | ParseCove"><meta property="og:description" content="{html.escape(desc,quote=True)}"><meta property="og:type" content="{og_type}"><meta property="og:url" content="{canonical}"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/ad-slots.css"><link rel="stylesheet" href="/assets/ui.css">{schema_script(schema)}<script type="module" src="/assets/app.js"></script></head>
 <body data-page="{slug}"><a class="skip" href="#main">Skip to content</a><aside class="sidebar" id="sidebar" aria-label="Site navigation" tabindex="-1"><div class="sidebar-head"><button class="sidebar-close" aria-label="Close navigation">×</button><a href="/" class="brand"><span class="brandmark">p<span>.</span></span><span>ParseCove<span class="brand-sub">Developer tools</span></span></a></div><div class="sidebar-scroll"><a class="nav-item workspace-link {"active" if slug=='home' else ''}" {"aria-current=page" if slug=='home' else ''} href="/">{icon('grid')}<span>All tools</span><span class="count">{len(TOOLS)}</span></a><a href="/guides/" class="nav-item guide-nav {"active" if slug.startswith("guides") else ""}" {"aria-current=page" if slug=="guides" else ""}>{icon("code")}<span>Guides</span><span class="nav-guide-count">{len(GUIDES)}</span></a><nav aria-label="Tools">{nav}</nav></div><div class="sidebar-bottom"><a class="privacy-link" href="/privacy/">{icon('shield')}<span>Private by design<small>Your inputs stay on your device.</small></span></a></div></aside><button class="sidebar-overlay" aria-label="Close navigation" tabindex="-1" hidden></button>
-<div class="app-shell"><header class="topbar"><nav class="crumb" aria-label="Breadcrumb"><button class="icon-button mobile-menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">{icon('menu')}</button><a href="/">Toolbox</a><span class="slash">/</span><span>{html.escape(crumbs)}</span></nav><div class="top-actions"><span class="local-badge">{icon('shield')} Runs locally</span><button class="search-trigger" aria-label="Search tools and guides">{icon('search')}<span>Search tools</span><kbd>/</kbd></button></div></header><main id="main">{body}</main><footer><span>Built for the little things that slow you down.</span><div><a href="/guides/">Guides</a><a href="/about/">About & methods</a><a href="/privacy/">Privacy</a><span>© 2026 ParseCove</span></div></footer></div><dialog id="search-dialog"><div class="dialog-head"><h2>Find a tool or guide</h2><button class="button ghost" id="search-close">Close</button></div><label class="sr-only" for="global-search">Search tools and guides</label><input id="global-search" placeholder="Try timestamp, image, Base64…" autocomplete="off"><div id="search-list">{''.join(f'<a data-search="{t[0]} {t[1].lower()} {t[3].lower()}" href="/{t[0]}/">{icon(t[4])}<span>{t[1]}</span><small>{t[2]}</small></a>' for t in TOOLS)}{''.join(f'<a data-search="{g["title"].lower()} {g["description"].lower()} guide" href="/{g["slug"]}/">{icon("code")}<span>{g["title"]}</span><small>Guide</small></a>' for g in GUIDES)}</div><p id="search-empty" hidden>No matching tools or guides. Try “image”, “time” or “rem”.</p></dialog><div class="toast" role="status" aria-live="polite" hidden></div></body></html>'''
+<div class="app-shell"><header class="topbar"><nav class="crumb" aria-label="Breadcrumb"><button class="icon-button mobile-menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">{icon('menu')}</button><a href="/">Toolbox</a><span class="slash">/</span>{parent_crumb}<span>{html.escape(crumbs)}</span></nav><div class="top-actions"><span class="local-badge">{icon('shield')} Runs locally</span><button class="search-trigger" aria-label="Search tools and guides">{icon('search')}<span>Search tools</span><kbd>/</kbd></button></div></header><main id="main">{body}</main><footer><span>Built for the little things that slow you down.</span><div><a href="/guides/">Guides</a><a href="/about/">About & methods</a><a href="/privacy/">Privacy</a><span>© 2026 ParseCove</span></div></footer></div><dialog id="search-dialog"><div class="dialog-head"><h2>Find a tool or guide</h2><button class="button ghost" id="search-close">Close</button></div><label class="sr-only" for="global-search">Search tools and guides</label><input id="global-search" placeholder="Try timestamp, image, Base64…" autocomplete="off"><div id="search-list">{''.join(f'<a data-search="{t[0]} {t[1].lower()} {t[3].lower()}" href="/{t[0]}/">{icon(t[4])}<span>{t[1]}</span><small>{t[2]}</small></a>' for t in TOOLS)}{''.join(f'<a data-search="{g["title"].lower()} {g["description"].lower()} guide" href="/{g["slug"]}/">{icon("code")}<span>{g["title"]}</span><small>Guide</small></a>' for g in GUIDES)}{''.join(f'<a data-search="{h["label"].lower()} {h["title"].lower()} {h["description"].lower()} collection" href="/{h["slug"]}/">{icon("grid")}<span>{h["label"]}</span><small>Collection</small></a>' for h in HUBS)}</div><p id="search-empty" hidden>No matching tools or guides. Try “image”, “time” or “rem”.</p></dialog><div class="toast" role="status" aria-live="polite" hidden></div></body></html>'''
 
 def code_example(title,code):
  return '<div class="code-example"><h3>'+html.escape(title)+'</h3><pre><code>'+html.escape(code)+'</code></pre></div>'
@@ -73,12 +79,15 @@ def related(slug):
   else:
    g=guides[target]
    items.append(card((g['slug'],g['label'],'Guide',g['description'],'code')))
- return '<section class="related"><div class="section-heading"><h2>Keep your flow going</h2><span>Related tasks and worked guides</span></div><div class="related-grid">'+''.join(items)+'</div></section>'
+ hub=hub_for_tool(slug,TOOL_GROUPS)
+ return '<section class="related"><div class="section-heading"><h2>Keep your flow going</h2><span>Related tasks and worked guides</span></div><div class="related-grid">'+''.join(items)+'</div>'+ (collection_link(hub) if hub else '')+'</section>'
 
 def grouped_tools():
  tools={t[0]:t for t in TOOLS};parts=[]
  for i,(label,slugs,desc) in enumerate(TOOL_GROUPS):
-  parts.append(f'<div class="tool-group-heading" data-tool-group="{i}" id="tool-group-{i}"><div><h3>{label}</h3><p>{desc}</p></div><span class="group-count">{len(slugs)} tools</span></div>')
+  hub=hub_for_group(label)
+  overview=f'<a class="group-overview" href="/{hub["slug"]}/">Compare tools</a>' if hub else ''
+  parts.append(f'<div class="tool-group-heading" data-tool-group="{i}" id="tool-group-{i}"><div><h3>{label}</h3><p>{desc}</p></div><div class="group-meta"><span class="group-count">{len(slugs)} tools</span>{overview}</div></div>')
   for slug in slugs:parts.append(card(tools[slug]).replace('class="tool-card"',f'class="tool-card" data-tool-group="{i}"',1))
  return ''.join(parts)
 
@@ -124,6 +133,9 @@ for slug,title,desc,body in new_tool_pages(tool_head,segmented,copy,docs,extra_s
  (D/slug).mkdir(exist_ok=True);(D/slug/'index.html').write_text(layout(slug,title,desc,body))
 (D/'guides').mkdir(exist_ok=True)
 (D/'guides/index.html').write_text(layout('guides','Developer Guides — Data Formats, CSS, Encoding and Time','Compare YAML and JSON, inspect JSON encoding layers, and learn CSS, byte, image and timestamp workflows through complete worked examples.',guides_index()))
+for slug,title,desc,body in collection_pages(TOOLS,GUIDES,TOOL_GROUPS,card,copy,faq):
+ (D/slug).mkdir(exist_ok=True);(D/slug/'index.html').write_text(layout(slug,title,desc,body))
+
 for guide in GUIDES:
  body={'guides/rem-vs-em':rem_em_guide,'guides/save-base64-image':save_image_guide,'guides/unix-timestamp-seconds-vs-milliseconds':timestamp_units_guide,'guides/fix-invalid-base64':base64_errors_guide,'guides/yaml-vs-json':yaml_json_guide,'guides/json-double-encoding':json_encoding_guide}[guide['slug']](code_example,faq,copy)
  (D/guide['slug']).mkdir(parents=True,exist_ok=True)
@@ -132,6 +144,6 @@ for slug,title,body in [('privacy','Privacy','''<h2>Your inputs stay in this bro
  (D/slug).mkdir(exist_ok=True);(D/slug/'index.html').write_text(layout(slug,title,f'{title} and local processing at ParseCove.',tool_head('', 'PARSECOVE',title,'A little transparency goes a long way.')+'<article class="prose">'+body+'</article>'))
 (D/'404.html').write_text(layout('404','Page not found','Find your next developer tool at ParseCove.',tool_head('','NOT FOUND','This tool isn’t here.','Let’s get you back to the workbench.')+'<a class="button primary" href="/">Browse all tools</a>'))
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
-(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in ['/']+[f'/{t[0]}/' for t in TOOLS]+['/about/','/privacy/','/guides/']+[f'/{g["slug"]}/' for g in GUIDES])+'</urlset>')
+(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in ['/']+[f'/{t[0]}/' for t in TOOLS]+['/about/','/privacy/','/guides/']+[f'/{g["slug"]}/' for g in GUIDES]+[f'/{h["slug"]}/' for h in HUBS])+'</urlset>')
 (D/'assets/favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#244cda"/><text x="15" y="47" fill="white" font-family="monospace" font-weight="bold" font-size="48">p</text><circle cx="48" cy="45" r="4" fill="#baff70"/></svg>')
-print(f'Generated {len(TOOLS)+len(GUIDES)+4} pages, sitemap, robots and favicon.')
+print(f'Generated {len(TOOLS)+len(GUIDES)+len(HUBS)+4} pages, sitemap, robots and favicon.')

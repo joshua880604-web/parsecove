@@ -116,7 +116,7 @@ for f,p in docs.items():
    if u.fragment:assert unquote(u.fragment) in docs[key].ids,(f,href)
   else:assert (dist/key).is_file(),(f,href)
   links+=1
-urls=[x.text for x in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')];assert len(urls)==len(set(urls))==25 and len(docs)==26
+urls=[x.text for x in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')];assert len(urls)==len(set(urls))==27 and len(docs)==28
 assert all('https://parsecove.com'+r in urls for r in ROUTES)
 report={'new_routes':ROUTES,'RGBA_exact_opacity_and_HEX_rounding':'passed','existing_RGB_semantics':'passed','YAML_live_parser_cases':len(FIXTURES['yaml']),'JSON_one_layer_cases':len(FIXTURES['json']),'published_code_snippets':len(snippets),'published_nested_CSV_example':'passed','exact_copy_and_invalid_clearing':'passed','home_groups_and_search':'passed','curated_recommendation_links':curated,'responsive_checks':responsive,'static_content_and_metadata':'passed','internal_link_checks':links,'sitemap_urls':len(urls),'html_files':len(docs),'page_errors':errors,'external_requests':external,'input_upload_requests':mutations}
 (OUT/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

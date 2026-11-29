@@ -138,7 +138,7 @@ for file,parser in docs.items():
   else:assert (dist/key).is_file(),(file,href,'missing')
   checks+=1
 urls=[el.text for el in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==25 and len(docs)==26
+assert len(urls)==len(set(urls))==27 and len(docs)==28
 for route in ROUTES:assert 'https://parsecove.com'+route in urls
 report={'new_routes':ROUTES,'YAML_round_trips_and_validation':'passed','CSV_modes_types_headers_quoting':'passed','local_UTF8_files_and_limits':'passed','exact_CRLF_copy_download_and_file_cells':'passed','stale_file_read_cancellation':'passed','safe_text_output':'passed','per_route_local_vendor_loading':'passed','no_JavaScript_metadata_content':'passed','responsive_checks':responsive,'internal_link_checks':checks,'sitemap_urls':len(urls),'html_files':len(docs),'page_errors':errors,'external_requests':external,'input_upload_requests':mutations}
 (OUT/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

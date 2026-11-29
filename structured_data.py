@@ -1,5 +1,6 @@
 """Linked, factual JSON-LD entities for the statically generated site."""
 import json
+from collection_pages import HUBS, hub_for_tool, hub_tools
 
 SITE_DESCRIPTION = 'Free browser-local developer tools for data formats, encoded text, images, CSS and Unix timestamps.'
 LOGO_PATH = '/assets/parsecove-logo.svg'
@@ -55,8 +56,9 @@ def page_schema(slug, title, description, tools, guides, groups, origin):
         'description': SITE_DESCRIPTION, 'inLanguage': 'en',
         'publisher': reference(org_id),
     }
+    hub = next((h for h in HUBS if h['slug'] == slug), None)
     page = {
-        '@type': 'AboutPage' if slug == 'about' else 'CollectionPage' if slug == 'guides' else 'WebPage',
+        '@type': 'AboutPage' if slug == 'about' else 'CollectionPage' if slug == 'guides' or hub else 'WebPage',
         '@id': page_id, 'url': canonical, 'name': title + ' | ParseCove',
         'description': description, 'inLanguage': 'en',
         'isPartOf': reference(site_id), 'publisher': reference(org_id),
@@ -106,6 +108,11 @@ def page_schema(slug, title, description, tools, guides, groups, origin):
         listing = directory(canonical + '#guide-list', 'Developer guides', entries)
         page['mainEntity'] = reference(listing['@id'])
         extra.append(listing)
+    elif hub:
+        entries = [(t[1], f'{origin}/{t[0]}/', f'{origin}/{t[0]}/#webpage') for t in hub_tools(hub, tools, groups)]
+        listing = directory(canonical + '#tool-list', hub['label'], entries)
+        page['mainEntity'] = reference(listing['@id'])
+        extra.append(listing)
     elif slug == 'about':
         page['mainEntity'] = reference(org_id)
 
@@ -113,7 +120,11 @@ def page_schema(slug, title, description, tools, guides, groups, origin):
         if guide:
             trail = [('Home', home), ('Guides', origin + '/guides/'), (guide['label'], canonical)]
         else:
-            trail = [('Toolbox', home), (title, canonical)]
+            parent = hub_for_tool(slug, groups) if tool else None
+            trail = [('Toolbox', home)]
+            if parent:
+                trail.append((parent['label'], f'{origin}/{parent["slug"]}/'))
+            trail.append((title, canonical))
         page['breadcrumb'] = reference(breadcrumb_id)
         extra.append(breadcrumb(breadcrumb_id, trail))
     graph = [primary] + common + ([] if primary is page else [page]) + extra
