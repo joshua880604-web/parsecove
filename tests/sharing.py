@@ -39,9 +39,12 @@ with sync_playwright() as p:
         expect(page.locator('#share-copy-link')).to_be_focused()
     def copy(button,field):
         global copies
+        if button=='#share-copy-markdown':page.locator('#share-tab-cite').click()
         value=page.locator(field).input_value();page.locator(button).click()
         assert page.evaluate('navigator.clipboard.readText()')==value
-        assert MARKER not in value;copies+=1;return value
+        assert MARKER not in value;copies+=1
+        if button=='#share-copy-markdown':page.locator('#share-tab-share').click()
+        return value
     for info in pages:
         route=urlsplit(info['url']).path
         go(route+'?source='+MARKER+'#'+MARKER)
@@ -119,7 +122,7 @@ with sync_playwright() as p:
     assert f.evaluate('navigator.clipboard.readText()')=='https://parsecove.com/hex-to-rgba/'
     # Clipboard denial selects the exact public field for manual copying.
     f.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new DOMException('Denied','NotAllowedError')}}})")
-    f.locator('#share-copy-markdown').click();expect(f.locator('#share-status')).to_contain_text('copy it manually')
+    f.locator('#share-tab-cite').click();f.locator('#share-copy-markdown').click();expect(f.locator('#share-status')).to_contain_text('copy it manually')
     expect(f.locator('#share-markdown')).to_be_focused()
     assert f.locator('#share-markdown').evaluate('el=>el.selectionStart===0&&el.selectionEnd===el.value.length')
     fallback.close()

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {decodeHTML} from '../dist/assets/vendor/entities.js';
-import {sharePayload} from '../dist/assets/share-core.js';
+import {sharePayload,citationPayload,shareDestinations} from '../dist/assets/share-core.js';
 
 const root=new URL('../dist/',import.meta.url);
 async function documents(directory=root){
@@ -45,6 +45,34 @@ test('sharing rejects noncanonical URLs and treats Markdown titles as text',()=>
  const data=sharePayload({...page,title:'A [test] \\ next\nline'});
  assert.ok(data.markdown.startsWith('[A \\[test\\] \\\\ next line]('));
  assert.throws(()=>sharePayload({...page,examples:[{value:'x&input=secret',label:'Public'}]},'x&input=secret'),/listed public example/);
+});
+test('citations use the canonical page in three editable formats and escape HTML as text',()=>{
+ for(const page of pages){
+  assert.equal(citationPayload(page),sharePayload(page).markdown);
+  assert.ok(citationPayload(page,'html').startsWith(`<a href="${page.url}">`));
+  assert.equal(citationPayload(page,'text'),`ParseCove. ${page.title}. ${page.url}`);
+  assert.throws(()=>citationPayload(page,'apa'),/Choose Markdown/);
+ }
+ const page={...pages[0],title:'A "title" <script>alert(1)</script> & test\nline'};
+ const html=citationPayload(page,'html');
+ assert.ok(html.includes('&quot;title&quot; &lt;script&gt;'));assert.ok(html.includes('&amp; test line'));
+ assert.doesNotMatch(html,/<script>|\n/);
+ assert.throws(()=>citationPayload({...page,url:page.url+'?input=PRIVATE'},'html'));
+});
+test('social and email drafts carry only a clean public page or listed example',()=>{
+ for(const page of pages)for(const choice of ['',...page.examples.map(e=>e.value)]){
+  const data=sharePayload(page,choice),destinations=shareDestinations({...page,currentInput:'PRIVATE',result:'PRIVATE'},choice);
+  const x=new URL(destinations.x),linkedin=new URL(destinations.linkedin),email=new URL(destinations.email);
+  assert.equal(x.origin,'https://x.com');assert.equal(x.pathname,'/intent/post');
+  assert.equal(x.searchParams.get('url'),data.url);assert.equal(x.searchParams.get('text'),data.title);
+  assert.equal(linkedin.origin,'https://www.linkedin.com');assert.equal(linkedin.searchParams.get('url'),data.url);
+  assert.equal(email.protocol,'mailto:');assert.equal(email.searchParams.get('subject'),data.title);
+  assert.equal(email.searchParams.get('body'),data.text+'\n\n'+data.url);
+  assert.doesNotMatch(JSON.stringify(destinations),/PRIVATE|utm_|input=/);
+  assert.equal(destinations.email.includes('+'),false,'mailto spaces use percent encoding');
+ }
+ assert.throws(()=>shareDestinations(pages[0],'private-preset'));
+ assert.throws(()=>shareDestinations({...pages[0],url:pages[0].url+'#PRIVATE'}));
 });
 test('every indexable page has matching PNG Open Graph and large-card metadata',async()=>{
  let count=0;

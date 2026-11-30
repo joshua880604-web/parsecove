@@ -93,14 +93,16 @@ with sync_playwright() as p:
         expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
         page.keyboard.press('ArrowRight');expect(page.locator('#share-tab-embed')).to_be_focused()
         page.keyboard.press('ArrowLeft');expect(page.locator('#share-tab-share')).to_be_focused()
-        page.keyboard.press('End');expect(page.locator('#share-tab-embed')).to_be_focused()
+        page.keyboard.press('End');expect(page.locator('#share-tab-cite')).to_be_focused()
+        page.locator('#share-tab-embed').click()
         page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
         preview.locator('#embed-input').press('Escape');expect(page.locator('#share-dialog')).not_to_be_visible()
         expect(page.locator('.share-trigger')).to_be_focused();expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
         page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
         value(page,'#embed-width','responsive');value(page,'#embed-height','680');expect(page.locator('#embed-credit')).to_be_checked()
         page.locator('#share-close').click()
-    page.goto(SITE+'/base64/');page.locator('.share-trigger').click();expect(page.locator('[role="tablist"]')).to_have_count(0)
+    page.goto(SITE+'/base64/');page.locator('.share-trigger').click();expect(page.locator('[role="tablist"]')).to_have_count(1)
+    expect(page.locator('#share-tab-embed')).to_have_count(0);expect(page.locator('#share-tab-cite')).to_be_visible()
 
     # Narrow frames and Share/Embed panels remain within the viewport.
     for width in [280,320,390,600,720]:
