@@ -172,7 +172,7 @@ Run `python3 tests/serve_embed.py` to serve the site at localhost:3028 and an in
 - Base64 text: UTF-8, standard/Base64URL, strict invalid-input handling. The dedicated Base64URL page accepts at most 2 million encoded input characters or 1 MB (1,000,000 bytes) of text to encode.
 - Images: PNG/JPEG/GIF/WebP; maximum 10 MB decoded/file size and 40 megapixels for preview. Original byte downloads; no compression or format conversion; SVG is intentionally unsupported.
 
-## Advertising layout hooks (no advertising integration yet)
+## Advertising verification and layout hooks
 
 `ad-slots.json` controls placement markup at build time. `slots_enabled` is **false** by default, so the published HTML has no ad containers, empty reserved gaps or network ad requests. Per-placement switches:
 
@@ -180,7 +180,9 @@ Run `python3 tests/serve_embed.py` to serve the site at localhost:3028 and an in
 - `tool_primary`: one placement after the entire workbench, outside inputs, results, copy and download controls.
 - `tool_secondary`: an optional placement after explanations/FAQ and before related tools; off by default and hidden below 1120px even if configured on.
 
-Setting `slots_enabled` to true **only reserves layout containers**; it does not load ads. There is deliberately no publisher ID, ad-network script, ad request, fabricated ads.txt, or consent stub.
+The account-provided Google seller record is stored in the repository's `ads.txt`. Every build copies it to `dist/ads.txt`, served at `https://parsecove.com/ads.txt`. It declares publisher `pub-5145325695425659` as a direct seller for AdSense verification and authorization. After deployment, use the ads.txt verification option in AdSense and submit the site for review when verification succeeds.
+
+Setting `slots_enabled` to true **only reserves layout containers**; it does not load ads. Ad scripts, ad requests and a consent integration are not enabled by the ads.txt record.
 
 For isolated local layout QA (never deploy this preview):
 
@@ -190,7 +192,7 @@ PARSECOVE_AD_PREVIEW=1 PARSECOVE_BUILD_DIR=/workspace/work/parsecove-ad-preview 
 
 The preview adds non-clickable, clearly labelled placeholders and uses the same responsive slot CSS. Planned surface sizes: up to 320×100 on narrow screens, 468×60 at 900px, 728×90 at 1120px and 970×90 at 1440px. These are layout targets, not a promise of inventory, fill, policy approval or earnings. Actual units must fit their containers. Never clip or resize an ad creative to force a fit.
 
-Before enabling real AdSense: obtain the account's publisher and unit IDs; review placements; implement Google's supported loading and regional consent requirements; update privacy disclosures to reflect actual advertising behavior; add the account's real ads.txt line if provided; and verify layout stability with real ads. Keep conversion inputs/files out of ad requests and analytics. Ad approval and public access are separate from these hooks.
+Before enabling real AdSense: obtain the account's unit IDs; review placements; implement Google's supported loading and regional consent requirements; update privacy disclosures to reflect actual advertising behavior; and verify layout stability with real ads. Keep conversion inputs/files out of ad requests and analytics. Ad approval and public access are separate from these hooks.
 
 ## Conversion references and examples
 

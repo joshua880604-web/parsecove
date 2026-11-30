@@ -169,6 +169,7 @@ for slug,title,body in [('privacy','Privacy','''<h2>Your inputs stay in this bro
  (D/slug).mkdir(exist_ok=True);(D/slug/'index.html').write_text(layout(slug,title,f'{title} and local processing at ParseCove.',tool_head('', 'PARSECOVE',title,'A little transparency goes a long way.')+'<article class="prose">'+body+'</article>'))
 (D/'404.html').write_text(layout('404','Page not found','Find your next developer tool at ParseCove.',tool_head('','NOT FOUND','This tool isn’t here.','Let’s get you back to the workbench.')+'<a class="button primary" href="/">Browse all tools</a>'))
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
+shutil.copyfile(ROOT/'ads.txt',D/'ads.txt')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in ['/']+[f'/{t[0]}/' for t in TOOLS]+['/about/','/privacy/','/guides/']+[f'/{g["slug"]}/' for g in GUIDES]+[f'/{h["slug"]}/' for h in HUBS])+'</urlset>')
 (D/'assets/favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#244cda"/><text x="15" y="47" fill="white" font-family="monospace" font-weight="bold" font-size="48">p</text><circle cx="48" cy="45" r="4" fill="#baff70"/></svg>')
 write_cover_sources(D)
