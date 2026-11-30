@@ -32,7 +32,7 @@ with sync_playwright() as p:
   global downloads
   with page.expect_download() as pending:page.locator(selector).click()
   assert Path(pending.value.path()).read_bytes()==expected;downloads+=1
- go('guides');expect(page.locator('.guide-card')).to_have_count(11)
+ go('guides');expect(page.locator('.guide-card')).to_have_count(12)
  for route in [REGEX,BYTES]:
   page.locator('.guide-card[href="/'+route+'/"]').click();expect(page.locator('#advanced-guide-case')).to_be_enabled()
   schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())

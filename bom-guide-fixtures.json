@@ -1,0 +1,90 @@
+{
+  "csv": {
+    "text": "id,name\r\n001,中\r\n",
+    "original_hex": "EF BB BF 69 64 2C 6E 61 6D 65 0D 0A 30 30 31 2C E4 B8 AD 0D 0A",
+    "without_hex": "69 64 2C 6E 61 6D 65 0D 0A 30 30 31 2C E4 B8 AD 0D 0A",
+    "records": [
+      {
+        "id": "001",
+        "name": "中"
+      }
+    ]
+  },
+  "jsonl": {
+    "text": "{\"id\":\"001\",\"note\":\"A\\uFEFFB\"}\n",
+    "original_hex": "EF BB BF 7B 22 69 64 22 3A 22 30 30 31 22 2C 22 6E 6F 74 65 22 3A 22 41 5C 75 46 45 46 46 42 22 7D 0A",
+    "without_hex": "7B 22 69 64 22 3A 22 30 30 31 22 2C 22 6E 6F 74 65 22 3A 22 41 5C 75 46 45 46 46 42 22 7D 0A",
+    "records": [
+      {
+        "id": "001",
+        "note": "A﻿B"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "plain",
+      "label": "No signature",
+      "source_hex": "41",
+      "expected_hex": "41",
+      "expected_json": "\"A\"",
+      "leading_utf8_signature": false
+    },
+    {
+      "id": "leading",
+      "label": "One leading UTF-8 signature",
+      "source_hex": "EF BB BF 41",
+      "expected_hex": "41",
+      "expected_json": "\"A\"",
+      "leading_utf8_signature": true
+    },
+    {
+      "id": "double",
+      "label": "Two leading sequences: remove one",
+      "source_hex": "EF BB BF EF BB BF 41",
+      "expected_hex": "EF BB BF 41",
+      "expected_json": "\"\\uFEFFA\"",
+      "leading_utf8_signature": true
+    },
+    {
+      "id": "middle",
+      "label": "U+FEFF inside the content",
+      "source_hex": "41 EF BB BF 42",
+      "expected_hex": "41 EF BB BF 42",
+      "expected_json": "\"A\\uFEFFB\"",
+      "leading_utf8_signature": false
+    },
+    {
+      "id": "only",
+      "label": "Signature with no payload",
+      "source_hex": "EF BB BF",
+      "expected_hex": "",
+      "expected_json": "\"\"",
+      "leading_utf8_signature": true
+    },
+    {
+      "id": "invalid",
+      "label": "Signature followed by invalid UTF-8",
+      "source_hex": "EF BB BF C3 28",
+      "expected_hex": "C3 28",
+      "expected_json": null,
+      "leading_utf8_signature": true
+    },
+    {
+      "id": "partial",
+      "label": "Incomplete prefix is not a signature",
+      "source_hex": "EF BB",
+      "expected_hex": "EF BB",
+      "expected_json": null,
+      "leading_utf8_signature": false
+    },
+    {
+      "id": "utf16",
+      "label": "UTF-16LE prefix: a different encoding",
+      "source_hex": "FF FE 41 00",
+      "expected_hex": "FF FE 41 00",
+      "expected_json": null,
+      "leading_utf8_signature": false
+    }
+  ]
+}

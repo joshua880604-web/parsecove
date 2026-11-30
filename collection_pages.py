@@ -37,7 +37,7 @@ HUBS = [
      'title':'Encoding Tools — Binary, Base64, HEX & URLs',
      'heading':'Encoding, byte inspection & Base64 images',
      'description':'Choose browser-local binary, Base64, HEX, URL and HTML encoding tools. Inspect UTF-8 bytes, query components and image representations with complete examples.',
-     'guides':['guides/fix-invalid-base64','guides/save-base64-image','guides/url-encoding-query-parameters','guides/utf8-bytes-characters'],
+     'guides':['guides/fix-invalid-base64','guides/save-base64-image','guides/url-encoding-query-parameters','guides/utf8-bytes-characters','guides/utf8-bom'],
      'tasks':[
          {'id':'text','label':'Encode text as Base64 or decode it back','tool':'base64','reason':'Convert UTF-8 text to Base64, or decode a standard or URL-safe Base64 string into readable text.','rule':'Decoded bytes must be valid UTF-8. Encoding represents bytes; it does not encrypt or authenticate them.'},
          {'id':'bytes','label':'Inspect Base64URL as text, HEX or original bytes','tool':'base64url-decode','reason':'Read the URL-safe Base64 alphabet, inspect its bytes as HEX, or download the original binary data.','rule':'Base64URL uses - and _ instead of + and /. It is different from URL percent encoding; binary bytes may not be valid text.'},
