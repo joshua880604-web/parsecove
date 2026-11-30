@@ -5,10 +5,10 @@ import json
 from encoding_collection import encoding_workflows
 
 HUBS = [
-    {'slug':'data-format-tools','label':'Data format tools','group':'Data formats',
-     'title':'JSON, JSONL, YAML & CSV Tools — View, Compare & Convert',
-     'heading':'Data formats & test IDs',
-     'description':'Choose browser-local JSON, JSONL, YAML and CSV tools or UUID test IDs. Inspect record streams, compare values and convert formats with explicit input rules.',
+    {'slug':'data-format-tools','label':'Data & text tools','group':'Data & text',
+     'title':'Data & Text Tools — JSON, YAML, CSV & Line Lists',
+     'heading':'Data formats, text lists & test IDs',
+     'description':'Choose browser-local JSON, JSONL, YAML and CSV tools, clean duplicate text lines or generate UUIDs. Compare input rules and follow complete worked examples.',
      'guides':['guides/yaml-vs-json','guides/json-double-encoding','guides/json-parse-errors','guides/csv-json-jsonl'],
      'tasks':[
          {'id':'format','label':'Format, minify or validate a JSON document','tool':'json-minify','reason':'Change the layout of one JSON document while retaining original number tokens and string escapes.','rule':'Strict JSON; duplicate keys and malformed Unicode are rejected. This is syntax checking, not JSON Schema validation.'},
@@ -18,6 +18,7 @@ HUBS = [
          {'id':'compare','label':'Compare values in two JSON documents','tool':'json-compare','reason':'Find added, removed and changed values by path, ignoring object display order.','rule':'Arrays compare by index; number values compare exactly. The report has bounded previews and is not an automatic patch.'},
          {'id':'string','label':'Decode one known JSON string layer','tool':'json-unescape','reason':'Unescape a complete quoted JSON string or escaped string content before inspecting its resulting value.','rule':'This handles a string layer, not a whole object. It does not recursively decode every field.'},
          {'id':'uuid','label':'Generate random UUIDs for test records','tool':'uuid-generator','reason':'Create a bounded batch of UUID v4 string IDs, with line-separated or JSON array output.','rule':'Web Crypto supplies the random values. Case and output changes preserve the batch; a UUID does not provide an absolute uniqueness guarantee.'},
+         {'id':'lines','label':'Remove repeated items from a plain-text line list','tool':'remove-duplicate-lines','reason':'Keep first or last matching physical lines in source order. Set case, surrounding-whitespace and blank-line rules explicitly.','rule':'Retained text is unchanged. Line comparison does not understand quoted CSV records, JSON value equality or equivalent URLs; review the source format before removing lines.'},
      ]},
     {'slug':'css-tools','label':'CSS tools','group':'CSS & layout',
      'title':'CSS Tools — Units, Fluid Typography & Color',

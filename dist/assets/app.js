@@ -64,6 +64,7 @@ if($('#tool-filter')){
 
 function download(data,name,type='text/plain;charset=utf-8'){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const page=document.body.dataset.page;
+if(page==='remove-duplicate-lines'){const {initDedupeLines}=await import('./dedupe-lines-tool.js');initDedupeLines({$,showError,download});}
 if(page==='url-parser'){const {initURLParser}=await import('./url-parser-tool.js');initURLParser({$,showError,download});}
 if(page==='jsonl-viewer'){const {initJsonlTool}=await import('./jsonl-tool.js');initJsonlTool({$,$$,text,showError,download});}
 if(['html-encode-decode','url-encode-decode','uuid-generator'].includes(page)){const {initEncodingTool}=await import('./encoding-tools.js');await initEncodingTool(page,{$,$$,text,showError,modes,download});}

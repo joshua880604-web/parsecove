@@ -24,7 +24,7 @@ with sync_playwright() as p:
  def download():
   with page.expect_download() as d:page.locator('#data-download').click()
   return Path(d.value.path()).read_bytes(),d.value.suggested_filename
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(21)
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(22)
  assert not any('/assets/vendor/' in u or '/assets/data-tools.js' in u for u in requests)
  for route in ROUTES:expect(page.locator('.tools-grid a[href="'+route+'"]').first).to_be_visible()
  page.locator('#tool-filter').fill('YAML');expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(1)
