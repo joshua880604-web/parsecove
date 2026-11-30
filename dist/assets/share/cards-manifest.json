@@ -1,0 +1,602 @@
+[
+  {
+    "key": "base64",
+    "title": "Base64 Decoder & Encoder — UTF-8 and Base64URL",
+    "category": "Encoding",
+    "display_url": "parsecove.com/base64/",
+    "examples": [
+      "Hello  /  SGVsbG8=",
+      "UTF-8 text and explicit alphabets."
+    ],
+    "source": "sources/base64.svg",
+    "png": "cards/base64.png",
+    "source_sha256": "d239cae4628345bc94f913404e7f26a5803fd141e10bbeff8c2776e8115a9a51",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "base64-to-image",
+    "title": "Base64 to Image Converter & Viewer",
+    "category": "Images & files",
+    "display_url": "parsecove.com/base64-to-image/",
+    "examples": [
+      "data:image/png;base64,...",
+      "Preview and download original image bytes."
+    ],
+    "source": "sources/base64-to-image.svg",
+    "png": "cards/base64-to-image.png",
+    "source_sha256": "e2650f43a9684d0f8d3fcfdc902982fb236376e5274424d9e1bcfbb9cf582ba8",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "base64url-decode",
+    "title": "Base64URL Decoder & Encoder — URL-safe Base64",
+    "category": "Encoding",
+    "display_url": "parsecove.com/base64url-decode/",
+    "examples": [
+      "8J-YgA  /  F0 9F 98 80",
+      "Inspect text and original bytes."
+    ],
+    "source": "sources/base64url-decode.svg",
+    "png": "cards/base64url-decode.png",
+    "source_sha256": "70b8b654f514b1a7fdf8b0161e203fff6f1bb114b6446baabef94f5e32f894f6",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "css-clamp-generator",
+    "title": "CSS Clamp Font-Size Generator — Fluid Type",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/css-clamp-generator/",
+    "examples": [
+      "clamp(1rem, 0.5rem + 2vw, 2rem)",
+      "Choose your root and viewport endpoints."
+    ],
+    "source": "sources/css-clamp-generator.svg",
+    "png": "cards/css-clamp-generator.png",
+    "source_sha256": "3df51741869a5e43ab2fec5d38b4762bdcc09a2349138378d62fdf34f117e4b8",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "css-tools",
+    "title": "CSS Tools — Units, Fluid Typography & Color",
+    "category": "CSS tools",
+    "display_url": "parsecove.com/css-tools/",
+    "examples": [
+      "24px / 16px root = 1.5rem",
+      "#244CDA + alpha 0.5"
+    ],
+    "source": "sources/css-tools.svg",
+    "png": "cards/css-tools.png",
+    "source_sha256": "90e991f59310754c8f5ae0ba619c0f3b34055b181393f4c63cf75690c61c6cc4",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "csv-to-json",
+    "title": "CSV to JSON Converter & JSON to CSV",
+    "category": "Data formats",
+    "display_url": "parsecove.com/csv-to-json/",
+    "examples": [
+      "id,name  /  001,Ada",
+      "{\"id\":\"001\",\"name\":\"Ada\"}"
+    ],
+    "source": "sources/csv-to-json.svg",
+    "png": "cards/csv-to-json.png",
+    "source_sha256": "0a54d419d77348c1c2c356e40114b713173dd735bd28301adc8860289cb38e1e",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "data-format-tools",
+    "title": "Data & Text Tools — JSON, YAML, CSV & Regex",
+    "category": "Data & text tools",
+    "display_url": "parsecove.com/data-format-tools/",
+    "examples": [
+      "id: \"001\"  /  {\"id\":\"001\"}",
+      "Choose formats and explicit type rules."
+    ],
+    "source": "sources/data-format-tools.svg",
+    "png": "cards/data-format-tools.png",
+    "source_sha256": "bfcc322cab39e06c59b23c79b8398f73f900de8e44f7ff9bd7422242eaf8583c",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "encoding-tools",
+    "title": "Encoding Tools — Binary, Base64, HEX & URLs",
+    "category": "Encoding & URL tools",
+    "display_url": "parsecove.com/encoding-tools/",
+    "examples": [
+      "A&B  /  A%26B  /  QSZC",
+      "Text, URI components and encoded bytes."
+    ],
+    "source": "sources/encoding-tools.svg",
+    "png": "cards/encoding-tools.png",
+    "source_sha256": "4f461b5477991f6d4d5abdb32bd79a2d2ee35e7281860c1d03f265a1603a8592",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-csv-json-jsonl",
+    "title": "CSV to JSON and JSONL — Quotes, Newlines & Exact IDs",
+    "category": "Data formats",
+    "display_url": "parsecove.com/guides/csv-json-jsonl/",
+    "examples": [
+      "id,name  /  001,Ada",
+      "{\"id\":\"001\",\"name\":\"Ada\"}"
+    ],
+    "source": "sources/guides-csv-json-jsonl.svg",
+    "png": "cards/guides-csv-json-jsonl.png",
+    "source_sha256": "bc267e4c4a90d7675e02924b1e97d14ae918cac454dd38691f8b22dc4542b5c7",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-fix-invalid-base64",
+    "title": "Invalid Base64 String: Padding, UTF-8 & URL-safe Checks",
+    "category": "Encoding",
+    "display_url": "parsecove.com/guides/fix-invalid-base64/",
+    "examples": [
+      "Zg== is valid  /  Zg= has invalid padding",
+      "Check bytes before decoding as UTF-8."
+    ],
+    "source": "sources/guides-fix-invalid-base64.svg",
+    "png": "cards/guides-fix-invalid-base64.png",
+    "source_sha256": "009784610181bccf1c57f381665f69750f283880f2f9c4abbed1b3c9570e4ac2",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-javascript-regex-capture-groups",
+    "title": "JavaScript Regex Capture Groups & Replacement",
+    "category": "Data & text",
+    "display_url": "parsecove.com/guides/javascript-regex-capture-groups/",
+    "examples": [
+      "id=(?<id>\\d+)  /  user-$<id>",
+      "Complete matches, captures and replacement."
+    ],
+    "source": "sources/guides-javascript-regex-capture-groups.svg",
+    "png": "cards/guides-javascript-regex-capture-groups.png",
+    "source_sha256": "08b2e9706229d4d9065e37a64aa052839127377ea2fc8c975cc4b8d617fc2481",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-json-double-encoding",
+    "title": "JSON Backslashes & Double Encoding — A Practical Guide",
+    "category": "Data formats",
+    "display_url": "parsecove.com/guides/json-double-encoding/",
+    "examples": [
+      "\"{\\\"id\\\":\\\"001\\\"}\"",
+      "Identify the source type and one string layer."
+    ],
+    "source": "sources/guides-json-double-encoding.svg",
+    "png": "cards/guides-json-double-encoding.png",
+    "source_sha256": "dee5edf6691335d15806659b80b0e090f93e837dca88cc7e8702a30367e3a882",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-json-parse-errors",
+    "title": "JSON.parse Errors — Syntax, Types & Number Precision",
+    "category": "Data formats",
+    "display_url": "parsecove.com/guides/json-parse-errors/",
+    "examples": [
+      "{\"id\":001} invalid  /  {\"id\":\"001\"} valid",
+      "Keep exact IDs as strings."
+    ],
+    "source": "sources/guides-json-parse-errors.svg",
+    "png": "cards/guides-json-parse-errors.png",
+    "source_sha256": "426cb1256279a65f7df41f4ae7735e581aad4f3563f79488cd324fda53510349",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-rem-vs-em",
+    "title": "REM vs EM: CSS Units, Examples & When to Use Each",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/guides/rem-vs-em/",
+    "examples": [
+      "Root 16px: 1.5rem = 24px",
+      "Inherited size changes em."
+    ],
+    "source": "sources/guides-rem-vs-em.svg",
+    "png": "cards/guides-rem-vs-em.png",
+    "source_sha256": "e4540570bed3cc52d8b7ca398f4354f9bc0d1f7f0cb3850881d9faad7ecb5832",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-save-base64-image",
+    "title": "How to Save a Base64 Image to a File — Data URL Guide",
+    "category": "Images & files",
+    "display_url": "parsecove.com/guides/save-base64-image/",
+    "examples": [
+      "data:image/png;base64,...",
+      "Save the original image bytes."
+    ],
+    "source": "sources/guides-save-base64-image.svg",
+    "png": "cards/guides-save-base64-image.png",
+    "source_sha256": "85fe80e2f2246279ce948dd0667bb017dfd97eabec398df2ffa6f12bacad19ff",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-unix-timestamp-seconds-vs-milliseconds",
+    "title": "Unix Timestamp: Seconds vs Milliseconds — Examples",
+    "category": "Time & dates",
+    "display_url": "parsecove.com/guides/unix-timestamp-seconds-vs-milliseconds/",
+    "examples": [
+      "1700000000 s  /  1700000000000 ms",
+      "One instant. Two explicit units."
+    ],
+    "source": "sources/guides-unix-timestamp-seconds-vs-milliseconds.svg",
+    "png": "cards/guides-unix-timestamp-seconds-vs-milliseconds.png",
+    "source_sha256": "bdd571f7ce534af56b19b787f1911ce97b79574b67260922e26bcaaa740f55f3",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-url-encoding-query-parameters",
+    "title": "URL Query Encoding — Plus, %20, %2B & Nested URLs",
+    "category": "Encoding",
+    "display_url": "parsecove.com/guides/url-encoding-query-parameters/",
+    "examples": [
+      "a b+c  /  a+b%2Bc",
+      "A form value can preserve a literal plus."
+    ],
+    "source": "sources/guides-url-encoding-query-parameters.svg",
+    "png": "cards/guides-url-encoding-query-parameters.png",
+    "source_sha256": "b4117b80074004fad888e43712abb8fca6a7b84f1a20671645a7022338b667a3",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-utf8-bom",
+    "title": "UTF-8 BOM: Byte Order Mark, Detection & Removal",
+    "category": "Encoding",
+    "display_url": "parsecove.com/guides/utf8-bom/",
+    "examples": [
+      "EF BB BF 41  /  41",
+      "Inspect a signature. Preserve the payload."
+    ],
+    "source": "sources/guides-utf8-bom.svg",
+    "png": "cards/guides-utf8-bom.png",
+    "source_sha256": "429140c546757ce1e385e077966a57693e0f1be6814bcca16d39ff67d7e3b245",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-utf8-bytes-characters",
+    "title": "UTF-8 vs ASCII — Characters, Bytes & Encoding",
+    "category": "Encoding",
+    "display_url": "parsecove.com/guides/utf8-bytes-characters/",
+    "examples": [
+      "A / 41 / 01000001 / QQ==",
+      "Characters, bytes and representations."
+    ],
+    "source": "sources/guides-utf8-bytes-characters.svg",
+    "png": "cards/guides-utf8-bytes-characters.png",
+    "source_sha256": "b211c1b7d9962ca7d23a866d4e2e20a0d8c396ace770747b34777903656c8964",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-yaml-vs-json",
+    "title": "YAML vs JSON — Types, Syntax & Conversion Trade-offs",
+    "category": "Data formats",
+    "display_url": "parsecove.com/guides/yaml-vs-json/",
+    "examples": [
+      "id: \"001\"  /  {\"id\":\"001\"}",
+      "Compare types, comments and conversion."
+    ],
+    "source": "sources/guides-yaml-vs-json.svg",
+    "png": "cards/guides-yaml-vs-json.png",
+    "source_sha256": "4e73270f1ea7866ad5e189da44787a0c4267a22f25ec9c55dfc6754f67c57453",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "hex-to-rgb",
+    "title": "HEX to RGB Converter — RGB & RGBA Color Codes",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/hex-to-rgb/",
+    "examples": [
+      "#244CDA  /  rgb(36, 76, 218)",
+      "Read channels and embedded alpha."
+    ],
+    "source": "sources/hex-to-rgb.svg",
+    "png": "cards/hex-to-rgb.png",
+    "source_sha256": "a7dde8e9a2b1587b95a7e2f981040313958272c4555416b079663058c00ee3cd",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "hex-to-rgba",
+    "title": "HEX to RGBA Converter — Color & Opacity",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/hex-to-rgba/",
+    "examples": [
+      "#244CDA + alpha 0.5",
+      "rgba(36, 76, 218, 0.5)"
+    ],
+    "source": "sources/hex-to-rgba.svg",
+    "png": "cards/hex-to-rgba.png",
+    "source_sha256": "c992bc1f91361471336d44c311b74a4585de3a1b943ec379bdd2cc1b8278a93e",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "hex-to-text",
+    "title": "HEX to Text Converter & Decoder — UTF-8",
+    "category": "Encoding",
+    "display_url": "parsecove.com/hex-to-text/",
+    "examples": [
+      "48 65 6C 6C 6F  /  Hello",
+      "Inspect bytes before interpreting text."
+    ],
+    "source": "sources/hex-to-text.svg",
+    "png": "cards/hex-to-text.png",
+    "source_sha256": "f985b654777f5c2e22436e9db1ea02eef96e0bc9ac4c9b92cdd57ba7279ed5ca",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "html-encode-decode",
+    "title": "HTML Entity Encoder & Decoder — Encode HTML Text",
+    "category": "Encoding",
+    "display_url": "parsecove.com/html-encode-decode/",
+    "examples": [
+      "A&B  /  A&amp;B",
+      "Choose the HTML text or attribute context."
+    ],
+    "source": "sources/html-encode-decode.svg",
+    "png": "cards/html-encode-decode.png",
+    "source_sha256": "720346bc61cab75bb1e902bed5af0a8bab6cb2f44140364f8ab8c5e6ba4c4f7e",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "image-to-base64",
+    "title": "Image to Base64 Converter — PNG, JPG & WebP",
+    "category": "Images & files",
+    "display_url": "parsecove.com/image-to-base64/",
+    "examples": [
+      "PNG, JPEG, GIF and WebP",
+      "Create a data URL on your device."
+    ],
+    "source": "sources/image-to-base64.svg",
+    "png": "cards/image-to-base64.png",
+    "source_sha256": "de6e6aa89036e25cd5c93548a4aa9cb139863f9a328dbee951dc90303aa5ff08",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "json-compare",
+    "title": "Compare JSON Online — Structural JSON Diff",
+    "category": "Data formats",
+    "display_url": "parsecove.com/json-compare/",
+    "examples": [
+      "{\"id\":\"001\"}  /  {\"id\":\"002\"}",
+      "Compare values by their paths."
+    ],
+    "source": "sources/json-compare.svg",
+    "png": "cards/json-compare.png",
+    "source_sha256": "88ea47369172c2ab2e2f7a0344388b3ed040a077a31b50f7149474b507925e48",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "json-minify",
+    "title": "JSON Minify, Formatter & Validator",
+    "category": "Data formats",
+    "display_url": "parsecove.com/json-minify/",
+    "examples": [
+      "{ \"id\": \"001\" }  /  {\"id\":\"001\"}",
+      "Format, minify and validate one document."
+    ],
+    "source": "sources/json-minify.svg",
+    "png": "cards/json-minify.png",
+    "source_sha256": "472902bd4a206c0ebf5dbdd252ce4bdd6b77c2abfb8c7a85e91578ff94f37765",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "json-unescape",
+    "title": "JSON Unescape & Escape — Quotes, Unicode and Newlines",
+    "category": "Encoding",
+    "display_url": "parsecove.com/json-unescape/",
+    "examples": [
+      "{\\\"id\\\":\\\"001\\\"}",
+      "Decode one identified JSON string layer."
+    ],
+    "source": "sources/json-unescape.svg",
+    "png": "cards/json-unescape.png",
+    "source_sha256": "1fcf3c24cd1a2a8763d8d648519611302d31f6131665951640ece45de39eb641",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "jsonl-viewer",
+    "title": "JSONL Viewer & Validator — JSON Lines to JSON Array",
+    "category": "Data formats",
+    "display_url": "parsecove.com/jsonl-viewer/",
+    "examples": [
+      "{\"id\":\"001\"}",
+      "Inspect one complete JSON value per line."
+    ],
+    "source": "sources/jsonl-viewer.svg",
+    "png": "cards/jsonl-viewer.png",
+    "source_sha256": "cfa6b812756e2f8defcb984681f400c8d83e38f7e5fd4c55a68445ba558a7e3b",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "parsecove",
+    "title": "Small tools. Clear headspace.",
+    "category": "Developer toolbox",
+    "display_url": "parsecove.com",
+    "examples": [
+      "Data formats. Encoding. CSS. Time.",
+      "Fast, free and local."
+    ],
+    "source": "sources/parsecove.svg",
+    "png": "cards/parsecove.png",
+    "source_sha256": "cf3d5b35c53c91cacb3ef2eb55c9790026aadb474e2b8b752a1a30b0efd74936",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "px-to-rem",
+    "title": "PX to REM Converter — Pixels & REM",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/px-to-rem/",
+    "examples": [
+      "24px / 16px root = 1.5rem",
+      "Set the root size. Keep the units clear."
+    ],
+    "source": "sources/px-to-rem.svg",
+    "png": "cards/px-to-rem.png",
+    "source_sha256": "f386a71ca150d4a008cb88882992836dbd9bac77e253734de188a36320416462",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "regex-tester",
+    "title": "JavaScript Regex Tester — Matches, Groups & Replace",
+    "category": "Text & patterns",
+    "display_url": "parsecove.com/regex-tester/",
+    "examples": [
+      "id=(?<id>\\d+)",
+      "Inspect captures and replacement output."
+    ],
+    "source": "sources/regex-tester.svg",
+    "png": "cards/regex-tester.png",
+    "source_sha256": "093d759da4a48774ff4994dc054eb6118975294b0d6fd7639fa7096aadaeb8e8",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "rem-to-px",
+    "title": "REM to PX Converter — Custom Root Font Size",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/rem-to-px/",
+    "examples": [
+      "1.5rem x 16px root = 24px",
+      "One value or a complete spacing scale."
+    ],
+    "source": "sources/rem-to-px.svg",
+    "png": "cards/rem-to-px.png",
+    "source_sha256": "42aecd509c7ef539be22a85b15956b06912e9fecc71477935059ac27304f7764",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "remove-duplicate-lines",
+    "title": "Remove Duplicate Lines — Keep First or Last",
+    "category": "Text & lists",
+    "display_url": "parsecove.com/remove-duplicate-lines/",
+    "examples": [
+      "Ada / Lin / Ada  ->  Ada / Lin",
+      "Choose explicit text comparison rules."
+    ],
+    "source": "sources/remove-duplicate-lines.svg",
+    "png": "cards/remove-duplicate-lines.png",
+    "source_sha256": "e257872a1bcb732319b750542683c8a6d0225ce35dcd89532e857710c57efd3e",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "text-to-binary",
+    "title": "Text to Binary Converter — UTF-8 Encode & Decode",
+    "category": "Encoding",
+    "display_url": "parsecove.com/text-to-binary/",
+    "examples": [
+      "A  /  01000001",
+      "UTF-8 text as complete 8-bit byte groups."
+    ],
+    "source": "sources/text-to-binary.svg",
+    "png": "cards/text-to-binary.png",
+    "source_sha256": "f9d87a4106372c090dad0b7785c17ce7e45a58067fb2289fae3f92011960b32a",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "unix-timestamp-converter",
+    "title": "Unix Timestamp Converter — Epoch to Date",
+    "category": "Time & dates",
+    "display_url": "parsecove.com/unix-timestamp-converter/",
+    "examples": [
+      "1700000000 seconds",
+      "2023-11-14 22:13:20 UTC"
+    ],
+    "source": "sources/unix-timestamp-converter.svg",
+    "png": "cards/unix-timestamp-converter.png",
+    "source_sha256": "385b976b099f44c5524f9ac39cb78bc0bc933a03b7a68e56cbc2723e6c500297",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "url-encode-decode",
+    "title": "URL Encoder & Decoder — Components, URI & Form Values",
+    "category": "Encoding",
+    "display_url": "parsecove.com/url-encode-decode/",
+    "examples": [
+      "a b+c  /  a%20b%2Bc",
+      "Components, full URIs and form values."
+    ],
+    "source": "sources/url-encode-decode.svg",
+    "png": "cards/url-encode-decode.png",
+    "source_sha256": "fb11eeb79db9d2e5de6e55ced70bdcfd5f2530876a12babbec8ac6ab0e0739b7",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "url-parser",
+    "title": "URL Parser — Components & Query String Inspector",
+    "category": "Encoding & URLs",
+    "display_url": "parsecove.com/url-parser/",
+    "examples": [
+      "https://example.com/path?q=tea#section",
+      "Inspect components and query parameters."
+    ],
+    "source": "sources/url-parser.svg",
+    "png": "cards/url-parser.png",
+    "source_sha256": "65c950fcd40d8fa5667808f65acede0210e97c30d26b7a1e238b23772d473198",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "uuid-generator",
+    "title": "UUID v4 Generator — Random UUIDs in Bulk",
+    "category": "Data formats",
+    "display_url": "parsecove.com/uuid-generator/",
+    "examples": [
+      "xxxxxxxx-xxxx-4xxx-[8|9|a|b]xxx-xxxxxxxxxxxx",
+      "Generate UUID v4 values with Web Crypto."
+    ],
+    "source": "sources/uuid-generator.svg",
+    "png": "cards/uuid-generator.png",
+    "source_sha256": "5aa3e1925a117e407293e19da47cccd4749355c5e55167c8a04baea386276147",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "yaml-to-json",
+    "title": "YAML to JSON Converter & JSON to YAML",
+    "category": "Data formats",
+    "display_url": "parsecove.com/yaml-to-json/",
+    "examples": [
+      "id: \"001\"  /  {\"id\":\"001\"}",
+      "Keep supported values and explicit types."
+    ],
+    "source": "sources/yaml-to-json.svg",
+    "png": "cards/yaml-to-json.png",
+    "source_sha256": "a44a442989c11a39ad25426f95749177f08625879c30532b1b4ec81b1ef63dab",
+    "width": 1200,
+    "height": 630
+  }
+]

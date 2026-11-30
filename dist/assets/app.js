@@ -22,6 +22,7 @@ function navigation(open,restore=false){
 }
 function openSearch(){navigation(false);if(!dialog.open)dialog.showModal();$('#global-search').focus();}
 $('.search-trigger').addEventListener('click',openSearch);
+if($('#share-dialog')){const {initSharing}=await import('./sharing.js');initSharing();}
 $('#search-close').onclick=()=>dialog.close();
 // A backdrop click closes the dialog without intercepting clicks inside it.
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
@@ -31,6 +32,7 @@ overlay.onclick=()=>navigation(false,true);
 menu.onclick=()=>navigation(!sidebar.classList.contains('open'));
 mobileNav.addEventListener('change',()=>navigation(false));navigation(false);
 document.addEventListener('keydown',e=>{
+ if($('#share-dialog')?.open)return;
  const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}
  else if(e.key==='/'&&!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!dialog.open&&!sidebar.classList.contains('open')){e.preventDefault();if($('#tool-filter'))$('#tool-filter').focus();else openSearch();}
