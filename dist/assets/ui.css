@@ -150,6 +150,30 @@ main { max-width: 1440px; padding: 36px 40px 56px; min-height: calc(100vh - 160p
 .workflow-sample .result-head { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .workflow-sample .result-head label { margin: 0; font-size: 14px; }
 .workflow-sample textarea { width: 100%; max-width: 100%; font-size: 14px; overflow: auto; white-space: pre; }
+.url-parser-inputs { padding: 28px; }
+.url-parser-inputs textarea, .url-parser-result textarea { width: 100%; max-width: 100%; white-space: pre; overflow: auto; }
+.url-parser-options, .url-parser-components { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.url-parser-options { margin: 20px 0; }
+.url-parser-components>div { min-width: 0; }
+.url-parser-copy-field { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.url-parser-copy-field input, .url-parser-copy-field textarea { min-width: 0; flex: 1; }
+.url-parser-copy-field .button { flex-shrink: 0; }
+.url-parser-result { margin-top: 36px; }
+.url-parser-result .section-heading { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+.url-parser-result p, #url-parser-example p { overflow-wrap: anywhere; }
+.url-parser-example-table table { min-width: 640px; }
+.url-parser-result .notice { margin: 20px 0; }
+.url-parser-query, .url-parser-export { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.url-parser-query textarea { margin-bottom: 12px; }
+.url-parser-table { max-height: 560px; overflow: auto; }
+.url-parser-table table { min-width: 1000px; table-layout: fixed; }
+.url-parser-table th:first-child { width: 55px; }
+.url-parser-table th:last-child { width: 100px; }
+.url-parser-table td { vertical-align: top; overflow-wrap: anywhere; font-size: 14px; }
+.url-parser-table code { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.75 var(--mono); }
+.url-query-issue td { background: #fff6e9; }
+.url-parser-export>select { width: 100%; margin-bottom: 16px; }
+@media(max-width:700px) { .url-parser-inputs { padding: 22px 16px; } .url-parser-options, .url-parser-components { grid-template-columns: 1fr; } }
 @media(max-width:700px) { .workflow-lab { padding: 22px 16px; } .workflow-output-grid { grid-template-columns: 1fr; } }
 .hub-image-example { display: grid; grid-template-columns: minmax(0,320px) minmax(0,1fr); gap: 24px; align-items: center; margin: 20px 0; }
 .hub-image-example img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }

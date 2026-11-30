@@ -20,7 +20,7 @@ with sync_playwright() as p:
   item=pending.value;path=OUT/item.suggested_filename;item.save_as(path)
   return item.suggested_filename,path.read_bytes()
  def report():return json.loads(page.locator('#compare-report').text_content())
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(20)
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(21)
  assert not any('json-document.js' in r or 'json-workflows.js' in r for r in requests)
  page.locator('#tool-filter').fill('minify');expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(1)
  page.locator('.tools-grid a[href="/json-minify/"]').click()
