@@ -122,9 +122,9 @@ with sync_playwright() as p:
             expect(page.locator(output_id)).to_have_value(initial_output)
 
     page.goto(BASE + '/')
-    expect(page.locator('.guides-preview .guide-card')).to_have_count(6)
+    expect(page.locator('.guides-preview .guide-card')).to_have_count(9)
     page.goto(BASE + '/guides/')
-    expect(page.locator('.guide-card')).to_have_count(6)
+    expect(page.locator('.guide-card')).to_have_count(9)
     page.locator('.guide-card[href="' + ROUTE + '"]').click()
     expect(page.locator('#base64-error-faq details')).to_have_count(4)
     page.locator('#base64-error-faq summary').first.click()
@@ -167,7 +167,7 @@ with sync_playwright() as p:
     article = next(x for x in graph if x['@type'] == 'TechArticle')
     assert article['url'] == 'https://parsecove.com' + ROUTE
     assert article['headline'] == nojs.locator('h1').inner_text()
-    assert article['datePublished'] == article['dateModified'] == '2026-11-27'
+    assert article['datePublished'] == '2026-11-27' and article['dateModified'] == '2026-11-30'
     author = next(x for x in graph if x['@id'] == article['author']['@id'])
     assert author['name'] == 'ParseCove'
     assert len(next(x for x in graph if x['@type'] == 'BreadcrumbList')['itemListElement']) == 3
@@ -200,8 +200,8 @@ with sync_playwright() as p:
     sitemap = ET.parse(ROOT / 'dist/sitemap.xml')
     urls = [n.text for n in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     assert 'https://parsecove.com' + ROUTE in urls
-    assert len(urls) == len(set(urls)) == 32
-    assert len(docs) == 33
+    assert len(urls) == len(set(urls)) == 39
+    assert len(docs) == 40
     assert not errors, errors
     assert not external, external
     assert not mutations, mutations

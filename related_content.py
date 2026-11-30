@@ -13,7 +13,8 @@ RELATED={
  'json-unescape':['guides/json-double-encoding','guides/json-parse-errors','json-minify','html-encode-decode'],
  'json-minify':['json-compare','json-unescape','jsonl-viewer','guides/json-parse-errors'],
  'json-compare':['json-minify','guides/json-parse-errors','yaml-to-json','csv-to-json'],
- 'hex-to-text':['base64url-decode','base64','guides/fix-invalid-base64','url-encode-decode'],
+ 'hex-to-text':['text-to-binary','base64url-decode','base64','guides/fix-invalid-base64'],
+ 'text-to-binary':['hex-to-text','base64url-decode','base64','guides/fix-invalid-base64'],
  'yaml-to-json':['guides/yaml-vs-json','csv-to-json','json-minify'],
  'csv-to-json':['yaml-to-json','jsonl-viewer','json-minify','guides/csv-json-jsonl'],
  'jsonl-viewer':['csv-to-json','json-minify','remove-duplicate-lines','guides/csv-json-jsonl'],
@@ -25,7 +26,7 @@ RELATED={
 }
 TOOL_GROUPS=[
  ('Data & text',['yaml-to-json','csv-to-json','jsonl-viewer','json-minify','json-compare','json-unescape','remove-duplicate-lines','uuid-generator'],'Work with configuration, records, plain-text lists and test IDs.'),
- ('Encoding, URLs & images',['base64','base64url-decode','html-encode-decode','url-encode-decode','url-parser','hex-to-text','base64-to-image','image-to-base64'],'Inspect URL structure, text encoding, bytes and image representations.'),
+ ('Encoding, URLs & images',['base64','base64url-decode','html-encode-decode','url-encode-decode','url-parser','hex-to-text','text-to-binary','base64-to-image','image-to-base64'],'Inspect URL structure, text encoding, bytes and image representations.'),
  ('CSS & layout',['px-to-rem','rem-to-px','css-clamp-generator','hex-to-rgb','hex-to-rgba'],'Choose units, fluid type, color channels and opacity for your page.'),
  ('Time & dates',['unix-timestamp-converter'],'Check timestamp units and convert explicit dates.'),
 ]

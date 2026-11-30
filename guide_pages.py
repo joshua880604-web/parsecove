@@ -35,6 +35,7 @@ GUIDES = [{
     'published': '2026-11-27',
     'category': 'Encoding',
     'label': 'Base64 errors',
+    'modified': '2026-11-30',
 }]
 
 GUIDES += EXTRA_GUIDES + WORKFLOW_GUIDES

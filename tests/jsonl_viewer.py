@@ -116,7 +116,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/data-format-tools/');expect(page.locator('#collection-task')).to_be_enabled();page.locator('#collection-task').select_option('jsonl');page.locator('#collection-choice-link').click();expect(page).to_have_url(BASE+'/jsonl-viewer/')
  expect(page.locator('.crumb-collection')).to_have_attribute('href','/data-format-tools/')
  assert page.evaluate('Object.keys(localStorage).length===0&&Object.keys(sessionStorage).length===0')
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(22);page.locator('#tool-filter').fill('jsonl');expect(page.locator('.tools-grid a[href="/jsonl-viewer/"]')).to_be_visible()
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(23);page.locator('#tool-filter').fill('jsonl');expect(page.locator('.tools-grid a[href="/jsonl-viewer/"]')).to_be_visible()
  static_ctx=browser.new_context(java_script_enabled=False);static=static_ctx.new_page();static.goto(BASE+'/jsonl-viewer/')
  expect(static.locator('#jsonl-input')).to_be_disabled();expect(static.locator('#jsonl-record')).to_contain_text('9007199254740993');expect(static.locator('.faq details')).to_have_count(7)
  expect(static.locator('link[rel=canonical]')).to_have_attribute('href','https://parsecove.com/jsonl-viewer/');static_ctx.close()

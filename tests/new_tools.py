@@ -16,7 +16,7 @@ with sync_playwright() as p:
  page.on('request',lambda r:requests.append(r.url))
  page.on('request',lambda r:external.append(r.url) if not r.url.startswith((BASE,'blob:','data:')) else None)
  page.on('request',lambda r:mutations.append(r.url) if r.method!='GET' else None)
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(22)
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(23)
  assert not any('/assets/new-tools.js' in u or '/assets/conversion-core.js' in u for u in requests)
  for route in ROUTES:expect(page.locator('.tools-grid a[href="'+route+'"]').first).to_be_visible()
  page.goto(BASE+ROUTES[0]);expect(page.locator('#color-note')).to_contain_text('Add an alpha')

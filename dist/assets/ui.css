@@ -151,6 +151,23 @@ main { max-width: 1440px; padding: 36px 40px 56px; min-height: calc(100vh - 160p
 .workflow-sample .result-head label { margin: 0; font-size: 14px; }
 .workflow-sample textarea { width: 100%; max-width: 100%; font-size: 14px; overflow: auto; white-space: pre; }
 .url-parser-inputs { padding: 28px; }
+.binary-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: 28px 28px 0; margin-bottom: 26px; }
+.binary-options>div, .binary-workbench .input-panel, .binary-workbench .result-panel { min-width: 0; }
+.binary-options select { width: 100%; }
+.binary-workbench textarea { width: 100%; max-width: 100%; min-width: 0; white-space: pre; overflow: auto; }
+.binary-examples { padding: 22px 28px 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.binary-examples>span { width: 100%; font-size: 13px; color: var(--muted); }
+.binary-status { padding: 18px 28px 24px; margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.binary-inspection { margin-top: 32px; }
+.binary-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-bottom: 30px; }
+.binary-stats>div { padding: 20px; background: white; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.binary-stats span { display: block; color: var(--muted); font-size: 13px; }
+.binary-stats strong { font: 27px/1.5 var(--mono); }
+.binary-text-preview { padding: 18px; background: white; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.8 var(--mono); }
+.binary-byte-table { max-height: 460px; overflow: auto; }
+.binary-byte-table table { min-width: 540px; }
+.binary-reference-table table { min-width: 650px; }
+@media(max-width:700px) { .binary-options { grid-template-columns: 1fr; padding: 22px 16px 0; gap: 18px; } .binary-workbench .bench-toolbar { flex-wrap: wrap; gap: 8px; } .binary-examples, .binary-status { padding-left: 16px; padding-right: 16px; } .binary-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .binary-stats>div { padding: 14px; } .binary-stats>div:last-child { grid-column: 1/-1; } .binary-stats strong { font-size: 24px; } }
 .dedupe-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; padding: 28px 28px 0; }
 .dedupe-options>div { min-width: 0; }
 .dedupe-options select { width: 100%; }
