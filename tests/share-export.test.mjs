@@ -16,8 +16,8 @@ async function documents(directory=root){
 const pages=(await documents()).flatMap(text=>{
  const data=text.match(/id="share-page-data">([\s\S]*?)<\/script>/);return data?[JSON.parse(data[1])]:[];
 });
-test('all 36 tool/guide pages export deterministic UTF-8 public summaries in two formats',()=>{
- assert.equal(pages.length,36);
+test('all 38 tool/guide pages export deterministic UTF-8 public summaries in two formats',()=>{
+ assert.equal(pages.length,38);
  for(const page of pages)for(const format of ['markdown','text']){
   const file=pageExport({...page,currentInput:'PRIVATE_EXPORT',result:'PRIVATE_EXPORT',example:'PRIVATE_EXPORT'},format);
   assert.equal(file.text,pageExport(page,format).text);

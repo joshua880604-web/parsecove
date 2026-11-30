@@ -130,6 +130,6 @@ with sync_playwright() as p:
     nojs=static.new_page();nojs.goto(BASE+'/hex-to-rgba/');expect(nojs.locator('.share-trigger')).to_be_disabled()
     expect(nojs.locator('main h1')).to_have_count(1);assert nojs.evaluate('document.documentElement.scrollWidth<=innerWidth')
     static.close();context.close();browser.close()
-assert len(pages)==36 and examples==17 and not errors and not external and not uploads,(errors,external,uploads)
+assert len(pages)==38 and examples==26 and not errors and not external and not uploads,(errors,external,uploads)
 report={'shareable_pages':len(pages),'public_examples':examples,'exact_clipboard_checks':copies,'private_input_output_and_URL_excluded':'passed','native_share_success_cancel_error_pending':'mocked and passed; no real messages sent','native_unavailable_and_clipboard_denial':'passed','cover_download_byte_identical':True,'Escape_focus_return_and_modal_keyboard':'passed','responsive_layouts':len(layouts),'no_JS_content':'passed','page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(report,indent=2));print(json.dumps(report))

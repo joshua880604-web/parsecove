@@ -45,8 +45,8 @@ with sync_playwright() as p:
         file=waiting.value;assert file.suggested_filename=='parsecove-'+slug+'-public-cover.png'
         assert Path(file.path()).read_bytes()==(ROOT/'dist'/info['cover'].lstrip('/')).read_bytes();covers+=1
         page.locator('#share-close').click();expect(page.locator('.share-trigger')).to_be_focused()
-    assert downloads==copies==72 and covers==36
-    print('Passed 72 text downloads/copies and 36 byte-identical public PNG downloads.',flush=True)
+    assert downloads==copies==76 and covers==38
+    print('Passed 76 text downloads/copies and 38 byte-identical public PNG downloads.',flush=True)
 
     # Actual private conversion input/output remains separate from exported public page metadata.
     page.goto(SITE+'/csv-to-json/');expect(page.locator('#data-input')).to_be_enabled()
@@ -99,5 +99,5 @@ with sync_playwright() as p:
             page.keyboard.press('Escape');expect(page.locator('.share-trigger')).to_be_focused();layouts.append({'width':width,'slug':slug})
     ctx.close();browser.close()
 assert not errors and not external and not uploads,(errors,external,uploads)
-report={'shareable_pages':36,'exact_UTF8_text_downloads':downloads,'exact_clipboard_checks':copies,'byte_identical_public_cover_downloads':covers,'filename_and_MIME_checks':'passed','actual_private_input_and_output_excluded':'passed','Blob_URL_revocation':'passed','download_block_and_clipboard_denial_fallback':'passed','stale_copy_feedback_guard':'passed','responsive_layouts':len(layouts),'four_tab_keyboard_and_focus':'passed','page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
+report={'shareable_pages':38,'exact_UTF8_text_downloads':downloads,'exact_clipboard_checks':copies,'byte_identical_public_cover_downloads':covers,'filename_and_MIME_checks':'passed','actual_private_input_and_output_excluded':'passed','Blob_URL_revocation':'passed','download_block_and_clipboard_denial_fallback':'passed','stale_copy_feedback_guard':'passed','responsive_layouts':len(layouts),'four_tab_keyboard_and_focus':'passed','page_errors':errors,'external_requests':external,'input_upload_requests':uploads}
 (OUT/'export-browser-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

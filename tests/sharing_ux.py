@@ -57,8 +57,8 @@ with sync_playwright() as p:
         page.keyboard.press('ArrowLeft');expect(page.locator('#share-tab-export')).to_be_focused()
         page.keyboard.press('Home');expect(page.locator('#share-tab-share')).to_be_focused()
         page.locator('#share-close').click();expect(page.locator('.share-trigger')).to_be_focused()
-    assert len(pages)==36 and copies==108 and drafts==108
-    print('Passed all 108 citation copies and 108 intercepted draft actions.',flush=True)
+    assert len(pages)==38 and copies==114 and drafts==114
+    print('Passed all 114 citation copies and 114 intercepted draft actions.',flush=True)
 
     # Pending copies must not put stale feedback or hidden-field selection in another tab.
     page.goto(SITE+'/hex-to-rgba/');page.locator('.share-trigger').click()

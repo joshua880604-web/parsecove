@@ -65,6 +65,7 @@ if($('#tool-filter')){
 
 function download(data,name,type='text/plain;charset=utf-8'){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const page=document.body.dataset.page;
+if(['guides/css-clamp-fluid-typography','guides/compare-json-files'].includes(page)){const {initDecisionGuide}=await import('./decision-guides.js');await initDecisionGuide(page);}
 const advancedGuideKinds={'guides/javascript-regex-capture-groups':'regex','guides/utf8-bytes-characters':'bytes'};
 if(advancedGuideKinds[page]){const {initAdvancedGuide}=await import('./advanced-guides.js');await initAdvancedGuide(advancedGuideKinds[page]);}
 if(page==='regex-tester'){const {initRegexTool}=await import('./regex-tool.js');initRegexTool({$,showError,download});}

@@ -20,9 +20,9 @@ const pages=docs.flatMap(({text})=>{
  const match=text.match(/<script type="application\/json" id="share-page-data">([\s\S]*?)<\/script>/);
  return match?[JSON.parse(match[1])]:[];
 });
-test('all 24 tools and 12 guides share only their canonical page or one of 17 listed public examples',()=>{
- assert.equal(pages.length,36);assert.equal(pages.filter(p=>p.kind==='tool').length,24);
- assert.equal(pages.filter(p=>p.kind==='guide').length,12);
+test('all 24 tools and 14 guides share only their canonical page or one of 26 listed public examples',()=>{
+ assert.equal(pages.length,38);assert.equal(pages.filter(p=>p.kind==='tool').length,24);
+ assert.equal(pages.filter(p=>p.kind==='guide').length,14);
  let examples=0;
  for(const page of pages){
   const plain=sharePayload(page);assert.equal(plain.url,page.url);assert.equal(new URL(plain.url).search,'');
@@ -35,7 +35,7 @@ test('all 24 tools and 12 guides share only their canonical page or one of 17 li
   }
   assert.throws(()=>sharePayload(page,'unlisted-private-input'),/listed public example/);
  }
- assert.equal(examples,17);
+ assert.equal(examples,26);
 });
 test('sharing rejects noncanonical URLs and treats Markdown titles as text',()=>{
  const page=pages[0];
@@ -88,12 +88,12 @@ test('every indexable page has matching PNG Open Graph and large-card metadata',
   const png=await readFile(new URL('.'+url.pathname,root));
   assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
  }
- assert.equal(count,43);
+ assert.equal(count,45);
 });
-test('all 40 committed public PNGs match their generated artwork sources',async()=>{
+test('all 42 committed public PNGs match their generated artwork sources',async()=>{
  const manifest=JSON.parse(await readFile(new URL('assets/share/cards-manifest.json',root),'utf8'));
  const rendered=JSON.parse(await readFile(new URL('assets/share/cards-rendered.json',root),'utf8'));
- assert.equal(manifest.length,40);assert.equal(rendered.length,40);
+ assert.equal(manifest.length,42);assert.equal(rendered.length,42);
  for(const row of manifest){
   const source=await readFile(new URL('assets/share/'+row.source,root));
   const png=await readFile(new URL('assets/share/'+row.png,root));

@@ -120,6 +120,36 @@
     "height": 630
   },
   {
+    "key": "guides-compare-json-files",
+    "title": "Read a JSON Diff — Paths, Types & Exact Numbers",
+    "category": "Data formats",
+    "display_url": "parsecove.com/guides/compare-json-files/",
+    "examples": [
+      "/status changed  /  /receipt added",
+      "Read paths, types and exact numeric values."
+    ],
+    "source": "sources/guides-compare-json-files.svg",
+    "png": "cards/guides-compare-json-files.png",
+    "source_sha256": "f716831a4ed3eeae6a46dab3b2f9d2728d572815c31076e87128b239d0d9be81",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-css-clamp-fluid-typography",
+    "title": "CSS clamp() Fluid Typography — Formula, Roots & Zoom",
+    "category": "CSS & layout",
+    "display_url": "parsecove.com/guides/css-clamp-fluid-typography/",
+    "examples": [
+      "400px: 16px  /  1200px: 24px",
+      "Derive the rule. Test root and viewport changes."
+    ],
+    "source": "sources/guides-css-clamp-fluid-typography.svg",
+    "png": "cards/guides-css-clamp-fluid-typography.png",
+    "source_sha256": "a8da43d1549962b6cf942b75caa190c119d383b6b6eb85363ecad7273c6e984d",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "key": "guides-csv-json-jsonl",
     "title": "CSV to JSON and JSONL — Quotes, Newlines & Exact IDs",
     "category": "Data formats",

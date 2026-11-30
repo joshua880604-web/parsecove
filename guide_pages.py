@@ -3,6 +3,7 @@ import html
 from data_guides import EXTRA_GUIDES
 from workflow_guides import WORKFLOW_GUIDES
 from advanced_guides import ADVANCED_GUIDES
+from decision_guides import DECISION_GUIDES
 
 GUIDES = [{
     'slug': 'guides/rem-vs-em',
@@ -39,7 +40,7 @@ GUIDES = [{
     'modified': '2026-11-30',
 }]
 
-GUIDES += EXTRA_GUIDES + WORKFLOW_GUIDES + ADVANCED_GUIDES
+GUIDES += EXTRA_GUIDES + WORKFLOW_GUIDES + ADVANCED_GUIDES + DECISION_GUIDES
 
 def guide_teaser(slug='guides/rem-vs-em'):
     guide = next(g for g in GUIDES if g['slug'] == slug)

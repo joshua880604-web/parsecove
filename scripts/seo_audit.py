@@ -17,7 +17,7 @@ class Document(HTMLParser):
         self.canonicals=[];self.og_urls=[];self.robot_meta=[];self.links=[];self.resources=[]
         self.ids=set();self.duplicate_ids=[];self.schemas=[];self.schema_buffer=''
         self.in_schema=False;self.in_dialog=False;self.in_main=False;self.in_breadcrumb=False
-        self.breadcrumb_trails=[];self.active_breadcrumb=None;self.h1_count=0;self.title='';self.in_title=False
+        self.breadcrumb_trails=[];self.active_breadcrumb=None;self.h1_count=0;self.title='';self.in_title=False;self.in_head=False
 
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
@@ -30,7 +30,8 @@ class Document(HTMLParser):
             self.in_breadcrumb=True;self.active_breadcrumb={'links':[],'names':[]}
             self.breadcrumb_trails.append(self.active_breadcrumb)
         if tag=='h1':self.h1_count+=1
-        if tag=='title':self.in_title=True
+        if tag=='head':self.in_head=True
+        if tag=='title' and self.in_head:self.in_title=True
         if tag=='link' and 'canonical' in a.get('rel','').lower().split():self.canonicals.append(a.get('href',''))
         if tag=='meta':
             if a.get('property','').lower()=='og:url':self.og_urls.append(a.get('content',''))
@@ -47,6 +48,7 @@ class Document(HTMLParser):
         if tag=='dialog':self.in_dialog=False
         if tag=='nav':self.in_breadcrumb=False;self.active_breadcrumb=None
         if tag=='title':self.in_title=False
+        if tag=='head':self.in_head=False
         if tag=='script' and self.in_schema:
             self.schemas.append(json.loads(self.schema_buffer));self.in_schema=False
 

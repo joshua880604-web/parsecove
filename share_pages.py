@@ -6,10 +6,13 @@ import json
 import re
 import textwrap
 from embed_pages import embed_settings, embed_panel
+from decision_guides import FIXTURES as DECISION_FIXTURES
 
 ORIGIN = 'https://parsecove.com'
 CARDS = {}
 PUBLIC_EXAMPLES = {
+    'css-clamp-generator': [('guide-fluid','Fluid type: 16px to 24px')],
+    'json-compare': [('guide-'+c['id'],c['label']) for c in DECISION_FIXTURES['compare']],
     'unix-timestamp-converter': [('seconds','Timestamp in seconds'),('milliseconds','Timestamp in milliseconds')],
     'base64': [('one-byte','One-byte Base64'),('unpadded','Valid unpadded Base64'),('bad-padding','Invalid padding'),('bad-character','Invalid alphabet character'),('url-safe','URL-safe alphabet'),('trailing-bits','Non-canonical trailing bits')],
     'base64url-decode': [('emoji','Unicode text'),('json','A public JSON record'),('binary','Binary bytes, not UTF-8')],
@@ -17,6 +20,8 @@ PUBLIC_EXAMPLES = {
     'image-to-base64': [('png','Public PNG image'),('jpeg','Public JPEG image'),('webp','Public WebP image')],
 }
 ART_EXAMPLES = {
+    'guides/css-clamp-fluid-typography': ['400px: 16px  /  1200px: 24px', 'Derive the rule. Test root and viewport changes.'],
+    'guides/compare-json-files': ['/status changed  /  /receipt added', 'Read paths, types and exact numeric values.'],
     'unix-timestamp-converter': ['1700000000 seconds', '2023-11-14 22:13:20 UTC'],
     'px-to-rem': ['24px / 16px root = 1.5rem', 'Set the root size. Keep the units clear.'],
     'rem-to-px': ['1.5rem x 16px root = 24px', 'One value or a complete spacing scale.'],

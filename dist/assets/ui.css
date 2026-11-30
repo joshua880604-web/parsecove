@@ -739,3 +739,21 @@ dialog #global-search { min-height: 48px; font-size: 16px; }
  .clamp-preview-controls { grid-template-columns: 1fr; }
  .clamp-measure { margin-bottom: 18px; }
 }
+
+.decision-lab { position: relative; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #f7f9fc; }
+.decision-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.decision-controls label,.decision-lab>label { display: block; font-size: 14px; font-weight: 650; margin: 0 0 8px; }
+.decision-lab select { width: 100%; min-height: 44px; margin: 0 0 20px; font-size: 16px; }
+.decision-lab #fluid-width-range { width: 100%; padding: 0; margin: 12px 0 20px; min-height: 32px; accent-color: var(--blue); }
+#fluid-summary,#decision-summary { font-weight: 600; }
+.fluid-plot { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.fluid-plot svg { display: block; width: 100%; height: auto; }
+.fluid-axis { fill: none; stroke: #cad5e7; stroke-width: 2; }
+#fluid-curve { fill: none; stroke: #244cda; stroke-width: 3; }
+#fluid-dot { fill: #19263c; stroke: #fff; stroke-width: 2; }
+.fluid-axis-labels { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+.fluid-sample { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: #fff; line-height: 1.5; overflow-wrap: anywhere; }
+#fluid-measure-frame { position: absolute; left: -10000px; top: 0; width: 800px; height: 50px; max-width: none; border: 0; opacity: 0; pointer-events: none; }
+.decision-lab .workflow-output-grid { align-items: start; }
+.decision-lab textarea { width: 100%; min-width: 0; white-space: pre; overflow-wrap: normal; }
+@media(max-width:600px) { .decision-lab { padding: 18px 14px; } .decision-controls { grid-template-columns: 1fr; gap: 12px; } .fluid-plot { padding: 10px; } }

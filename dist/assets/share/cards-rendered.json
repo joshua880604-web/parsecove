@@ -56,6 +56,20 @@
     "height": 630
   },
   {
+    "key": "guides-compare-json-files",
+    "source_sha256": "f716831a4ed3eeae6a46dab3b2f9d2728d572815c31076e87128b239d0d9be81",
+    "png_sha256": "ce101dd20a205ec61cc1eb597b0f52469f9106db790cbe1b4826add0f5a240a3",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "key": "guides-css-clamp-fluid-typography",
+    "source_sha256": "a8da43d1549962b6cf942b75caa190c119d383b6b6eb85363ecad7273c6e984d",
+    "png_sha256": "6b1ddc2ba8aa2dd2984005136badcc95e394ec209d908bcd54cfce0f99993932",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "key": "guides-csv-json-jsonl",
     "source_sha256": "bc267e4c4a90d7675e02924b1e97d14ae918cac454dd38691f8b22dc4542b5c7",
     "png_sha256": "abc32a09081601590bc47ac7c4a8d3dfad60a788ef9c64e45db3846117e46da7",

@@ -17,7 +17,7 @@ OUT=Path('/workspace/work/parsecove-schema-qa');OUT.mkdir(exist_ok=True)
 class Document(HTMLParser):
     def __init__(self):
         super().__init__();self.ld=False;self.buffer='';self.schemas=[];self.canonical=None;self.noindex=False
-        self.title=False;self.page_title='';self.description=None;self.h1=False;self.heading=''
+        self.title=False;self.head=False;self.page_title='';self.description=None;self.h1=False;self.heading=''
         self.card=None;self.card_heading=False;self.tools=[];self.guides=[]
         self.free_label=False;self.free_text='';self.crumb=False;self.crumb_links=[]
     def handle_starttag(self,tag,attrs):
@@ -25,7 +25,8 @@ class Document(HTMLParser):
         if tag=='script' and a.get('type')=='application/ld+json':self.ld=True;self.buffer=''
         if tag=='nav' and a.get('aria-label')=='Breadcrumb':self.crumb=True
         if tag=='a' and self.crumb and a.get('href'):self.crumb_links.append(ORIGIN+a['href'])
-        if tag=='title':self.title=True
+        if tag=='head':self.head=True
+        if tag=='title' and self.head:self.title=True
         if tag=='h1':self.h1=True
         if tag=='link' and a.get('rel')=='canonical':self.canonical=a['href']
         if tag=='meta' and a.get('name')=='robots':self.noindex='noindex' in a.get('content','').split(',')
@@ -40,6 +41,7 @@ class Document(HTMLParser):
         if tag=='script' and self.ld:self.schemas.append(json.loads(self.buffer));self.ld=False
         if tag=='nav':self.crumb=False
         if tag=='title':self.title=False
+        if tag=='head':self.head=False
         if tag=='h1':self.h1=False
         if tag=='span':self.free_label=False
         if tag in ['h2','h3']:self.card_heading=False
@@ -57,7 +59,7 @@ for file in (ROOT/'dist').rglob('*.html'):
     doc=Document();doc.feed(file.read_text());docs[file.relative_to(ROOT/'dist').as_posix()]=doc
 sitemap={n.text for n in ET.parse(ROOT/'dist/sitemap.xml').findall('.//{*}loc')}
 indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap and not doc.noindex}
-assert len(indexed)==len(sitemap)==43
+assert len(indexed)==len(sitemap)==45
 assert not docs['404.html'].schemas
 embeds={k:d for k,d in docs.items() if k.startswith('embed/')}
 assert len(embeds)==3
@@ -133,16 +135,16 @@ for file,doc in indexed.items():
         assert len(breadcrumbs[0]['itemListElement'])==3
     rows.append({'url':doc.canonical,'types':[n['@type'] for n in graph]})
 for file,identifier in references:assert identifier in definitions,(file,'unresolved entity reference',identifier)
-for file,expected_count in [('index.html',24),('guides/index.html',12),('data-format-tools/index.html',9),('css-tools/index.html',5),('encoding-tools/index.html',9)]:
+for file,expected_count in [('index.html',24),('guides/index.html',14),('data-format-tools/index.html',9),('css-tools/index.html',5),('encoding-tools/index.html',9)]:
     doc=indexed[file];local={x['@id']:x for x in doc.schemas[0]['@graph']}
     listing=local[local[doc.canonical+'#webpage']['mainEntity']['@id']]
     items=listing['itemListElement'];cards=doc.guides if file=='guides/index.html' else doc.tools
     assert listing['@type']=='ItemList' and listing['numberOfItems']==len(items)==expected_count
     assert [(x['name'],x['url']) for x in items]==[(x['name'],x['url']) for x in cards]
     assert [x['position'] for x in items]==list(range(1,expected_count+1))
-assert counts['Organization']==counts['WebSite']==counts['ImageObject']==43
+assert counts['Organization']==counts['WebSite']==counts['ImageObject']==45
 assert counts['WebApplication']==counts['Offer']==24
-assert counts['TechArticle']==12 and counts['BreadcrumbList']==42 and counts['ItemList']==5
+assert counts['TechArticle']==14 and counts['BreadcrumbList']==44 and counts['ItemList']==5
 assert counts['AboutPage']==1 and counts['CollectionPage']==4
 svg=ET.parse(ROOT/'dist/assets/parsecove-logo.svg').getroot()
 assert svg.attrib['width']==svg.attrib['height']=='512' and svg.attrib['viewBox']=='0 0 64 64'

@@ -1,5 +1,6 @@
 import {transformJson,compareJson} from './json-document.js';
 import {decodeFile,LIMITS,outputText} from './data-common.js';
+import {DECISION_DATA} from './decision-guide-data.js';
 
 const MINIFY_SAMPLE='{\n  "id": 9007199254740993,\n  "message": "keep  two spaces",\n  "values": [1e+30, true, null]\n}';
 const COMPARE_SAMPLES={
@@ -91,6 +92,8 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   $('#compare-clear').onclick=()=>{cancelAll();for(const side of ['left','right']){$(`#compare-${side}`).value='';$(`#compare-${side}-file`).value='';text(`#compare-${side}-file-note`,'');}$('#compare-left').focus();};
   $('#compare-download').onclick=()=>{if(result)download(result,'parsecove-json-comparison.json','application/json;charset=utf-8');};
   $$('[data-compare-example]').forEach(button=>button.onclick=()=>{cancelAll();const [a,b]=COMPARE_SAMPLES[button.dataset.compareExample];$('#compare-left').value=a;$('#compare-right').value=b;for(const side of ['left','right'])text(`#compare-${side}-file-note`,'');run();});
+  const publicCase=DECISION_DATA.compare.find(c=>'guide-'+c.id===new URLSearchParams(location.search).get('example'));
+  if(publicCase){$('#compare-left').value=publicCase.left;$('#compare-right').value=publicCase.right;}
   run();
  }
 }

@@ -9,7 +9,7 @@ HUBS = [
      'title':'Data & Text Tools — JSON, YAML, CSV & Regex',
      'heading':'Data formats, text patterns & test IDs',
      'description':'Choose browser-local JSON, YAML and CSV tools, inspect JSONL, test regex, clean repeated lines or generate UUIDs. Compare input rules and worked examples.',
-     'guides':['guides/yaml-vs-json','guides/json-double-encoding','guides/json-parse-errors','guides/csv-json-jsonl','guides/javascript-regex-capture-groups'],
+     'guides':['guides/compare-json-files','guides/yaml-vs-json','guides/json-double-encoding','guides/json-parse-errors','guides/csv-json-jsonl','guides/javascript-regex-capture-groups'],
      'tasks':[
          {'id':'format','label':'Format, minify or validate a JSON document','tool':'json-minify','reason':'Change the layout of one JSON document while retaining original number tokens and string escapes.','rule':'Strict JSON; duplicate keys and malformed Unicode are rejected. This is syntax checking, not JSON Schema validation.'},
          {'id':'yaml','label':'Convert YAML and JSON configuration','tool':'yaml-to-json','reason':'Convert supported YAML 1.2 core values to JSON, or JSON back to YAML.','rule':'Comments and source layout are not retained. Unsupported tags, duplicate keys and unsafe numeric integers are rejected.'},
@@ -25,7 +25,7 @@ HUBS = [
      'title':'CSS Tools — Units, Fluid Typography & Color',
      'heading':'CSS units, fluid type & color',
      'description':'Choose PX/REM and HEX/RGBA converters or generate fluid font-size CSS. Compare root-size, viewport and alpha rules, with complete worked examples.',
-     'guides':['guides/rem-vs-em'],
+     'guides':['guides/rem-vs-em','guides/css-clamp-fluid-typography'],
      'tasks':[
          {'id':'px','label':'Convert pixel measurements to rem','tool':'px-to-rem','reason':'Use the computed root font size to convert one pixel value or a list into rem.','rule':'Enter numeric values, not a whole stylesheet. The root size is explicit; 16px is an example rather than a universal value.'},
          {'id':'rem','label':'Convert rem values back to pixels','tool':'rem-to-px','reason':'Check what a rem value becomes at a chosen root size, including batch values.','rule':'A different root changes the pixel result. em, viewport units and percentages need different reference rules.'},
@@ -76,7 +76,8 @@ def guide_collection_link(slug):
     hub=next((h for h in HUBS if slug in h['guides']),None)
     if not hub:return ''
     label=hub['label'] if hub['slug']=='css-tools' else hub['label'].lower()
-    fluid='<p>For responsive typography, use the <a href="/css-clamp-generator/">CSS clamp font-size generator</a> to set viewport endpoints and compare root-size behavior.</p>' if slug=='guides/rem-vs-em' else ''
+    fluid='<p>For responsive typography, use the <a href="/css-clamp-generator/">CSS clamp font-size generator</a> to set viewport endpoints and compare root-size behavior. The <a href="/guides/css-clamp-fluid-typography/">fluid typography guide</a> derives a complete rule and tests the same CSS at two roots.</p>' if slug=='guides/rem-vs-em' else ''
+    if slug=='guides/json-parse-errors':fluid+='<p>Once the original documents validate, use the <a href="/guides/compare-json-files/">JSON diff guide</a> to review paths, types, field presence and exact numeric changes.</p>'
     return f'<aside class="hub-guide-callout"><h2>Choose your next tool</h2><p>Use the <a href="/{hub["slug"]}/">{html.escape(label)} collection</a> to compare supported inputs, important assumptions and worked handoffs.</p>{fluid}</aside>'
 
 

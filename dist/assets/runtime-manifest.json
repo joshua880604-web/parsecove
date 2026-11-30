@@ -1,9 +1,9 @@
 {
-  "current": "6282f329cc4d69c23d75",
+  "current": "42d99cc54a2333f48d00",
   "versions": [
-    "e3c8c7771adadb2d105a",
     "fc2d98d670896cb7b487",
-    "6282f329cc4d69c23d75"
+    "6282f329cc4d69c23d75",
+    "42d99cc54a2333f48d00"
   ],
   "files": [
     "ad-slots.css",
@@ -19,6 +19,8 @@
     "csv-core.js",
     "data-common.js",
     "data-tools.js",
+    "decision-guide-data.js",
+    "decision-guides.js",
     "dedupe-lines-core.js",
     "dedupe-lines-tool.js",
     "embed-core.js",
