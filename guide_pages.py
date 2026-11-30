@@ -1,6 +1,7 @@
 """Guide registry, metadata and original worked developer examples."""
 import html
 from data_guides import EXTRA_GUIDES
+from workflow_guides import WORKFLOW_GUIDES
 
 GUIDES = [{
     'slug': 'guides/rem-vs-em',
@@ -36,7 +37,7 @@ GUIDES = [{
     'label': 'Base64 errors',
 }]
 
-GUIDES += EXTRA_GUIDES
+GUIDES += EXTRA_GUIDES + WORKFLOW_GUIDES
 
 def guide_teaser(slug='guides/rem-vs-em'):
     guide = next(g for g in GUIDES if g['slug'] == slug)

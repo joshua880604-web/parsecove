@@ -168,7 +168,7 @@ for file,doc in docs.items():
   else:assert (dist/key).is_file(),(file,href)
   checks+=1
 urls=[n.text for n in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==33 and len(docs)==34
+assert len(urls)==len(set(urls))==36 and len(docs)==37
 assert all(v==1 for v in Counter(p.name for key,p in docs.items() if key!='404.html').values())
 assert all(v==1 for v in Counter(p.description for key,p in docs.items() if key!='404.html').values())
 result={'task_destinations':sum(len(m) for m in TASKS.values()),'published_data_handoffs':'passed','published_CSS_in_actual_browser':rendered,'encoding_layer_and_representation_handoffs':'passed','image_roundtrip_bytes_equal':True,'clipboard_examples':8+len(encoding_examples),'no_JS_direct_tool_links':'passed','navigation_and_mobile_drawer':'passed','responsive_layouts':len(layouts),'internal_link_checks':checks,'sitemap_urls':len(urls),'page_errors':errors,'external_requests':external,'input_upload_requests':uploads}

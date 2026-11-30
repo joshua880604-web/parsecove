@@ -143,6 +143,14 @@ main { max-width: 1440px; padding: 36px 40px 56px; min-height: calc(100vh - 160p
 .hub-guide-callout h2 { font-size: 22px; }
 .hub-guide-callout p { font-size: 16px; margin: 0; }
 .hub-back { margin-top: 32px; font-size: 14px; }
+.workflow-lab { padding: 28px; border: 1px solid #cfdbfa; border-radius: 10px; background: #f0f4ff; }
+.workflow-lab>select { width: 100%; margin-bottom: 24px; }
+.workflow-output-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.workflow-sample { min-width: 0; margin-bottom: 20px; }
+.workflow-sample .result-head { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.workflow-sample .result-head label { margin: 0; font-size: 14px; }
+.workflow-sample textarea { width: 100%; max-width: 100%; font-size: 14px; overflow: auto; white-space: pre; }
+@media(max-width:700px) { .workflow-lab { padding: 22px 16px; } .workflow-output-grid { grid-template-columns: 1fr; } }
 .hub-image-example { display: grid; grid-template-columns: minmax(0,320px) minmax(0,1fr); gap: 24px; align-items: center; margin: 20px 0; }
 .hub-image-example img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
 .hub-image-example p:first-child { margin-top: 0; }

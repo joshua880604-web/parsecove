@@ -9,7 +9,7 @@ HUBS = [
      'title':'JSON, JSONL, YAML & CSV Tools — View, Compare & Convert',
      'heading':'Data formats & test IDs',
      'description':'Choose browser-local JSON, JSONL, YAML and CSV tools or UUID test IDs. Inspect record streams, compare values and convert formats with explicit input rules.',
-     'guides':['guides/yaml-vs-json','guides/json-double-encoding'],
+     'guides':['guides/yaml-vs-json','guides/json-double-encoding','guides/json-parse-errors','guides/csv-json-jsonl'],
      'tasks':[
          {'id':'format','label':'Format, minify or validate a JSON document','tool':'json-minify','reason':'Change the layout of one JSON document while retaining original number tokens and string escapes.','rule':'Strict JSON; duplicate keys and malformed Unicode are rejected. This is syntax checking, not JSON Schema validation.'},
          {'id':'yaml','label':'Convert YAML and JSON configuration','tool':'yaml-to-json','reason':'Convert supported YAML 1.2 core values to JSON, or JSON back to YAML.','rule':'Comments and source layout are not retained. Unsupported tags, duplicate keys and unsafe numeric integers are rejected.'},
@@ -35,7 +35,7 @@ HUBS = [
      'title':'Encoding Tools — Base64, URL, HTML, HEX & Images',
      'heading':'Text encoding & Base64 image tools',
      'description':'Choose a browser-local tool for Base64, Base64URL, URL encoding, HTML entities, HEX bytes or Base64 images. Compare inputs and follow complete examples.',
-     'guides':['guides/fix-invalid-base64','guides/save-base64-image'],
+     'guides':['guides/fix-invalid-base64','guides/save-base64-image','guides/url-encoding-query-parameters'],
      'tasks':[
          {'id':'text','label':'Encode text as Base64 or decode it back','tool':'base64','reason':'Convert UTF-8 text to Base64, or decode a standard or URL-safe Base64 string into readable text.','rule':'Decoded bytes must be valid UTF-8. Encoding represents bytes; it does not encrypt or authenticate them.'},
          {'id':'bytes','label':'Inspect Base64URL as text, HEX or original bytes','tool':'base64url-decode','reason':'Read the URL-safe Base64 alphabet, inspect its bytes as HEX, or download the original binary data.','rule':'Base64URL uses - and _ instead of + and /. It is different from URL percent encoding; binary bytes may not be valid text.'},
