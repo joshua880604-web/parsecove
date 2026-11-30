@@ -1,9 +1,9 @@
 {
-  "current": "fc2d98d670896cb7b487",
+  "current": "6282f329cc4d69c23d75",
   "versions": [
-    "09c886f9a3d12bfb27e7",
     "e3c8c7771adadb2d105a",
-    "fc2d98d670896cb7b487"
+    "fc2d98d670896cb7b487",
+    "6282f329cc4d69c23d75"
   ],
   "files": [
     "ad-slots.css",
@@ -44,6 +44,7 @@
     "rgba-tool.js",
     "share-core.js",
     "share-entry.js",
+    "share-export-core.js",
     "sharing.js",
     "style.css",
     "ui.css",

@@ -52,9 +52,9 @@ with sync_playwright() as p:
         assert page.evaluate('draftLinks')==list(links.values())
         # Cite still references the canonical page after selecting a public example in Share.
         page.locator('#share-tab-cite').click();assert '?example=' not in page.locator('#share-markdown').input_value()
-        page.locator('#share-tab-share').focus();page.keyboard.press('End');expect(page.locator('#share-tab-cite')).to_be_focused()
+        page.locator('#share-tab-share').focus();page.keyboard.press('End');expect(page.locator('#share-tab-export')).to_be_focused()
         page.keyboard.press('ArrowRight');expect(page.locator('#share-tab-share')).to_be_focused()
-        page.keyboard.press('ArrowLeft');expect(page.locator('#share-tab-cite')).to_be_focused()
+        page.keyboard.press('ArrowLeft');expect(page.locator('#share-tab-export')).to_be_focused()
         page.keyboard.press('Home');expect(page.locator('#share-tab-share')).to_be_focused()
         page.locator('#share-close').click();expect(page.locator('.share-trigger')).to_be_focused()
     assert len(pages)==36 and copies==108 and drafts==108

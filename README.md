@@ -73,6 +73,14 @@ The three supported calculator embeds keep their copyable code above an explicit
 
 Design references reviewed on 2026-11-30: [Omni Calculator documentation](https://www.omnicalculator.com/reports/documentation) for separate sharing/embedding/citation tasks, and [CodePen embeds](https://blog.codepen.io/docs/embeds/) for configurable, explicitly loaded previews and copyable embed code. These references inform interaction choices; ParseCove retains its own styling and local-input policy.
 
+## Export public page resources
+
+All 24 tools and 12 guides include an Export tab in the sharing dialog. Choose Markdown or plain text to preview and download a UTF-8 page summary with its description, canonical link and source reference; copying the same text remains available. The separate PNG download uses the existing 1200 × 630 public cover and a descriptive filename. These resources are independent of the public example selected in Share and contain no current inputs, files, results, location parameters or embed appearance settings.
+
+`share-export-core.js` builds deterministic public files from the validated page metadata, escapes Markdown labels, validates the first-party cover path and derives safe filenames from the canonical route. The controller creates local Blob downloads only after a click, releases object URLs, and says that a download was requested rather than claiming a file was saved. A blocked download keeps the copy path available; clipboard denial selects the preview for manual copying. The new tab uses the existing keyboard/focus handling, with four compact touch targets on narrow screens.
+
+`node --test tests/share-export.test.mjs` covers all 72 public file variants, existing cover assets, UTF-8, safe references and rejected formats/resources. With `python3 tests/serve_embed.py` running, `python3 tests/share_export.py` checks exact download and clipboard bytes on all 36 pages, byte-identical PNGs, file names/MIME types, real private-input exclusion, Blob cleanup, failure fallbacks, keyboard navigation and 15 responsive layouts. No email or social post is sent by these checks.
+
 ## Browser cache and script releases
 
 `runtime_assets.py` publishes JavaScript, CSS and parser licenses under one content-addressed `/assets/runtime/<hash>/` tree. HTML entry points and relative imports/workers therefore stay on the same release even when a browser retains older `/assets/app.js` or sharing modules. The tree changes whenever one of its sources changes and can use immutable caching. `dist/assets/runtime-manifest.json` tracks the current tree and retains the latest three trees for pages left open across deployments; commit generated trees with the build. The original asset files remain the editable sources and unit-test entry points. Builds are deterministic and still use only Python's standard library.

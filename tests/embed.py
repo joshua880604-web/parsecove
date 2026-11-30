@@ -93,7 +93,7 @@ with sync_playwright() as p:
         expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
         page.keyboard.press('ArrowRight');expect(page.locator('#share-tab-embed')).to_be_focused()
         page.keyboard.press('ArrowLeft');expect(page.locator('#share-tab-share')).to_be_focused()
-        page.keyboard.press('End');expect(page.locator('#share-tab-cite')).to_be_focused()
+        page.keyboard.press('End');expect(page.locator('#share-tab-export')).to_be_focused()
         page.locator('#share-tab-embed').click()
         page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
         preview.locator('#embed-input').press('Escape');expect(page.locator('#share-dialog')).not_to_be_visible()
