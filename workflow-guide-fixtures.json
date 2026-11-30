@@ -1,28 +1,166 @@
 {
   "parse": {
     "cases": [
-      {"id":"valid","label":"A valid document","input":"{\"id\":\"001\",\"quantity\":42}","kind":"object","note":"The ID stays a string and quantity becomes a JavaScript number."},
-      {"id":"single-quotes","label":"Single quotes are not JSON quotes","input":"{'id':'001'}","error":true,"note":"Use double quotes for JSON member names and string values. This differs from a JavaScript object literal."},
-      {"id":"trailing-comma","label":"A trailing comma","input":"{\"id\":\"001\",}","error":true,"note":"Remove the extra comma at the source; do not remove commas that belong inside string data."},
-      {"id":"empty","label":"An empty response body","input":"","error":true,"note":"An empty body is not a JSON value. Check the response status, Content-Type and endpoint contract before deciding whether to parse it."},
-      {"id":"newline","label":"A raw newline inside a string","input":"{\"note\":\"Line one\nLine two\"}","error":true,"note":"A newline inside a JSON string must be represented by an escaped backslash-n sequence in the source text."},
-      {"id":"precision","label":"Valid syntax, rounded integer","input":"{\"id\":9007199254740993}","kind":"object","note":"Native JSON.parse converts this token to 9007199254740992. Keep an exact identifier in quotes, or use a parser that preserves its original numeric representation."},
-      {"id":"duplicate","label":"Duplicate members in native JavaScript","input":"{\"role\":\"reader\",\"role\":\"editor\"}","kind":"object","note":"Native JSON.parse keeps editor here. ParseCove's strict document tools reject duplicate members instead; choosing the intended value belongs at the source."}
+      {
+        "id": "valid",
+        "label": "A valid document",
+        "input": "{\"id\":\"001\",\"quantity\":42}",
+        "kind": "object",
+        "note": "The ID stays a string and quantity becomes a JavaScript number."
+      },
+      {
+        "id": "single-quotes",
+        "label": "Single quotes are not JSON quotes",
+        "input": "{'id':'001'}",
+        "error": true,
+        "note": "Use double quotes for JSON member names and string values. This differs from a JavaScript object literal."
+      },
+      {
+        "id": "trailing-comma",
+        "label": "A trailing comma",
+        "input": "{\"id\":\"001\",}",
+        "error": true,
+        "note": "Remove the extra comma at the source; do not remove commas that belong inside string data."
+      },
+      {
+        "id": "empty",
+        "label": "An empty response body",
+        "input": "",
+        "error": true,
+        "note": "An empty body is not a JSON value. Check the response status, Content-Type and endpoint contract before deciding whether to parse it."
+      },
+      {
+        "id": "newline",
+        "label": "A raw newline inside a string",
+        "input": "{\"note\":\"Line one\nLine two\"}",
+        "error": true,
+        "note": "A newline inside a JSON string must be represented by an escaped backslash-n sequence in the source text."
+      },
+      {
+        "id": "precision",
+        "label": "Valid syntax, rounded integer",
+        "input": "{\"id\":9007199254740993}",
+        "kind": "object",
+        "note": "Native JSON.parse converts this token to 9007199254740992. Keep an exact identifier in quotes, or use a parser that preserves its original numeric representation."
+      },
+      {
+        "id": "duplicate",
+        "label": "Duplicate members in native JavaScript",
+        "input": "{\"role\":\"reader\",\"role\":\"editor\"}",
+        "kind": "object",
+        "note": "Native JSON.parse keeps editor here. ParseCove's strict document tools reject duplicate members instead; choosing the intended value belongs at the source."
+      }
     ]
   },
   "records": {
-    "csv":"id,name,note,active,quantity\n001,\"Lin, Mei\",\"Line one\nLine \"\"two\"\"\",true,42\n002,Ada,\"\",false,0",
-    "cases":[{"id":"strings","label":"Keep every CSV cell as a string","infer":false},{"id":"inferred","label":"Enable explicit type inference","infer":true}],
-    "strings":[{"id":"001","name":"Lin, Mei","note":"Line one\nLine \"two\"","active":"true","quantity":"42"},{"id":"002","name":"Ada","note":"","active":"false","quantity":"0"}],
-    "inferred":[{"id":"001","name":"Lin, Mei","note":"Line one\nLine \"two\"","active":true,"quantity":42},{"id":"002","name":"Ada","note":"","active":false,"quantity":0}],
-    "broken_jsonl":"{\"id\":\"001\"}\n{\"id\":\"002\"\n",
-    "fixed_jsonl":"{\"id\":\"001\"}\n{\"id\":\"002\"}\n"
+    "csv": "id,name,note,active,quantity\n001,\"Lin, Mei\",\"Line one\nLine \"\"two\"\"\",true,42\n002,Ada,\"\",false,0",
+    "cases": [
+      {
+        "id": "strings",
+        "label": "Keep every CSV cell as a string",
+        "infer": false
+      },
+      {
+        "id": "inferred",
+        "label": "Enable explicit type inference",
+        "infer": true
+      }
+    ],
+    "strings": [
+      {
+        "id": "001",
+        "name": "Lin, Mei",
+        "note": "Line one\nLine \"two\"",
+        "active": "true",
+        "quantity": "42"
+      },
+      {
+        "id": "002",
+        "name": "Ada",
+        "note": "",
+        "active": "false",
+        "quantity": "0"
+      }
+    ],
+    "inferred": [
+      {
+        "id": "001",
+        "name": "Lin, Mei",
+        "note": "Line one\nLine \"two\"",
+        "active": true,
+        "quantity": 42
+      },
+      {
+        "id": "002",
+        "name": "Ada",
+        "note": "",
+        "active": false,
+        "quantity": 0
+      }
+    ],
+    "broken_jsonl": "{\"id\":\"001\"}\n{\"id\":\"002\"\n",
+    "fixed_jsonl": "{\"id\":\"001\"}\n{\"id\":\"002\"}\n",
+    "dedupe": {
+      "source": "{\"id\":\"001\",\"name\":\"Lin, Mei\",\"note\":\"Line one\\nLine \\\"two\\\"\",\"active\":\"true\",\"quantity\":\"42\"}\n{\"id\":\"001\",\"name\":\"Lin, Mei\",\"note\":\"Line one\\nLine \\\"two\\\"\",\"active\":\"true\",\"quantity\":\"42\"}\n{\"id\":\"002\",\"name\":\"Ada\",\"note\":\"\",\"active\":\"false\",\"quantity\":\"0\"}\n{\"id\":\"002\",\"name\":\"Ada\",\"note\":\"\",\"active\":\"False\",\"quantity\":\"0\"}\n",
+      "cleaned": "{\"id\":\"001\",\"name\":\"Lin, Mei\",\"note\":\"Line one\\nLine \\\"two\\\"\",\"active\":\"true\",\"quantity\":\"42\"}\n{\"id\":\"002\",\"name\":\"Ada\",\"note\":\"\",\"active\":\"false\",\"quantity\":\"0\"}\n{\"id\":\"002\",\"name\":\"Ada\",\"note\":\"\",\"active\":\"False\",\"quantity\":\"0\"}\n",
+      "records": [
+        {
+          "id": "001",
+          "name": "Lin, Mei",
+          "note": "Line one\nLine \"two\"",
+          "active": "true",
+          "quantity": "42"
+        },
+        {
+          "id": "002",
+          "name": "Ada",
+          "note": "",
+          "active": "false",
+          "quantity": "0"
+        },
+        {
+          "id": "002",
+          "name": "Ada",
+          "note": "",
+          "active": "False",
+          "quantity": "0"
+        }
+      ],
+      "inputLines": 4,
+      "keptLines": 3,
+      "duplicateLines": 1
+    }
   },
   "url": {
-    "cases":[
-      {"id":"search","label":"A search value containing spaces and plus signs","key":"q","value":"C++ & café","component":"C%2B%2B%20%26%20caf%C3%A9","query":"q=C%2B%2B+%26+caf%C3%A9","note":"URLSearchParams serializes form-style query values. Literal plus signs are encoded as %2B, while spaces become +."},
-      {"id":"nested","label":"A complete URL inside one query parameter","key":"next","value":"https://example.com/callback?tag=a%2Bb&mode=edit#result","component":"https%3A%2F%2Fexample.com%2Fcallback%3Ftag%3Da%252Bb%26mode%3Dedit%23result","query":"next=https%3A%2F%2Fexample.com%2Fcallback%3Ftag%3Da%252Bb%26mode%3Dedit%23result","inner_tag":"a+b","note":"The outer query preserves the complete inner URL. Its existing percent escape needs a second representation layer; parsing the outer value returns the original inner URL."},
-      {"id":"percent","label":"Text that intentionally contains a percent escape","key":"q","value":"%20 + 100%","component":"%2520%20%2B%20100%25","query":"q=%2520+%2B+100%25","note":"The literal text %20 is part of this value. One round trip preserves it; a second blind decode would change the intended text."}
+    "cases": [
+      {
+        "id": "search",
+        "label": "A search value containing spaces and plus signs",
+        "key": "q",
+        "value": "C++ & caf\u00e9",
+        "component": "C%2B%2B%20%26%20caf%C3%A9",
+        "query": "q=C%2B%2B+%26+caf%C3%A9",
+        "note": "URLSearchParams serializes form-style query values. Literal plus signs are encoded as %2B, while spaces become +."
+      },
+      {
+        "id": "nested",
+        "label": "A complete URL inside one query parameter",
+        "key": "next",
+        "value": "https://example.com/callback?tag=a%2Bb&mode=edit#result",
+        "component": "https%3A%2F%2Fexample.com%2Fcallback%3Ftag%3Da%252Bb%26mode%3Dedit%23result",
+        "query": "next=https%3A%2F%2Fexample.com%2Fcallback%3Ftag%3Da%252Bb%26mode%3Dedit%23result",
+        "inner_tag": "a+b",
+        "note": "The outer query preserves the complete inner URL. Its existing percent escape needs a second representation layer; parsing the outer value returns the original inner URL."
+      },
+      {
+        "id": "percent",
+        "label": "Text that intentionally contains a percent escape",
+        "key": "q",
+        "value": "%20 + 100%",
+        "component": "%2520%20%2B%20100%25",
+        "query": "q=%2520+%2B+100%25",
+        "note": "The literal text %20 is part of this value. One round trip preserves it; a second blind decode would change the intended text."
+      }
     ]
   }
 }

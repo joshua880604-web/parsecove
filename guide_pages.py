@@ -2,6 +2,7 @@
 import html
 from data_guides import EXTRA_GUIDES
 from workflow_guides import WORKFLOW_GUIDES
+from advanced_guides import ADVANCED_GUIDES
 
 GUIDES = [{
     'slug': 'guides/rem-vs-em',
@@ -38,7 +39,7 @@ GUIDES = [{
     'modified': '2026-11-30',
 }]
 
-GUIDES += EXTRA_GUIDES + WORKFLOW_GUIDES
+GUIDES += EXTRA_GUIDES + WORKFLOW_GUIDES + ADVANCED_GUIDES
 
 def guide_teaser(slug='guides/rem-vs-em'):
     guide = next(g for g in GUIDES if g['slug'] == slug)
@@ -58,7 +59,7 @@ def guides_preview():
 
 
 def guides_index():
-    return '''<div class="page-heading"><span class="eyebrow">UNDERSTAND THE RESULT</span><h1>Developer guides</h1><p>Worked examples, clear assumptions and small experiments you can try. Compare data formats, inspect JSON encoding layers, understand CSS units, and work through encoding, images and timestamp examples. Use the connected tools to check your own values.</p></div><div class="guide-directory">'''+guide_cards()+'''</div><section class="guide-hub-tools"><h2>Put the examples to work</h2><p>Compare YAML and JSON, inspect a string layer, check CSS lengths, diagnose encoded bytes, or convert a timestamp with an explicit unit.</p><div class="actions"><a class="button" href="/yaml-to-json/">YAML ↔ JSON</a><a class="button" href="/json-unescape/">JSON unescape</a><a class="button" href="/csv-to-json/">CSV ↔ JSON</a><a class="button" href="/hex-to-rgba/">HEX to RGBA</a><a class="button" href="/px-to-rem/">PX to REM converter</a><a class="button" href="/rem-to-px/">REM to PX converter</a><a class="button" href="/base64/">Base64 encode / decode</a><a class="button" href="/base64-to-image/">Base64 to image</a><a class="button" href="/unix-timestamp-converter/">Unix timestamp converter</a></div></section>'''
+    return '''<div class="page-heading"><span class="eyebrow">UNDERSTAND THE RESULT</span><h1>Developer guides</h1><p>Worked examples, clear assumptions and small experiments you can try. Compare data formats, test regex workflows, inspect UTF-8 bytes and JSON string layers, and work through CSS, images and timestamps. Use the connected tools to check your own values.</p></div><div class="guide-directory">'''+guide_cards()+'''</div><section class="guide-hub-tools"><h2>Put the examples to work</h2><p>Compare YAML and JSON, inspect a string layer, check CSS lengths, diagnose encoded bytes, or convert a timestamp with an explicit unit.</p><div class="actions"><a class="button" href="/yaml-to-json/">YAML ↔ JSON</a><a class="button" href="/json-unescape/">JSON unescape</a><a class="button" href="/csv-to-json/">CSV ↔ JSON</a><a class="button" href="/hex-to-rgba/">HEX to RGBA</a><a class="button" href="/px-to-rem/">PX to REM converter</a><a class="button" href="/rem-to-px/">REM to PX converter</a><a class="button" href="/base64/">Base64 encode / decode</a><a class="button" href="/base64-to-image/">Base64 to image</a><a class="button" href="/unix-timestamp-converter/">Unix timestamp converter</a></div></section>'''
 
 
 def rem_em_guide(code_example, faq, copy):

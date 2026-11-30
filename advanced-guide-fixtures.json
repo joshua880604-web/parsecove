@@ -1,0 +1,350 @@
+{
+  "regex": {
+    "cases": [
+      {
+        "id": "global",
+        "label": "Named IDs: global Unicode search",
+        "pattern": "id=(?<id>\\d+)",
+        "flags": "gu",
+        "input": "id=001; name=Lin\nid=002; name=Mei",
+        "replacement": "user-$<id>",
+        "expected": {
+          "starts": [
+            0,
+            17
+          ],
+          "values": [
+            "id=001",
+            "id=002"
+          ],
+          "replacement": "user-001; name=Lin\nuser-002; name=Mei"
+        }
+      },
+      {
+        "id": "first",
+        "label": "Same pattern without g: first match only",
+        "pattern": "id=(?<id>\\d+)",
+        "flags": "u",
+        "input": "id=001; name=Lin\nid=002; name=Mei",
+        "replacement": "user-$<id>",
+        "expected": {
+          "starts": [
+            0
+          ],
+          "values": [
+            "id=001"
+          ],
+          "replacement": "user-001; name=Lin\nid=002; name=Mei"
+        }
+      },
+      {
+        "id": "optional",
+        "label": "Optional groups and d capture ranges",
+        "pattern": "(?<item>[A-Za-z]+)(?:-(\\d+))?",
+        "flags": "dgu",
+        "input": "alpha-12 beta gamma-7",
+        "replacement": "[$<item>:$2]",
+        "expected": {
+          "starts": [
+            0,
+            9,
+            14
+          ],
+          "values": [
+            "alpha-12",
+            "beta",
+            "gamma-7"
+          ],
+          "replacement": "[alpha:12] [beta:] [gamma:7]"
+        }
+      },
+      {
+        "id": "anchors",
+        "label": "m: anchors on separate lines",
+        "pattern": "^item$",
+        "flags": "gm",
+        "input": "head\nitem\nitem\ntail",
+        "replacement": "$&:ok",
+        "expected": {
+          "starts": [
+            5,
+            10
+          ],
+          "values": [
+            "item",
+            "item"
+          ],
+          "replacement": "head\nitem:ok\nitem:ok\ntail"
+        }
+      },
+      {
+        "id": "no-m",
+        "label": "Same anchors without m: no match",
+        "pattern": "^item$",
+        "flags": "g",
+        "input": "head\nitem\nitem\ntail",
+        "replacement": "$&:ok",
+        "expected": {
+          "starts": [],
+          "values": [],
+          "replacement": "head\nitem\nitem\ntail"
+        }
+      },
+      {
+        "id": "dotall",
+        "label": "s: dot crosses a line break",
+        "pattern": "start.*end",
+        "flags": "gsu",
+        "input": "start\nend",
+        "replacement": "found",
+        "expected": {
+          "starts": [
+            0
+          ],
+          "values": [
+            "start\nend"
+          ],
+          "replacement": "found"
+        }
+      },
+      {
+        "id": "no-s",
+        "label": "Same dot without s: no match",
+        "pattern": "start.*end",
+        "flags": "gu",
+        "input": "start\nend",
+        "replacement": "found",
+        "expected": {
+          "starts": [],
+          "values": [],
+          "replacement": "start\nend"
+        }
+      },
+      {
+        "id": "unicode",
+        "label": "u: empty matches advance over the whole emoji",
+        "pattern": "(?=)",
+        "flags": "gu",
+        "input": "A\ud83d\ude00B",
+        "replacement": "|",
+        "expected": {
+          "starts": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "values": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "replacement": "|A|\ud83d\ude00|B|"
+        }
+      },
+      {
+        "id": "numbered",
+        "label": "Numbered captures: prefix is group 1, digits group 2",
+        "pattern": "(id=)(\\d+)",
+        "flags": "gu",
+        "input": "id=001; name=Lin\nid=002; name=Mei",
+        "replacement": "user-$2",
+        "expected": {
+          "starts": [
+            0,
+            17
+          ],
+          "values": [
+            "id=001",
+            "id=002"
+          ],
+          "replacement": "user-001; name=Lin\nuser-002; name=Mei"
+        }
+      },
+      {
+        "id": "noncapturing",
+        "label": "Noncapturing prefix: digits stay group 1",
+        "pattern": "(?:id=)(\\d+)",
+        "flags": "gu",
+        "input": "id=001; name=Lin\nid=002; name=Mei",
+        "replacement": "user-$1",
+        "expected": {
+          "starts": [
+            0,
+            17
+          ],
+          "values": [
+            "id=001",
+            "id=002"
+          ],
+          "replacement": "user-001; name=Lin\nuser-002; name=Mei"
+        }
+      }
+    ]
+  },
+  "bytes": {
+    "cases": [
+      {
+        "id": "main",
+        "label": "A + Chinese + emoji",
+        "kind": "json-text",
+        "source": "\"A\u4e2d\ud83d\ude00\"",
+        "expected": {
+          "hex": "41 E4 B8 AD F0 9F 98 80",
+          "binary": "01000001 11100100 10111000 10101101 11110000 10011111 10011000 10000000",
+          "base64": "QeS4rfCfmIA=",
+          "base64url": "QeS4rfCfmIA",
+          "bytes": 8,
+          "units": 4,
+          "points": 3,
+          "textJSON": "\"A\u4e2d\ud83d\ude00\""
+        }
+      },
+      {
+        "id": "ascii",
+        "label": "ASCII: one byte for A",
+        "kind": "json-text",
+        "source": "\"A\"",
+        "expected": {
+          "hex": "41",
+          "binary": "01000001",
+          "base64": "QQ==",
+          "base64url": "QQ",
+          "bytes": 1,
+          "units": 1,
+          "points": 1,
+          "textJSON": "\"A\""
+        }
+      },
+      {
+        "id": "composed",
+        "label": "Composed \u00e9",
+        "kind": "json-text",
+        "source": "\"\u00e9\"",
+        "expected": {
+          "hex": "C3 A9",
+          "binary": "11000011 10101001",
+          "base64": "w6k=",
+          "base64url": "w6k",
+          "bytes": 2,
+          "units": 1,
+          "points": 1,
+          "textJSON": "\"\u00e9\""
+        }
+      },
+      {
+        "id": "decomposed",
+        "label": "e + combining acute accent",
+        "kind": "json-text",
+        "source": "\"e\u0301\"",
+        "expected": {
+          "hex": "65 CC 81",
+          "binary": "01100101 11001100 10000001",
+          "base64": "ZcyB",
+          "base64url": "ZcyB",
+          "bytes": 3,
+          "units": 2,
+          "points": 2,
+          "textJSON": "\"e\u0301\""
+        }
+      },
+      {
+        "id": "sequence",
+        "label": "One displayed emoji sequence",
+        "kind": "json-text",
+        "source": "\"\ud83d\udc69\u200d\ud83d\udcbb\"",
+        "expected": {
+          "hex": "F0 9F 91 A9 E2 80 8D F0 9F 92 BB",
+          "binary": "11110000 10011111 10010001 10101001 11100010 10000000 10001101 11110000 10011111 10010010 10111011",
+          "base64": "8J+RqeKAjfCfkrs=",
+          "base64url": "8J-RqeKAjfCfkrs",
+          "bytes": 11,
+          "units": 5,
+          "points": 3,
+          "textJSON": "\"\ud83d\udc69\u200d\ud83d\udcbb\""
+        }
+      },
+      {
+        "id": "bom",
+        "label": "A leading U+FEFF is content",
+        "kind": "json-text",
+        "source": "\"\ufeffA\"",
+        "expected": {
+          "hex": "EF BB BF 41",
+          "binary": "11101111 10111011 10111111 01000001",
+          "base64": "77u/QQ==",
+          "base64url": "77u_QQ",
+          "bytes": 4,
+          "units": 2,
+          "points": 2,
+          "textJSON": "\"\ufeffA\""
+        }
+      },
+      {
+        "id": "controls",
+        "label": "CR, LF and NUL are distinct bytes",
+        "kind": "json-text",
+        "source": "\"A\\r\\n\\u0000\"",
+        "expected": {
+          "hex": "41 0D 0A 00",
+          "binary": "01000001 00001101 00001010 00000000",
+          "base64": "QQ0KAA==",
+          "base64url": "QQ0KAA",
+          "bytes": 4,
+          "units": 4,
+          "points": 4,
+          "textJSON": "\"A\\r\\n\\u0000\""
+        }
+      },
+      {
+        "id": "invalid",
+        "label": "Valid byte notation, invalid UTF-8",
+        "kind": "hex",
+        "source": "C3 28",
+        "expected": {
+          "hex": "C3 28",
+          "binary": "11000011 00101000",
+          "base64": "wyg=",
+          "base64url": "wyg",
+          "bytes": 2,
+          "units": null,
+          "points": null,
+          "textJSON": null
+        }
+      },
+      {
+        "id": "alphabet",
+        "label": "Different Base64 alphabets, same non-text bytes",
+        "kind": "hex",
+        "source": "FB FF EF",
+        "expected": {
+          "hex": "FB FF EF",
+          "binary": "11111011 11111111 11101111",
+          "base64": "+//v",
+          "base64url": "-__v",
+          "bytes": 3,
+          "units": null,
+          "points": null,
+          "textJSON": null
+        }
+      },
+      {
+        "id": "latin1-byte",
+        "label": "An E9 byte is not UTF-8 \u00e9",
+        "kind": "hex",
+        "source": "E9",
+        "expected": {
+          "hex": "E9",
+          "binary": "11101001",
+          "base64": "6Q==",
+          "base64url": "6Q",
+          "bytes": 1,
+          "units": null,
+          "points": null,
+          "textJSON": null
+        }
+      }
+    ]
+  }
+}

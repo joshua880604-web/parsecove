@@ -9,7 +9,7 @@ HUBS = [
      'title':'Data & Text Tools — JSON, YAML, CSV & Regex',
      'heading':'Data formats, text patterns & test IDs',
      'description':'Choose browser-local JSON, YAML and CSV tools, inspect JSONL, test regex, clean repeated lines or generate UUIDs. Compare input rules and worked examples.',
-     'guides':['guides/yaml-vs-json','guides/json-double-encoding','guides/json-parse-errors','guides/csv-json-jsonl'],
+     'guides':['guides/yaml-vs-json','guides/json-double-encoding','guides/json-parse-errors','guides/csv-json-jsonl','guides/javascript-regex-capture-groups'],
      'tasks':[
          {'id':'format','label':'Format, minify or validate a JSON document','tool':'json-minify','reason':'Change the layout of one JSON document while retaining original number tokens and string escapes.','rule':'Strict JSON; duplicate keys and malformed Unicode are rejected. This is syntax checking, not JSON Schema validation.'},
          {'id':'yaml','label':'Convert YAML and JSON configuration','tool':'yaml-to-json','reason':'Convert supported YAML 1.2 core values to JSON, or JSON back to YAML.','rule':'Comments and source layout are not retained. Unsupported tags, duplicate keys and unsafe numeric integers are rejected.'},
@@ -37,7 +37,7 @@ HUBS = [
      'title':'Encoding Tools — Binary, Base64, HEX & URLs',
      'heading':'Encoding, byte inspection & Base64 images',
      'description':'Choose browser-local binary, Base64, HEX, URL and HTML encoding tools. Inspect UTF-8 bytes, query components and image representations with complete examples.',
-     'guides':['guides/fix-invalid-base64','guides/save-base64-image','guides/url-encoding-query-parameters'],
+     'guides':['guides/fix-invalid-base64','guides/save-base64-image','guides/url-encoding-query-parameters','guides/utf8-bytes-characters'],
      'tasks':[
          {'id':'text','label':'Encode text as Base64 or decode it back','tool':'base64','reason':'Convert UTF-8 text to Base64, or decode a standard or URL-safe Base64 string into readable text.','rule':'Decoded bytes must be valid UTF-8. Encoding represents bytes; it does not encrypt or authenticate them.'},
          {'id':'bytes','label':'Inspect Base64URL as text, HEX or original bytes','tool':'base64url-decode','reason':'Read the URL-safe Base64 alphabet, inspect its bytes as HEX, or download the original binary data.','rule':'Base64URL uses - and _ instead of + and /. It is different from URL percent encoding; binary bytes may not be valid text.'},

@@ -29,7 +29,7 @@ with sync_playwright() as p:
         page.locator('[data-copy="'+identifier+'"]').click()
         assert page.evaluate('navigator.clipboard.readText()')==value,(identifier,value)
         copies+=1
-    page.goto(BASE+'/guides/');expect(page.locator('.guide-card')).to_have_count(9)
+    page.goto(BASE+'/guides/');expect(page.locator('.guide-card')).to_have_count(11)
     for slug in ROUTES:
         page.locator('.guide-card[href="/'+slug+'/"]').click();expect(page.locator('#workflow-case')).to_be_enabled()
         expect(page.locator('link[rel="canonical"]')).to_have_attribute('href','https://parsecove.com/'+slug+'/')

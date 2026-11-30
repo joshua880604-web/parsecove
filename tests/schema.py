@@ -56,7 +56,7 @@ for file in (ROOT/'dist').rglob('*.html'):
     doc=Document();doc.feed(file.read_text());docs[file.relative_to(ROOT/'dist').as_posix()]=doc
 sitemap={n.text for n in ET.parse(ROOT/'dist/sitemap.xml').findall('.//{*}loc')}
 indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap}
-assert len(indexed)==len(sitemap)==40
+assert len(indexed)==len(sitemap)==42
 assert not docs['404.html'].schemas
 definitions={};counts=Counter();references=[];rows=[]
 for file,doc in indexed.items():
@@ -128,16 +128,16 @@ for file,doc in indexed.items():
         assert len(breadcrumbs[0]['itemListElement'])==3
     rows.append({'url':doc.canonical,'types':[n['@type'] for n in graph]})
 for file,identifier in references:assert identifier in definitions,(file,'unresolved entity reference',identifier)
-for file,expected_count in [('index.html',24),('guides/index.html',9),('data-format-tools/index.html',9),('css-tools/index.html',5),('encoding-tools/index.html',9)]:
+for file,expected_count in [('index.html',24),('guides/index.html',11),('data-format-tools/index.html',9),('css-tools/index.html',5),('encoding-tools/index.html',9)]:
     doc=indexed[file];local={x['@id']:x for x in doc.schemas[0]['@graph']}
     listing=local[local[doc.canonical+'#webpage']['mainEntity']['@id']]
     items=listing['itemListElement'];cards=doc.guides if file=='guides/index.html' else doc.tools
     assert listing['@type']=='ItemList' and listing['numberOfItems']==len(items)==expected_count
     assert [(x['name'],x['url']) for x in items]==[(x['name'],x['url']) for x in cards]
     assert [x['position'] for x in items]==list(range(1,expected_count+1))
-assert counts['Organization']==counts['WebSite']==counts['ImageObject']==40
+assert counts['Organization']==counts['WebSite']==counts['ImageObject']==42
 assert counts['WebApplication']==counts['Offer']==24
-assert counts['TechArticle']==9 and counts['BreadcrumbList']==39 and counts['ItemList']==5
+assert counts['TechArticle']==11 and counts['BreadcrumbList']==41 and counts['ItemList']==5
 assert counts['AboutPage']==1 and counts['CollectionPage']==4
 svg=ET.parse(ROOT/'dist/assets/parsecove-logo.svg').getroot()
 assert svg.attrib['width']==svg.attrib['height']=='512' and svg.attrib['viewBox']=='0 0 64 64'
