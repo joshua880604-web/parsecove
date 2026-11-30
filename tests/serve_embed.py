@@ -1,5 +1,6 @@
 """Local two-origin fixture; applies the generated Cloudflare embed headers."""
 from functools import partial
+from fnmatch import fnmatchcase
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread, Event
@@ -11,10 +12,12 @@ SLUGS=['px-to-rem','rem-to-px','hex-to-rgba']
 
 class Site(SimpleHTTPRequestHandler):
     def end_headers(self):
-        if self.path.split('?')[0].startswith('/embed/'):
-            for line in (ROOT/'dist/_headers').read_text().splitlines()[1:]:
-                if line.strip():
-                    key,value=line.strip().split(':',1);self.send_header(key,value.strip())
+        active=False
+        for line in (ROOT/'dist/_headers').read_text().splitlines():
+            if not line.strip():continue
+            if not line[0].isspace():active=fnmatchcase(self.path.split('?')[0],line.strip())
+            elif active:
+                key,value=line.strip().split(':',1);self.send_header(key,value.strip())
         super().end_headers()
     def log_message(self,*args):pass
 

@@ -22,7 +22,6 @@ function navigation(open,restore=false){
 }
 function openSearch(){navigation(false);if(!dialog.open)dialog.showModal();$('#global-search').focus();}
 $('.search-trigger').addEventListener('click',openSearch);
-if($('#share-dialog')){const {initSharing}=await import('./sharing.js');initSharing();}
 $('#search-close').onclick=()=>dialog.close();
 // A backdrop click closes the dialog without intercepting clicks inside it.
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});

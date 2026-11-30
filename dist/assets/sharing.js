@@ -3,7 +3,7 @@ import {embedCode} from './embed-core.js';
 
 export function initSharing(){
  const dialog=document.querySelector('#share-dialog'),trigger=document.querySelector('.share-trigger');
- if(!dialog||!trigger)return;
+ if(!dialog||!trigger||trigger.dataset.sharingReady==='true')return;
  const page=JSON.parse(document.querySelector('#share-page-data').textContent),$=selector=>dialog.querySelector(selector);
  const choice=$('#share-example'),url=$('#share-url'),markdown=$('#share-markdown'),status=$('#share-status'),native=$('#share-native');
  let revision=0,busy=false;
@@ -27,7 +27,7 @@ export function initSharing(){
   if(name==='embed')updateEmbed();else cleanPreview();
   if(focus)$('#share-tab-'+name).focus();
  }
- trigger.disabled=false;
+ trigger.dataset.sharingReady='true';trigger.disabled=false;
  trigger.addEventListener('click',()=>{
   revision++;setBusy(false);choice.value='';$('#share-example-field').hidden=!page.examples.length;
   native.hidden=typeof navigator.share!=='function';update();
