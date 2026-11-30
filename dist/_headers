@@ -1,0 +1,5 @@
+/embed/*
+  X-Robots-Tag: noindex, follow
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors *; base-uri 'none'; form-action 'none'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

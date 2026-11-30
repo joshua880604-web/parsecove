@@ -1,0 +1,142 @@
+"""Functional embeds in a separate publisher origin; no real external sharing."""
+from pathlib import Path
+import json
+from playwright.sync_api import sync_playwright, expect
+from serve_embed import SITE, PUBLISHER, SLUGS
+
+OUT=Path('/workspace/work/parsecove-embed-qa');OUT.mkdir(exist_ok=True)
+errors=[];external=[];uploads=[];csp=[];requests=[];layouts=[]
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+    ctx=browser.new_context(viewport={'width':1200,'height':1000},permissions=['clipboard-read','clipboard-write'])
+    page=ctx.new_page();page.emulate_media(reduced_motion='reduce')
+    ctx.on('page',lambda pg:pg.on('pageerror',lambda e:errors.append(str(e))))
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:csp.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'Refused to' in m.text) else None)
+    def requested(r):
+        requests.append((r.method,r.url,r.headers.get('referer','')))
+        if not r.url.startswith((SITE,PUBLISHER,'blob:','data:','about:')):external.append(r.url)
+        if r.method not in ['GET','HEAD']:uploads.append(r.url)
+    ctx.on('request',requested)
+    def publisher(slug):
+        page.goto(PUBLISHER+'/'+slug);frame=page.frame_locator('iframe')
+        expect(frame.locator('#embed-input')).to_be_enabled();return frame
+    def value(frame,selector,expected):expect(frame.locator(selector)).to_have_value(expected)
+    def copy(frame,target,expected):
+        frame.locator('[data-embed-copy="'+target+'"]').click()
+        expect(frame.locator('#embed-status')).to_have_text('Copied to clipboard.')
+        assert page.evaluate('navigator.clipboard.readText()')==expected
+
+    # Real, separate-origin frame functionality uses the same core as each main tool.
+    f=publisher('px-to-rem');value(f,'#embed-output','1.5rem')
+    assert page.evaluate('''()=>{try{document.querySelector('iframe').contentWindow.document;return false}catch(e){return e.name==='SecurityError'}}''')
+    response=ctx.request.get(SITE+'/embed/px-to-rem/')
+    assert response.headers['x-robots-tag']=='noindex, follow'
+    assert 'frame-ancestors *' in response.headers['content-security-policy']
+    f.locator('#embed-root').fill('20');value(f,'#embed-output','1.2rem')
+    f.locator('#embed-input').fill('10, 20\n-5');value(f,'#embed-output','0.5rem\n1rem\n-0.25rem')
+    copy(f,'embed-output','0.5rem\n1rem\n-0.25rem')
+    f.locator('#embed-root').fill('0');value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+    expect(f.locator('[data-embed-copy]')).to_be_disabled()
+    f.locator('#embed-root').fill('16');f.locator('#embed-input').fill('24px');value(f,'#embed-output','')
+    f.locator('#embed-input').fill(' '.join(['1']*1001));expect(f.locator('#embed-error')).to_contain_text('1,000')
+    f.locator('#embed-input').fill('');expect(f.locator('#embed-error')).not_to_be_visible()
+    assert page.evaluate('receivedMessages.length')==0
+    f=publisher('rem-to-px');value(f,'#embed-output','24px');f.locator('#embed-root').fill('20')
+    value(f,'#embed-output','30px');copy(f,'embed-output','30px')
+    f.locator('#embed-input').fill('.333333');f.locator('#embed-precision').select_option('2');value(f,'#embed-output','6.67px')
+    f=publisher('hex-to-rgba');value(f,'#embed-output','rgba(36, 76, 218, 0.5)');value(f,'#embed-hex-output','#244CDA80')
+    copy(f,'embed-output','rgba(36, 76, 218, 0.5)');copy(f,'embed-hex-output','#244CDA80')
+    f.locator('#embed-input').fill('#0f08');value(f,'#embed-output','rgba(0, 255, 0, 0.533333)')
+    expect(f.locator('#embed-alpha')).to_be_disabled()
+    f.locator('#embed-input').fill('#33669980');value(f,'#embed-output','rgba(51, 102, 153, 0.501961)')
+    f.locator('#embed-input').fill('invalid');value(f,'#embed-output','');value(f,'#embed-hex-output','')
+    expect(f.locator('#embed-alpha')).to_be_enabled();expect(f.locator('#embed-alpha-note')).not_to_contain_text('ignored')
+    for button in f.locator('[data-embed-copy]').all():expect(button).to_be_disabled()
+    f.locator('#embed-input').fill('#244cda');f.locator('#embed-alpha').fill('2');value(f,'#embed-output','')
+    f.locator('#embed-alpha').fill('0.1234');value(f,'#embed-output','rgba(36, 76, 218, 0.1234)')
+    page.wait_for_load_state('networkidle');before=len(requests)
+    f.locator('#embed-input').fill('#abcdef');f.locator('#embed-alpha').fill('0.7');page.wait_for_timeout(100)
+    assert len(requests)==before,'Conversions should cause no network requests'
+    assert page.evaluate('receivedMessages.length')==0
+
+    # Size controls, exact generated code, optional source and private-value exclusion.
+    combinations=0
+    for slug in SLUGS:
+        page.set_viewport_size({'width':1440,'height':1100});page.goto(SITE+'/'+slug+'/?input=PRIVATE_MARKER#PRIVATE_MARKER')
+        expect(page.locator('.share-trigger')).to_be_enabled()
+        main_input='#rgba-input' if slug=='hex-to-rgba' else '#px-input'
+        page.locator(main_input).fill('#abcdef' if slug=='hex-to-rgba' else '739123')
+        page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
+        expect(page.locator('#share-tab-embed')).to_have_attribute('aria-selected','true')
+        expect(page.locator('#share-panel')).not_to_be_visible()
+        assert page.locator('#share-dialog').get_attribute('aria-describedby')=='embed-intro'
+        code=page.locator('#embed-code').input_value()
+        assert 'PRIVATE_MARKER' not in code and '739123' not in code and '#abcdef' not in code
+        page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
+        expect(preview.locator('#embed-input')).to_be_enabled()
+        value(preview,'#embed-input','#244cda' if slug=='hex-to-rgba' else '1.5' if slug=='rem-to-px' else '24')
+        for width in ['responsive','360','600']:
+            page.locator('#embed-width').select_option(width)
+            for height in ['560','680','800']:
+                page.locator('#embed-height').select_option(height)
+                for credit in [True,False]:
+                    page.locator('#embed-credit').set_checked(credit);code=page.locator('#embed-code').input_value()
+                    assert ('<a ' in code)==credit and f'height="{height}"' in code
+                    page.locator('#embed-copy').click();expect(page.locator('#share-status')).to_have_text('Embed code copied.')
+                    assert page.evaluate('navigator.clipboard.readText()')==code
+                    frame=page.locator('#embed-preview-slot iframe')
+                    assert frame.get_attribute('height')==height and frame.get_attribute('src')=='/embed/'+slug+'/'
+                    assert frame.get_attribute('width')==('100%' if width=='responsive' else width)
+                    combinations+=1
+        page.locator('#share-tab-embed').focus();page.keyboard.press('Home');expect(page.locator('#share-tab-share')).to_be_focused()
+        expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
+        page.keyboard.press('ArrowRight');expect(page.locator('#share-tab-embed')).to_be_focused()
+        page.keyboard.press('ArrowLeft');expect(page.locator('#share-tab-share')).to_be_focused()
+        page.keyboard.press('End');expect(page.locator('#share-tab-embed')).to_be_focused()
+        page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
+        preview.locator('#embed-input').press('Escape');expect(page.locator('#share-dialog')).not_to_be_visible()
+        expect(page.locator('.share-trigger')).to_be_focused();expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
+        page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
+        value(page,'#embed-width','responsive');value(page,'#embed-height','680');expect(page.locator('#embed-credit')).to_be_checked()
+        page.locator('#share-close').click()
+    page.goto(SITE+'/base64/');page.locator('.share-trigger').click();expect(page.locator('[role="tablist"]')).to_have_count(0)
+
+    # Narrow frames and Share/Embed panels remain within the viewport.
+    for width in [280,320,390,600,720]:
+        page.set_viewport_size({'width':width,'height':1000})
+        for slug in SLUGS:
+            f=publisher(slug)
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert f.locator('html').evaluate('el=>el.scrollWidth<=innerWidth'),(width,slug)
+            if width in [320,720]:page.screenshot(path=str(OUT/f'publisher-{slug}-{width}.png'),full_page=True)
+            layouts.append({'width':width,'slug':slug})
+        page.goto(SITE+'/hex-to-rgba/');page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
+        page.locator('#embed-preview').click();expect(page.frame_locator('#embed-preview-slot iframe').locator('#embed-input')).to_be_enabled()
+        assert page.locator('#share-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth')
+        if width in [320,720]:page.screenshot(path=str(OUT/f'embed-dialog-{width}.png'))
+        page.locator('#share-close').click()
+
+    # Clipboard denial selects the exact result/code for manual copying.
+    denied=browser.new_context(viewport={'width':1000,'height':1000})
+    denied.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new DOMException('Denied','NotAllowedError')}}})")
+    d=denied.new_page();d.goto(PUBLISHER+'/px-to-rem');f=d.frame_locator('iframe');expect(f.locator('[data-embed-copy]')).to_be_enabled()
+    f.locator('[data-embed-copy]').click();expect(f.locator('#embed-status')).to_contain_text('copy it manually')
+    expect(f.locator('#embed-output')).to_be_focused();assert f.locator('#embed-output').evaluate('e=>e.selectionStart===0&&e.selectionEnd===e.value.length')
+    f.locator('body').evaluate("()=>{navigator.clipboard.writeText=()=>new Promise(resolve=>window.finishCopy=resolve)}")
+    f.locator('[data-embed-copy]').click();f.locator('#embed-input').fill('invalid')
+    f.locator('body').evaluate('()=>window.finishCopy()');expect(f.locator('#embed-status')).to_be_empty()
+    expect(f.locator('#embed-error')).to_be_visible()
+    d.goto(SITE+'/px-to-rem/');d.locator('.share-trigger').click();d.locator('#share-tab-embed').click();d.locator('#embed-copy').click()
+    expect(d.locator('#embed-code')).to_be_focused();expect(d.locator('#share-status')).to_contain_text('copy it manually');denied.close()
+    nojs=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':900});static=nojs.new_page()
+    for slug in SLUGS:
+        static.goto(SITE+'/embed/'+slug+'/');expect(static.locator('#embed-input')).to_be_disabled()
+        assert static.locator('#embed-output').input_value() and static.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        expect(static.locator('noscript')).to_be_visible()
+    nojs.close();ctx.close();browser.close()
+
+assert not errors and not csp and not uploads and not external,(errors,csp,uploads,external)
+assert all(not referer for method,url,referer in requests if '/embed/' in url),'Embed document should receive no publisher referrer'
+report={'embedded_calculators':SLUGS,'cross_origin_iframe':'passed; parent DOM access blocked','size_credit_clipboard_combinations':combinations,'conversion_copy_invalid_input_and_limits':'passed','clipboard_denial_manual_copy':'passed','main_inputs_results_queries_and_hashes_excluded':'passed','conversion_requests':0,'parent_messages':0,'responsive_publisher_layouts':len(layouts),'tabs_keyboard_Escape_focus_and_preview_cleanup':'passed','no_JS_defaults':'passed','local_generated_response_headers':'passed; not a live Cloudflare header check','page_errors':errors,'CSP_errors':csp,'external_requests':external,'input_upload_requests':uploads}
+(OUT/'browser-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

@@ -66,7 +66,11 @@ def audit(dist, origin):
         route='/' if relative=='index.html' else '/'+relative.removesuffix('index.html') if relative.endswith('/index.html') else '/'+relative
         doc=Document();doc.feed(file.read_text());docs[route]=doc
         if relative!='404.html' and not relative.endswith('index.html'):fail('URL','unexpected_html_route',route,relative)
-    error_route='/404.html';indexable={k:v for k,v in docs.items() if k!=error_route}
+    error_route='/404.html'
+    embed_routes={'/embed/'+slug+'/':'/'+slug+'/' for slug in ['px-to-rem','rem-to-px','hex-to-rgba']}
+    indexable={k:v for k,v in docs.items() if k!=error_route and k not in embed_routes}
+    for route in embed_routes:
+        if route not in docs:fail('Structure','missing_embed_page',route,'Expected generated calculator')
     aliases={'/index.html':'/'}
     for route in indexable:
         if route!='/':aliases.update({route+'index.html':route,route.rstrip('/'):route,route.rstrip('/')+'.html':route})
@@ -86,6 +90,13 @@ def audit(dist, origin):
         if route==error_route:
             if doc.canonicals:fail('canonical','error_page_canonical',route,str(doc.canonicals))
             if not any('noindex' in value.split(',') for value in doc.robot_meta):fail('canonical','error_page_not_noindex',route,'404 template should not be an indexable content page')
+        elif route in embed_routes:
+            if not any(re.search(r'\bnoindex\b',value) for value in doc.robot_meta):fail('robots','embed_not_noindex',route,'Embedded copies must not be indexed')
+            if doc.canonicals!=[origin+embed_routes[route]]:fail('canonical','embed_parent_mismatch',route,str(doc.canonicals))
+            if embed_routes[route] not in indexable:fail('canonical','embed_parent_missing',route,embed_routes[route])
+            if doc.schemas or doc.og_urls or 'share-dialog' in doc.ids:fail('Structure','embed_content_metadata',route,'Embed should omit content schema and sharing UI')
+            if not robots.can_fetch('Googlebot',url):fail('robots','embed_noindex_not_crawlable',route,'Crawling is needed to read noindex')
+            if doc.h1_count!=1 or doc.duplicate_ids:fail('Structure','invalid_embed_document',route,str(doc.duplicate_ids))
         else:
             if not re.fullmatch(r'/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)*',route):fail('URL','nonstandard_route',route,'Expected lowercase, hyphenated, trailing-slash directory URLs')
             if doc.canonicals!=[url]:fail('canonical','not_unique_self_reference',route,str(doc.canonicals))
@@ -157,7 +168,7 @@ def audit(dist, origin):
         'HTTP to HTTPS, www to apex, /index.html, .html aliases and missing trailing slash redirect behavior',
         'Unknown paths return HTTP 404; no redirect loops/chains or edge-injected X-Robots-Tag conflicts',
     ]
-    summary={'indexable_pages':len(indexable),'tools':len(app_routes),'guides':sum(any(x.get('@type')=='TechArticle' for s in d.schemas for x in s.get('@graph',[])) for d in indexable.values()),'tool_collections':len(hub_routes),'sitemap_urls':len(sitemap),'internal_link_checks':link_checks,'local_resource_checks':resource_checks,'orphan_pages':sorted(set(indexable)-set(navigation_depth)),'maximum_static_navigation_depth':max(navigation_depth.values()),'tools_reachable_through_content_links':sum(x in content_depth for x in app_routes),'breadcrumbs_checked':breadcrumbs,'failures':len(failures),'runtime_checks_not_proven_by_static_audit':pending}
+    summary={'indexable_pages':len(indexable),'embedded_pages':sum(route in docs for route in embed_routes),'tools':len(app_routes),'guides':sum(any(x.get('@type')=='TechArticle' for s in d.schemas for x in s.get('@graph',[])) for d in indexable.values()),'tool_collections':len(hub_routes),'sitemap_urls':len(sitemap),'internal_link_checks':link_checks,'local_resource_checks':resource_checks,'orphan_pages':sorted(set(indexable)-set(navigation_depth)),'maximum_static_navigation_depth':max(navigation_depth.values()),'tools_reachable_through_content_links':sum(x in content_depth for x in app_routes),'breadcrumbs_checked':breadcrumbs,'failures':len(failures),'runtime_checks_not_proven_by_static_audit':pending}
     for row in rows:row['static_navigation_depth']=navigation_depth.get(row['route'])
     return {'summary':summary,'findings':failures,'pages':rows,'functional_example_links':preset_links,'robots_txt':(dist/'robots.txt').read_text(),'preferred_origin':origin,'static_navigation_graph':{k:sorted(v) for k,v in graph.items()}}
 

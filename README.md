@@ -120,6 +120,16 @@ Two more worked guides, [YAML vs JSON](https://parsecove.com/guides/yaml-vs-json
 
 The canonical origin is `https://parsecove.com`, defined in `build.py`. DNS validation and HTTPS issuance must finish before the custom domain serves traffic. The site includes indexable static descriptions, examples, source references and a sitemap. Submit the production-domain sitemap to Search Console after launch. The existing `.openai/hosting.json` records the previous Sites deployment; Cloudflare Pages uses the build settings above and the contents of `dist`. No traffic, ranking, or earnings claims are made.
 
+## Embeddable calculators
+
+PX to REM, REM to PX and HEX to RGBA offer **Share tool → Embed**. Choose responsive, 360px or 600px width and 560px, 680px or 800px height, preview the actual calculator, then copy the HTML. A source link below the iframe is optional and uses `rel="nofollow noopener"`. Fixed widths shrink to their host column; shorter frames scroll internally. Editors must permit custom iframes and the host policy must allow `https://parsecove.com`. Clipboard access also depends on browser/host permissions; failed copies select the exact result for manual copying.
+
+`embed_pages.py` generates the three `/embed/<tool>/` pages. They reuse `core.js` / `rgba-core.js`, start with fixed public defaults, and have no input parameters, parent messaging, analytics or conversion requests. Main-page inputs, results and URL parameters never enter embed code. The iframe uses a sandbox, a no-referrer policy and an explicit clipboard permission. Preview frames are removed on tab change or dialog close.
+
+The generated `dist/_headers` applies only to `/embed/*`, allows framing, blocks connection requests and sets `X-Robots-Tag: noindex, follow`. Each mini page also has a robots noindex meta tag and a canonical pointing to its main tool. They remain crawlable so crawlers can read noindex, stay outside Sitemap, and omit application/content schema. The 43 indexable pages and 24 application entities remain the SEO entry points. Cloudflare must serve the generated headers; another host needs equivalent configuration.
+
+Run `python3 tests/serve_embed.py` to serve the site at localhost:3028 and an independent publisher fixture at localhost:3029. Then run `python3 tests/embed.py` for cross-origin calculations, real clipboard, denied-copy fallback, input exclusion, dimension/source combinations, keyboard/preview cleanup, narrow frames and no-JavaScript defaults. The fixture applies the generated headers locally; it does not certify production response headers. `npm test`, `python3 tests/schema.py` and `python3 scripts/seo_audit.py` include the embedded copies explicitly.
+
 ## Limits
 
 - Timestamps: integer seconds/milliseconds; timezone-explicit ISO inputs with up to millisecond precision; JavaScript Date range; batch maximum 2,000 rows.

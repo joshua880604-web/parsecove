@@ -50,6 +50,7 @@ test('every indexable page has matching PNG Open Graph and large-card metadata',
  let count=0;
  for(const {path,text} of docs){
   const meta=new Map([...text.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map(m=>[m[1],decodeHTML(m[2])]));
+  if(path.pathname.includes('/embed/')){assert.equal(meta.get('robots'),'noindex,follow');assert.equal(meta.has('og:image'),false);continue;}
   if(path.pathname.endsWith('/404.html')){assert.equal(meta.has('og:image'),false);continue;}
   count++;assert.equal(meta.get('twitter:card'),'summary_large_image');
   assert.equal(meta.get('og:image'),meta.get('twitter:image'));assert.equal(meta.get('og:image:secure_url'),meta.get('og:image'));

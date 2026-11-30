@@ -16,7 +16,7 @@ OUT=Path('/workspace/work/parsecove-schema-qa');OUT.mkdir(exist_ok=True)
 
 class Document(HTMLParser):
     def __init__(self):
-        super().__init__();self.ld=False;self.buffer='';self.schemas=[];self.canonical=None
+        super().__init__();self.ld=False;self.buffer='';self.schemas=[];self.canonical=None;self.noindex=False
         self.title=False;self.page_title='';self.description=None;self.h1=False;self.heading=''
         self.card=None;self.card_heading=False;self.tools=[];self.guides=[]
         self.free_label=False;self.free_text='';self.crumb=False;self.crumb_links=[]
@@ -28,6 +28,7 @@ class Document(HTMLParser):
         if tag=='title':self.title=True
         if tag=='h1':self.h1=True
         if tag=='link' and a.get('rel')=='canonical':self.canonical=a['href']
+        if tag=='meta' and a.get('name')=='robots':self.noindex='noindex' in a.get('content','').split(',')
         if tag=='meta' and a.get('name')=='description':self.description=a['content']
         if tag=='span' and 'free-label' in a.get('class','').split():self.free_label=True
         if tag=='a':
@@ -55,9 +56,13 @@ docs={}
 for file in (ROOT/'dist').rglob('*.html'):
     doc=Document();doc.feed(file.read_text());docs[file.relative_to(ROOT/'dist').as_posix()]=doc
 sitemap={n.text for n in ET.parse(ROOT/'dist/sitemap.xml').findall('.//{*}loc')}
-indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap}
+indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap and not doc.noindex}
 assert len(indexed)==len(sitemap)==43
 assert not docs['404.html'].schemas
+embeds={k:d for k,d in docs.items() if k.startswith('embed/')}
+assert len(embeds)==3
+for key,doc in embeds.items():
+    assert doc.noindex and doc.canonical==ORIGIN+'/'+key.split('/')[1]+'/' and doc.canonical in sitemap and not doc.schemas
 definitions={};counts=Counter();references=[];rows=[]
 for file,doc in indexed.items():
     assert len(doc.schemas)==1,(file,'JSON-LD blocks')

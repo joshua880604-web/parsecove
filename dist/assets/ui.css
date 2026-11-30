@@ -181,7 +181,19 @@ dialog.share-dialog { width: min(680px,calc(100% - 32px)); max-height: calc(100d
 .share-preview p { margin: 12px 0 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
 .share-preview a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .share-status { min-height: 24px; margin: 14px 0 0; font-size: 14px; color: #344b76; }
-@media(max-width:480px) { dialog.share-dialog { padding: 18px; } .page-title-row>h1 { flex-basis: 100%; } .share-dialog-head h2 { font-size: 22px; } }
+.share-tabs { display: flex; gap: 8px; margin: 0 0 20px; border-bottom: 1px solid var(--line); }
+.share-tabs button { min-height: 44px; padding: 10px 20px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-size: 16px; cursor: pointer; }
+.share-tabs button[aria-selected=true] { color: var(--blue); border-bottom-color: var(--blue); font-weight: 650; }
+.embed-intro { font-size: 16px; margin: 0 0 18px; }
+.embed-options { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.share-dialog .embed-credit { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+.embed-credit input { flex-shrink: 0; width: 18px; height: 18px; margin: 3px 0 0; }
+.embed-note { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.embed-preview-slot { display: flex; justify-content: center; max-width: 100%; margin: 18px 0; }
+.embed-preview-slot iframe { display: block; border-radius: 8px; background: #f7f9fc; }
+.embed-preview-slot:not(:empty) { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#embed-copy { margin-top: 12px; }
+@media(max-width:480px) { dialog.share-dialog { padding: 18px; } .page-title-row>h1 { flex-basis: 100%; } .share-dialog-head h2 { font-size: 22px; } .embed-options { grid-template-columns: 1fr; gap: 0; } }
 .rgba-comparison { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
 .rgba-comparison-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin: 24px 0; }
 .rgba-comparison-grid article { min-width: 0; }

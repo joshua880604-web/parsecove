@@ -5,6 +5,7 @@ import html
 import json
 import re
 import textwrap
+from embed_pages import embed_settings, embed_panel
 
 ORIGIN = 'https://parsecove.com'
 CARDS = {}
@@ -79,7 +80,8 @@ def page_share_data(slug, title, description, kind, category):
     path = '/assets/share/cards/'+key+'.png'
     return {'kind':kind,'title':title,'description':description,'url':ORIGIN+route,
             'cover':path,'cover_alt':card['title']+' — ParseCove. Public developer example.',
-            'examples':[{'value':value,'label':label} for value,label in PUBLIC_EXAMPLES.get(slug,[])]}
+            'examples':[{'value':value,'label':label} for value,label in PUBLIC_EXAMPLES.get(slug,[])],
+            'embed':embed_settings(slug) if kind=='tool' else None}
 
 
 def share_meta(data):
@@ -101,7 +103,17 @@ def share_heading(body, data):
 
 def share_dialog(data):
     payload = json.dumps(data, ensure_ascii=True).replace('<', r'\u003c')
-    return '''<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-heading" aria-describedby="share-privacy"><div class="share-dialog-head"><div><h2 id="share-heading">Share this '''+data['kind']+'''</h2><p id="share-page-title">'''+html.escape(data['title'])+'''</p></div><button type="button" id="share-close" class="icon-button" aria-label="Close sharing">×</button></div><p id="share-privacy" class="share-privacy">Share this page or a fixed public example. Your current input and results are never included.</p><div id="share-example-field" hidden><label for="share-example">Page or public example</label><select id="share-example"><option value="">Page only</option>'''+''.join('<option value="'+e['value']+'">'+html.escape(e['label'])+'</option>' for e in data['examples'])+'''</select></div><label for="share-url">Share link</label><textarea id="share-url" class="mono" rows="2" readonly spellcheck="false"></textarea><div class="share-actions"><button type="button" class="button primary" id="share-copy-link">Copy link</button><button type="button" class="button" id="share-native" hidden>Share with device</button></div><label for="share-markdown">Markdown link for a README, issue or article</label><textarea id="share-markdown" class="mono" rows="3" readonly spellcheck="false"></textarea><button type="button" class="button" id="share-copy-markdown">Copy Markdown</button><details class="share-preview"><summary>Preview the public share cover</summary><img src="'''+data['cover']+'''" alt="'''+html.escape(data['cover_alt'],quote=True)+'''" width="1200" height="630" loading="lazy"><p>This artwork uses public examples, without your input or results. <a href="'''+data['cover']+'''" download>Download public cover</a></p></details><p id="share-status" class="share-status" role="status" aria-live="polite"></p></dialog><script type="application/json" id="share-page-data">'''+payload+'''</script>'''
+    markup = '''<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-heading" aria-describedby="share-privacy"><div class="share-dialog-head"><div><h2 id="share-heading">Share this '''+data['kind']+'''</h2><p id="share-page-title">'''+html.escape(data['title'])+'''</p></div><button type="button" id="share-close" class="icon-button" aria-label="Close sharing">×</button></div><p id="share-privacy" class="share-privacy">Share this page or a fixed public example. Your current input and results are never included.</p><div id="share-example-field" hidden><label for="share-example">Page or public example</label><select id="share-example"><option value="">Page only</option>'''+''.join('<option value="'+e['value']+'">'+html.escape(e['label'])+'</option>' for e in data['examples'])+'''</select></div><label for="share-url">Share link</label><textarea id="share-url" class="mono" rows="2" readonly spellcheck="false"></textarea><div class="share-actions"><button type="button" class="button primary" id="share-copy-link">Copy link</button><button type="button" class="button" id="share-native" hidden>Share with device</button></div><label for="share-markdown">Markdown link for a README, issue or article</label><textarea id="share-markdown" class="mono" rows="3" readonly spellcheck="false"></textarea><button type="button" class="button" id="share-copy-markdown">Copy Markdown</button><details class="share-preview"><summary>Preview the public share cover</summary><img src="'''+data['cover']+'''" alt="'''+html.escape(data['cover_alt'],quote=True)+'''" width="1200" height="630" loading="lazy"><p>This artwork uses public examples, without your input or results. <a href="'''+data['cover']+'''" download>Download public cover</a></p></details><p id="share-status" class="share-status" role="status" aria-live="polite"></p></dialog><script type="application/json" id="share-page-data">'''+payload+'''</script>'''
+
+    privacy='<p id="share-privacy"'
+    status='<p id="share-status"'
+    if data['embed']:
+        tabs='<div class="share-tabs" role="tablist" aria-label="Sharing options"><button type="button" role="tab" id="share-tab-share" aria-selected="true" aria-controls="share-panel" tabindex="0">Share</button><button type="button" role="tab" id="share-tab-embed" aria-selected="false" aria-controls="share-embed-panel" tabindex="-1">Embed</button></div>'
+        markup=markup.replace(privacy,tabs+'<section id="share-panel" role="tabpanel" aria-labelledby="share-tab-share">'+privacy,1)
+        markup=markup.replace(status,'</section>'+embed_panel()+status,1)
+    else:
+        markup=markup.replace(privacy,'<div id="share-panel">'+privacy,1).replace(status,'</div>'+status,1)
+    return markup
 
 
 def write_cover_sources(dist):
