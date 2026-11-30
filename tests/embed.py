@@ -86,7 +86,7 @@ with sync_playwright() as p:
                     page.locator('#embed-copy').click();expect(page.locator('#share-status')).to_have_text('Embed code copied.')
                     assert page.evaluate('navigator.clipboard.readText()')==code
                     frame=page.locator('#embed-preview-slot iframe')
-                    assert frame.get_attribute('height')==height and frame.get_attribute('src')=='/embed/'+slug+'/'
+                    assert frame.get_attribute('height')==height and frame.get_attribute('src')=='/embed/'+slug+'/#theme=light'
                     assert frame.get_attribute('width')==('100%' if width=='responsive' else width)
                     combinations+=1
         page.locator('#share-tab-embed').focus();page.keyboard.press('Home');expect(page.locator('#share-tab-share')).to_be_focused()

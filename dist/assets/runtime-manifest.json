@@ -1,8 +1,9 @@
 {
-  "current": "e3c8c7771adadb2d105a",
+  "current": "fc2d98d670896cb7b487",
   "versions": [
     "09c886f9a3d12bfb27e7",
-    "e3c8c7771adadb2d105a"
+    "e3c8c7771adadb2d105a",
+    "fc2d98d670896cb7b487"
   ],
   "files": [
     "ad-slots.css",
@@ -21,6 +22,7 @@
     "dedupe-lines-core.js",
     "dedupe-lines-tool.js",
     "embed-core.js",
+    "embed-theme.js",
     "embed-tool.js",
     "embed.css",
     "encoding-core.js",

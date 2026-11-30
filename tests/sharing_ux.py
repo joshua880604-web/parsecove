@@ -81,7 +81,7 @@ with sync_playwright() as p:
                 assert page.locator('#embed-copy').evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('#embed-preview-slot'))&Node.DOCUMENT_POSITION_FOLLOWING)")
                 page.locator('#embed-preview').click();expect(page.locator('#embed-preview')).to_have_attribute('aria-expanded','true')
                 expect(page.frame_locator('#embed-preview-slot iframe').locator('#embed-input')).to_be_enabled()
-                frame=page.locator('#embed-preview-slot iframe');assert frame.get_attribute('src')=='/embed/hex-to-rgba/'
+                frame=page.locator('#embed-preview-slot iframe');assert frame.get_attribute('src')=='/embed/hex-to-rgba/#theme=light'
                 page.locator('#embed-preview').click();expect(page.locator('#embed-preview')).to_have_attribute('aria-expanded','false')
                 expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
                 page.locator('#embed-preview').click();expect(page.frame_locator('#embed-preview-slot iframe').locator('#embed-input')).to_be_enabled()

@@ -140,6 +140,11 @@ The canonical origin is `https://parsecove.com`, defined in `build.py`. DNS vali
 
 ## Embeddable calculators
 
+Appearance can be Light, Dark or System. The generated frame URL uses only one public fragment token: `#theme=light`, `#theme=dark` or `#theme=auto`. Existing bare embed URLs continue to use Light. System follows the visitor’s device preference, with an explicit iframe `color-scheme` so a host page’s forced appearance does not override that choice. The small first-party `embed-theme.js` applies the token before the stylesheet paints and updates on fragment changes. Switching appearance keeps the same frame document, inputs and outputs; it sends no theme or conversion request and no parent message. Invalid tokens fall back to Light. JavaScript-disabled embeds retain the readable Light example.
+
+`python3 tests/embed_themes.py` checks real publisher origins, device preferences and host color schemes, copied code, state retention, live system changes, strict token handling, rendered text contrast and responsive layouts. Run `python3 tests/serve_embed.py` first. [CodePen’s theme documentation](https://blog.codepen.io/docs/embeds/themes/) informed the Light/Dark/System choices; ParseCove uses its own palettes and retains its public-default/input privacy policy.
+
+
 PX to REM, REM to PX and HEX to RGBA offer **Share tool → Embed**. Choose responsive, 360px or 600px width and 560px, 680px or 800px height, preview the actual calculator, then copy the HTML. A source link below the iframe is optional and uses `rel="nofollow noopener"`. Fixed widths shrink to their host column; shorter frames scroll internally. Editors must permit custom iframes and the host policy must allow `https://parsecove.com`. Clipboard access also depends on browser/host permissions; failed copies select the exact result for manual copying.
 
 `embed_pages.py` generates the three `/embed/<tool>/` pages. They reuse `core.js` / `rgba-core.js`, start with fixed public defaults, and have no input parameters, parent messaging, analytics or conversion requests. Main-page inputs, results and URL parameters never enter embed code. The iframe uses a sandbox, a no-referrer policy and an explicit clipboard permission. Preview frames are removed on tab change or dialog close.
