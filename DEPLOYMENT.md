@@ -76,7 +76,8 @@ Cloudflare Pages 绑定根域名，要求该域名作为 DNS zone 添加到同�
 - 页面 canonical、`/sitemap.xml` 和 `/robots.txt` 均指向 `https://parsecove.com`。
 - 在 Google Search Console 验证域名并提交 `https://parsecove.com/sitemap.xml`。无需提交临时 Pages 网址。
 - 以 Cloudflare 的部署记录、实际 HTTP 响应和浏览器访问结果判断上线是否成功；仓库推送成功本身不代表已部署到 Cloudflare。
-- 广告开关默认关闭，当前部署不需要 AdSense ID 或广告脚本。
+- 标准页面的 `<head>` 已加入发布商 `ca-pub-5145325695425659` 的异步 AdSense 脚本，每页一次；404、独立嵌入页和广告布局预览构建不加载它。
+- 手动广告位开关默认关闭；自动广告、审核状态和适用的同意消息在 AdSense 后台配置。`ads.txt` 随构建发布到网站根目录。
 
 ## 官方参考
 

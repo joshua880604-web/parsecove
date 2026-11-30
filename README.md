@@ -114,7 +114,7 @@ See [the deployment guide](DEPLOYMENT.md) for custom-domain setup and launch che
 - `npm test` verifies conversion functions.
 - `python3 tests/browser.py` runs browser flows against localhost:3000 with Chromium installed at `/usr/bin/chromium`.
 
-Conversion logic is in `dist/assets/core.js`. UI behavior is in `dist/assets/app.js`. All inputs stay in browser memory. No external scripts, analytics, fonts, APIs, cookies, or input history are added by the application. Hosting access controls may require sign-in independently of the application.
+Conversion logic is in `dist/assets/core.js`. UI behavior is in `dist/assets/app.js`. The conversion code keeps inputs in browser memory and uses bundled local parsers. Standard website pages also load the account-provided Google AdSense script; its third-party requests and potential cookie/data use are described on the privacy page. No conversion API or input history is used by the converter code. Hosting access controls may require sign-in independently of the application.
 
 The two image routes share `image_pages.py` and the same byte-validation and encoding logic. `/base64-to-image/` starts with Base64 input; `/image-to-base64/` starts with a local file. The encoder offers complete local examples, clipboard output and text downloads for data URLs, raw Base64, HTML and CSS. It does not fetch remote image URLs or convert image formats.
 
@@ -174,7 +174,7 @@ Run `python3 tests/serve_embed.py` to serve the site at localhost:3028 and an in
 
 ## Advertising verification and layout hooks
 
-`ad-slots.json` controls placement markup at build time. `slots_enabled` is **false** by default, so the published HTML has no ad containers, empty reserved gaps or network ad requests. Per-placement switches:
+`ad-slots.json` controls placement markup at build time. `slots_enabled` is **false** by default, so the published HTML has no manual ad containers or empty reserved gaps. This switch controls layout hooks independently of the AdSense loader. Auto ads are controlled in the AdSense account. Per-placement switches:
 
 - `home_after_tools`: one placement after the entire tool directory.
 - `tool_primary`: one placement after the entire workbench, outside inputs, results, copy and download controls.
@@ -182,7 +182,9 @@ Run `python3 tests/serve_embed.py` to serve the site at localhost:3028 and an in
 
 The account-provided Google seller record is stored in the repository's `ads.txt`. Every build copies it to `dist/ads.txt`, served at `https://parsecove.com/ads.txt`. It declares publisher `pub-5145325695425659` as a direct seller for AdSense verification and authorization. After deployment, use the ads.txt verification option in AdSense and submit the site for review when verification succeeds.
 
-Setting `slots_enabled` to true **only reserves layout containers**; it does not load ads. Ad scripts, ad requests and a consent integration are not enabled by the ads.txt record.
+Setting `slots_enabled` to true **only reserves layout containers**; it does not load ads. The supplied asynchronous AdSense script for `ca-pub-5145325695425659` is included once in the head of each standard page. The 404 page, three standalone embeds and isolated `PARSECOVE_AD_PREVIEW=1` builds exclude it. This follows [Google’s placement instructions](https://support.google.com/adsense/answer/9274516/where-to-place-the-adsense-code-in-your-html). The code enables Google’s loader; approval, automatic-ad settings and consent messages remain account settings. Manual unit IDs have not been provided, so no manual ad-unit markup or initialization is generated.
+
+`python3 tests/adsense.py` starts its own local server, checks all 45 standard pages and four excluded documents, then tests responsive input and blocked-loader conversion/sharing/clipboard behavior. The test fulfills or blocks the exact Google loader URL and rejects other external requests; it sends no live ad traffic. `tests/ad_layout.py` also mocks the loader. Other browser fixtures that assume no external requests need the same explicit mock when testing this integration. These checks do not establish real ad rendering, account approval or consent-message configuration.
 
 For isolated local layout QA (never deploy this preview):
 
@@ -192,7 +194,7 @@ PARSECOVE_AD_PREVIEW=1 PARSECOVE_BUILD_DIR=/workspace/work/parsecove-ad-preview 
 
 The preview adds non-clickable, clearly labelled placeholders and uses the same responsive slot CSS. Planned surface sizes: up to 320×100 on narrow screens, 468×60 at 900px, 728×90 at 1120px and 970×90 at 1440px. These are layout targets, not a promise of inventory, fill, policy approval or earnings. Actual units must fit their containers. Never clip or resize an ad creative to force a fit.
 
-Before enabling real AdSense: obtain the account's unit IDs; review placements; implement Google's supported loading and regional consent requirements; update privacy disclosures to reflect actual advertising behavior; and verify layout stability with real ads. Keep conversion inputs/files out of ad requests and analytics. Ad approval and public access are separate from these hooks.
+For manual ad units, obtain the account's unit IDs and review placements. Configure Google's supported consent messages as appropriate for the account and regions served, and verify layout stability with actual ad rendering. The privacy page discloses the loaded third-party service; this code change does not configure an account consent message or certify ad approval. Keep conversion inputs/files out of ad requests and analytics. Ad approval and public access are separate from these hooks.
 
 ## Conversion references and examples
 

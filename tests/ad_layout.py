@@ -11,8 +11,10 @@ output=Path('/workspace/work/parsecove-ad-qa');output.mkdir(exist_ok=True)
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1440,'height':1000});errors=[];external=[]
+ loader='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145325695425659'
+ page.route(loader,lambda route:route.fulfill(status=200,content_type='application/javascript',headers={'Access-Control-Allow-Origin':'*'},body='/* AdSense loader mocked for layout QA. */'))
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.on('request',lambda r:external.append(r.url) if not r.url.startswith(('http://127.0.0.1:3000','http://127.0.0.1:3001','blob:','data:')) else None)
+ page.on('request',lambda r:external.append(r.url) if r.url!=loader and not r.url.startswith(('http://127.0.0.1:3000','http://127.0.0.1:3001','blob:','data:')) else None)
  checked=0
  for width in widths:
   page.set_viewport_size({'width':width,'height':1000})
