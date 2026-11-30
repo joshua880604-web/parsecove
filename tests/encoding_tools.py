@@ -113,7 +113,7 @@ with sync_playwright() as p:
    assert page.evaluate('Object.keys(localStorage).length===0 && Object.keys(sessionStorage).length===0')
    assert page.url==BASE+'/'+slug+'/'
    layouts.append([slug,width])
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(23)
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(24)
  for query,slug in [('HTML entity','html-encode-decode'),('URL encode','url-encode-decode'),('UUID','uuid-generator')]:
   page.locator('#tool-filter').fill(query);expect(page.locator('.tools-grid a[href="/'+slug+'/"]')).to_be_visible()
  static_ctx=browser.new_context(java_script_enabled=False);static=static_ctx.new_page()

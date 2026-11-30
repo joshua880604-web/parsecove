@@ -151,6 +151,32 @@ main { max-width: 1440px; padding: 36px 40px 56px; min-height: calc(100vh - 160p
 .workflow-sample .result-head label { margin: 0; font-size: 14px; }
 .workflow-sample textarea { width: 100%; max-width: 100%; font-size: 14px; overflow: auto; white-space: pre; }
 .url-parser-inputs { padding: 28px; }
+.regex-pattern-fields { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,1fr); gap: 20px; padding: 28px 28px 0; margin-bottom: 24px; }
+.regex-pattern-fields>div, .regex-workbench .input-panel, .regex-workbench .result-panel { min-width: 0; }
+.regex-workbench textarea, .regex-results textarea { width: 100%; min-width: 0; max-width: 100%; white-space: pre; overflow: auto; }
+.regex-pattern-fields input { width: 100%; }
+.regex-workbench #regex-pattern { min-height: 88px; }
+.regex-examples { padding: 22px 28px 0; display: flex; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.regex-examples>span { width: 100%; color: var(--muted); font-size: 13px; }
+.regex-status { padding: 18px 28px 24px; margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.regex-workbench .error { overflow-wrap: anywhere; white-space: pre-wrap; }
+.regex-results { margin-top: 32px; }
+.regex-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-bottom: 24px; }
+.regex-stats>div { padding: 20px; background: white; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.regex-stats span { display: block; color: var(--muted); font-size: 13px; }
+.regex-stats strong { font: 27px/1.5 var(--mono); }
+.regex-normalized code { display: block; margin: 8px 0 28px; overflow-wrap: anywhere; font: 14px/1.7 var(--mono); }
+.regex-highlight { max-height: 320px; overflow: auto; padding: 20px; background: white; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.8 var(--mono); margin-bottom: 30px; }
+.regex-highlight mark { background: #dce7ff; color: #173da6; border-radius: 2px; }
+.regex-zero { color: #8c30a1; font-weight: 700; }
+.regex-match-table { max-height: 520px; overflow: auto; }
+.regex-match-table table { min-width: 1100px; table-layout: fixed; }
+.regex-match-table th:nth-child(-n+3) { width: 70px; }
+.regex-match-table td { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; font: 13px/1.8 var(--mono); }
+.regex-output-section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.regex-quoted { padding: 16px; background: white; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.8 var(--mono); }
+.regex-reference-table table { min-width: 650px; }
+@media(max-width:700px) { .regex-pattern-fields { grid-template-columns: 1fr; padding: 22px 16px 0; gap: 16px; } .regex-workbench .bench-toolbar { flex-wrap: wrap; gap: 8px; } .regex-examples, .regex-status { padding-left: 16px; padding-right: 16px; } .regex-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .regex-stats>div { padding: 14px; } .regex-stats>div:last-child { grid-column: 1/-1; } .regex-stats strong { font-size: 24px; } }
 .binary-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: 28px 28px 0; margin-bottom: 26px; }
 .binary-options>div, .binary-workbench .input-panel, .binary-workbench .result-panel { min-width: 0; }
 .binary-options select { width: 100%; }

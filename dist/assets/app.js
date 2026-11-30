@@ -64,6 +64,7 @@ if($('#tool-filter')){
 
 function download(data,name,type='text/plain;charset=utf-8'){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const page=document.body.dataset.page;
+if(page==='regex-tester'){const {initRegexTool}=await import('./regex-tool.js');initRegexTool({$,showError,download});}
 if(page==='text-to-binary'){const {initBinaryTool}=await import('./binary-tool.js');initBinaryTool({$,showError,download});}
 if(page==='remove-duplicate-lines'){const {initDedupeLines}=await import('./dedupe-lines-tool.js');initDedupeLines({$,showError,download});}
 if(page==='url-parser'){const {initURLParser}=await import('./url-parser-tool.js');initURLParser({$,showError,download});}

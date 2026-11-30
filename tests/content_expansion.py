@@ -16,7 +16,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append(r.url))
  page.on('request',lambda r:external.append(r.url) if not r.url.startswith((BASE,'blob:','data:')) else None)
  page.on('request',lambda r:mutations.append(r.url) if r.method!='GET' else None)
- page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(23);expect(page.locator('.tool-group-heading:visible')).to_have_count(4)
+ page.goto(BASE+'/');expect(page.locator('.tools-grid .tool-card')).to_have_count(24);expect(page.locator('.tool-group-heading:visible')).to_have_count(4)
  expect(page.locator('.guides-preview .guide-card')).to_have_count(9)
  page.locator('#tool-filter').fill('image');expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(2);expect(page.locator('.tool-group-heading:visible')).to_have_count(1)
  page.locator('#tool-filter').fill('no-such-tool');expect(page.locator('.tool-group-heading:visible')).to_have_count(0);expect(page.locator('#filter-empty')).to_be_visible()
@@ -116,7 +116,7 @@ for f,p in docs.items():
    if u.fragment:assert unquote(u.fragment) in docs[key].ids,(f,href)
   else:assert (dist/key).is_file(),(f,href)
   links+=1
-urls=[x.text for x in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')];assert len(urls)==len(set(urls))==39 and len(docs)==40
+urls=[x.text for x in ET.parse(dist/'sitemap.xml').findall('.//{*}loc')];assert len(urls)==len(set(urls))==40 and len(docs)==41
 assert all('https://parsecove.com'+r in urls for r in ROUTES)
 report={'new_routes':ROUTES,'RGBA_exact_opacity_and_HEX_rounding':'passed','existing_RGB_semantics':'passed','YAML_live_parser_cases':len(FIXTURES['yaml']),'JSON_one_layer_cases':len(FIXTURES['json']),'published_code_snippets':len(snippets),'published_nested_CSV_example':'passed','exact_copy_and_invalid_clearing':'passed','home_groups_and_search':'passed','curated_recommendation_links':curated,'responsive_checks':responsive,'static_content_and_metadata':'passed','internal_link_checks':links,'sitemap_urls':len(urls),'html_files':len(docs),'page_errors':errors,'external_requests':external,'input_upload_requests':mutations}
 (OUT/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
