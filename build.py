@@ -35,6 +35,7 @@ from comparison_mapping_sections import write_case_assets
 from clamp_token_sections import write_clamp_case_assets
 from jsonl_file_sections import write_jsonl_file_case
 from json_explorer_sections import write_json_explorer_case
+from csv_column_sections import write_csv_column_case
 from tool_topics import enrich_tool_topic
 ROOT=Path(__file__).resolve().parent
 DEFAULT_DIST=ROOT/'dist'
@@ -188,5 +189,6 @@ write_case_assets(D)
 write_clamp_case_assets(D)
 write_jsonl_file_case(D)
 write_json_explorer_case(D)
+write_csv_column_case(D)
 publish_runtime_assets(D)
 print(f'Generated {len(TOOLS)+len(GUIDES)+len(HUBS)+4} pages, sitemap, robots and favicon.')

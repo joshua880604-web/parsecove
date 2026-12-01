@@ -14,7 +14,7 @@ CHOOSE={
  'json-minify':'Choose it when a payload includes long numeric IDs or significant string whitespace and layout changes and source-tree inspection must preserve the original tokens.',
  'json-compare':'Choose it when an API review needs exact numbers, explicit exclusions and array matching, with recorded rules, original left/right paths and direct selection of source values.',
  'yaml-to-json':'Choose it when configuration conversion needs explicit YAML 1.2 type rules and errors for duplicate keys or unsupported values.',
- 'csv-to-json':'Choose it when string IDs, nested object/array targets and typing must be explicit, with a visible column map and errors for conflicting or sparse paths.',
+ 'csv-to-json':'Choose it when selected columns need explicit target paths, checked types and empty-cell rules, with string IDs preserved and errors for changed headers or conflicting paths.',
  'jsonl-viewer':'Choose it when original lines and exact numeric tokens matter, with local indexed file reading, record jumps, complete diagnostics and explicit JSON/CSV exports.',
  'remove-duplicate-lines':'Choose it when first/last retention, case and whitespace comparison, original text and LF/CRLF output need separate controls.',
  'regex-tester':'Choose it when a JavaScript replacement needs inspectable capture values and ranges, a stoppable worker and a complete bounded JSON report.',

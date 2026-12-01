@@ -1,9 +1,9 @@
 {
-  "current": "635fdb857e380e341a54",
+  "current": "97e5e99b936406f56150",
   "versions": [
-    "c2938905c0cc4b6386ae",
     "f3b08aa0ef81d3ee50f1",
-    "635fdb857e380e341a54"
+    "635fdb857e380e341a54",
+    "97e5e99b936406f56150"
   ],
   "files": [
     "ad-slots.css",
@@ -19,6 +19,9 @@
     "comparison-mapping-cases.js",
     "conversion-core.js",
     "core.js",
+    "csv-column-case.js",
+    "csv-columns-core.js",
+    "csv-columns-ui.js",
     "csv-core.js",
     "csv-nesting.js",
     "data-common.js",

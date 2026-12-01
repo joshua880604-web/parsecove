@@ -61,7 +61,7 @@ function numberIdentity(token){
  const exponent=BigInt(match[4]||'0')-BigInt(fraction.length)+BigInt(trailing);
  return `${match[1]}${digits}e${exponent}`;
 }
-export {pointerSegment};
+export {pointerSegment,numberIdentity};
 export function compareJson(leftRaw,rightRaw,{maxDifferences=200,ignorePaths=[],arrayMode='ordered',arrayPath='/items',arrayKey='/id',includeDocuments=false}={}){
  if(!Number.isInteger(maxDifferences)||maxDifferences<1||maxDifferences>200)throw Error('The difference limit must be between 1 and 200.');
  let left,right;

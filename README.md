@@ -2,6 +2,16 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## CSV column contracts on the existing converter route
+
+`/csv-to-json/` adds optional column selection, target renaming and per-column String / Number / Boolean / JSON-cell types in `csv-columns-core.js` and `csv-columns-ui.js`. Default types follow the global inference switch; explicit types override it. Empty policies are evaluated first: retain an empty string, emit null, or reject a blank. Whitespace-only values are not blanks, and rows still need every physical CSV field. Headerless output retains selected source-column positions in order; integer-like object keys follow JavaScript numeric key ordering. Flat and slash/JSON Pointer mappings share the existing conflict/dense-array checks after excluded columns are removed.
+
+Configured rules bind to exact source headers (or headerless mode) and column count. Row-value edits may reuse a matching signature; changed/reordered headers block conversion until reload/reset. No rules or inputs are stored or added to share URLs. Editing rules clears prior outputs, copy/download and mapped previews; existing file revision guards still apply. A column-type error identifies the original CSV record/column, including skipped-empty-record gaps.
+
+Explicit Number cells require strict JSON numeric syntax, finite values, safe integers and an unchanged decimal identity after JSON serialization. Equivalent spellings may normalize (12.50 → 12.5, -0 → 0); this is not arbitrary-precision arithmetic. Explicit JSON cells validate one complete value, duplicate keys, Unicode, numeric round trips and existing depth/value limits before parsing. Global inference now retains precision-losing decimals and underflow as strings as well as unsafe integers/overflow. Explicit column-policy output is additionally bounded to 50,000 values/fields and 80 levels; text/file/table/output limits remain unchanged. Reverse JSON-to-CSV uses its existing number policy.
+
+`csv-column-case.json` contains the full selected/nested/typed/null example. `csv_column_sections.py` renders the controls and static case; the existing record guide links to it. `tests/csv-columns.test.mjs` covers signatures, exact outputs, types, null/empty distinctions, headerless selection, target conflicts and budgets. `python3 tests/csv_columns.py` verifies actual controls, clipboard/download bytes, stale states, file races, safe rendering and four responsive widths, mocking the advertising loader. The site remains 24 tools / 45 indexable URLs.
+
 ## JSON source inspection on existing document routes
 
 `/json-minify/` and `/json-compare/` use `json-explorer-core.js` and `json-explorer-ui.js` to navigate the already validated source AST. Folding trees, decoded key/string searches and exact RFC 6901 paths never rewrite inputs, formatted output or comparison reports. Selected values retain original number tokens (including 9007199254740993 and 1e+500) and string escapes. Source line/column and offsets use UTF-16 positions; textarea selection accounts for line-ending normalization. Root is the empty pointer, distinct from `/` (empty key); JSON-quoted paths allow control characters. No JSONPath or wildcard evaluation is implemented.

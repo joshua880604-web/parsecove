@@ -1,5 +1,6 @@
 import {inspectJsonl,recordText,filterRecords,createJsonlExport} from './jsonl-core.js';
 import {decodeFile,LIMITS} from './data-common.js';
+import {initJsonlFileUI} from './jsonl-file-ui.js';
 
 const SAMPLES={
  basic:{mode:'jsonl',text:'{"id":9007199254740993,"message":"hello\\nworld","tags":["a","b"]}\n{"id":"002","active":true}\nnull\n'},
@@ -11,6 +12,7 @@ const SAMPLES={
 };
 
 export function initJsonlTool({$,$$,text,showError,download}){
+ let fileWorkflow=null;
  const input=$('#jsonl-input'),mode=$('#jsonl-input-mode'),fileField=$('#jsonl-file');
  let result=null,matches=[],pageIndex=0,selected=-1,revision=0,fileSource=null,analysisSource='',exported=null,exportRevision=0;
  const recordCopy=$('[data-copy="jsonl-record-copy"]'),allCopy=$('[data-copy="jsonl-output-copy"]');
@@ -93,7 +95,7 @@ export function initJsonlTool({$,$$,text,showError,download}){
  $('#jsonl-record-view').onchange=detail;
  $('#jsonl-locate').onclick=()=>{const record=result?.records[selected];if(!record)return;const start=analysisSource.slice(0,record.offset).replace(/\r\n?/g,'\n').length,end=analysisSource.slice(0,record.offset+record.raw.length).replace(/\r\n?/g,'\n').length;input.focus();input.setSelectionRange(start,end);input.scrollTop=input.scrollHeight*start/Math.max(1,input.value.length);};
  $('#jsonl-output-format').onchange=clearExport;$('#jsonl-export').onclick=exportAll;
- $('#jsonl-show-csv').disabled=false;$('#jsonl-show-csv').onclick=()=>{$('#jsonl-output-format').value='csv';inspect(fileSource??input.value);if(result)$('#jsonl-csv-options').scrollIntoView({block:'start'});else input.focus();};
+ $('#jsonl-show-csv').disabled=false;$('#jsonl-show-csv').onclick=()=>{if(fileWorkflow?.active()){fileWorkflow.showCsv();return;}$('#jsonl-output-format').value='csv';inspect(fileSource??input.value);if(result)$('#jsonl-csv-options').scrollIntoView({block:'start'});else input.focus();};
  for(const id of ['columns','delimiter','ending','protect'])$('#jsonl-csv-'+id).onchange=clearExport;
  $('#jsonl-download').onclick=()=>{if(exported!==null){const format=$('#jsonl-output-format').value;download(exported,format==='array'?'parsecove-records.json':format==='csv'?'parsecove-records.csv':'parsecove-records.jsonl',format==='array'?'application/json;charset=utf-8':format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8');}};
  $$('[data-jsonl-example]').forEach(b=>b.onclick=()=>{const sample=SAMPLES[b.dataset.jsonlExample];fileSource=null;fileField.value='';text('#jsonl-file-note','');mode.value=sample.mode;$('#jsonl-output-format').value=sample.format||(sample.mode==='array'?'jsonl':'array');if(sample.format==='csv'){$('#jsonl-csv-columns').value=sample.columns;$('#jsonl-csv-ending').value=sample.ending;$('#jsonl-csv-delimiter').value=',';$('#jsonl-csv-protect').checked=true;}input.value=sample.text;inspect(sample.text);});
@@ -104,4 +106,5 @@ export function initJsonlTool({$,$$,text,showError,download}){
   finally{if(ticket===revision)$('#jsonl-inspect').disabled=false;if(fileField.files[0]===file)fileField.value='';}
  };
  inspect(input.value);
+ fileWorkflow=initJsonlFileUI({$,$$,text,showError,download});
 }
