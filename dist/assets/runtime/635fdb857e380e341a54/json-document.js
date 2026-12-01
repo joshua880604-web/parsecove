@@ -45,11 +45,11 @@ export function renderJson(document,indent=0){
  write(root,0);return outputText(parts.join(''));
 }
 
-export function transformJson(raw,{mode='minify',indent=2}={}){
+export function transformJson(raw,{mode='minify',indent=2,includeDocument=false}={}){
  if(!['minify','format','validate'].includes(mode))throw Error('Choose Minify, Format or Validate.');
  const document=jsonDocument(raw),output=mode==='validate'?document.source:renderJson(document,mode==='minify'?0:indent);
  const encoder=new TextEncoder(),inputBytes=encoder.encode(raw).length,outputBytes=encoder.encode(output).length;
- return {output,inputBytes,outputBytes,savedBytes:inputBytes-outputBytes,savedPercent:inputBytes?100*(inputBytes-outputBytes)/inputBytes:0,mode};
+ return {output,inputBytes,outputBytes,savedBytes:inputBytes-outputBytes,savedPercent:inputBytes?100*(inputBytes-outputBytes)/inputBytes:0,mode,...(includeDocument?{document}:{})};
 }
 
 function numberIdentity(token){
@@ -62,7 +62,7 @@ function numberIdentity(token){
  return `${match[1]}${digits}e${exponent}`;
 }
 export {pointerSegment};
-export function compareJson(leftRaw,rightRaw,{maxDifferences=200,ignorePaths=[],arrayMode='ordered',arrayPath='/items',arrayKey='/id'}={}){
+export function compareJson(leftRaw,rightRaw,{maxDifferences=200,ignorePaths=[],arrayMode='ordered',arrayPath='/items',arrayKey='/id',includeDocuments=false}={}){
  if(!Number.isInteger(maxDifferences)||maxDifferences<1||maxDifferences>200)throw Error('The difference limit must be between 1 and 200.');
  let left,right;
  try{left=jsonDocument(leftRaw);}catch(e){throw Error(`Left document: ${e.message}`);}
@@ -105,5 +105,5 @@ export function compareJson(leftRaw,rightRaw,{maxDifferences=200,ignorePaths=[],
   }else if(a.value!==b.value)emit(pathA,pathB,a,b);
  }
  walk(left.root,right.root,'','');
- return {equal:!differences.length,textIdentical:leftRaw===rightRaw,limited,limitReason,differences,rules:options.rules,policy:`Object member order is ignored. Array mode: ${arrayMode}. Unordered mode compares complete values as multisets, preserving duplicate counts; unmatched values are removed/added. Keyed matching uses unique string/number IDs at the selected array path; left/right pointers retain original indexes. Ignored pointers exclude exact subtrees, not syntax validation. Numbers compare as exact base-10 values; 1 and 1.0 match, as do 0 and -0. Paths are JSON Pointers, limited to 4,096 characters. Previews over 500 characters are truncated. Difference entries are limited to 200 and 500,000 serialized characters. Equality is under the reported rules, not source identity. No patch or automatic merge is generated.`};
+ return {equal:!differences.length,textIdentical:leftRaw===rightRaw,limited,limitReason,differences,rules:options.rules,...(includeDocuments?{documents:{left,right}}:{}),policy:`Object member order is ignored. Array mode: ${arrayMode}. Unordered mode compares complete values as multisets, preserving duplicate counts; unmatched values are removed/added. Keyed matching uses unique string/number IDs at the selected array path; left/right pointers retain original indexes. Ignored pointers exclude exact subtrees, not syntax validation. Numbers compare as exact base-10 values; 1 and 1.0 match, as do 0 and -0. Paths are JSON Pointers, limited to 4,096 characters. Previews over 500 characters are truncated. Difference entries are limited to 200 and 500,000 serialized characters. Equality is under the reported rules, not source identity. No patch or automatic merge is generated.`};
 }

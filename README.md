@@ -2,6 +2,14 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## JSON source inspection on existing document routes
+
+`/json-minify/` and `/json-compare/` use `json-explorer-core.js` and `json-explorer-ui.js` to navigate the already validated source AST. Folding trees, decoded key/string searches and exact RFC 6901 paths never rewrite inputs, formatted output or comparison reports. Selected values retain original number tokens (including 9007199254740993 and 1e+500) and string escapes. Source line/column and offsets use UTF-16 positions; textarea selection accounts for line-ending normalization. Root is the empty pointer, distinct from `/` (empty key); JSON-quoted paths allow control characters. No JSONPath or wildcard evaluation is implemented.
+
+Children page in groups of 50, the visible tree is capped at 500 rows, and searches count all matches but show the first 100. Exact paths can locate nodes beyond those visible windows. Paths are capped at 4,096 characters; very long keys remain accessible through the tree without constructing unbounded path strings. Source previews show up to 20,000 UTF-16 code units, with at most 2,000 colored tokens; Copy source value retains the full selected value. Coloring uses text nodes, not HTML. Editing inputs or comparison rules invalidates the trees and results; async file reads keep revision guards. Source location buttons use each difference’s original before/after pointer, including keyed-array reordering. The trees include ignored subtrees so users can inspect the complete sources.
+
+The document APIs return ASTs only with explicit `includeDocument` / `includeDocuments` options. Controllers remove those internal objects before serializing downloadable results. Nothing is stored or put into share links. The unchanged strict input/file/depth/value limits still apply. `json-explorer-case.json` supplies an independent escaped-key/exact-number example. `tests/json-explorer.test.mjs` covers tokens, pointers, positions, budgets and opt-in result shapes; `python3 tests/json_explorer.py` exercises selection, copy, paging, keyboard navigation, stale state, races and responsive layouts with the advertising loader mocked.
+
 ## Tool topic pages
 
 All 24 existing tool URLs are also task-focused topic pages. `tool_topic_content.py` supplies an original worked case, three appropriate-use/scope explanations, four tutorial steps and selected additional FAQ answers for each tool. `tool_topics.py` enriches the existing template at build time: the workbench stays first; seven in-page links connect the existing introduction, live tool, complete case, use cases, comparison, tutorial and FAQ. Existing reference sections and contextual links to the 14 guides and three collections remain in place. No parallel landing-page URLs or extra Sitemap entries are created.

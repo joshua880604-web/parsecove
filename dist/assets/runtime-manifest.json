@@ -1,9 +1,9 @@
 {
-  "current": "f3b08aa0ef81d3ee50f1",
+  "current": "635fdb857e380e341a54",
   "versions": [
-    "96c553787eee4dfd6efd",
     "c2938905c0cc4b6386ae",
-    "f3b08aa0ef81d3ee50f1"
+    "f3b08aa0ef81d3ee50f1",
+    "635fdb857e380e341a54"
   ],
   "files": [
     "ad-slots.css",
@@ -38,6 +38,9 @@
     "image-examples.js",
     "json-compare-options.js",
     "json-document.js",
+    "json-explorer-case.js",
+    "json-explorer-core.js",
+    "json-explorer-ui.js",
     "json-layer.js",
     "json-pointer.js",
     "json-workflows.js",
