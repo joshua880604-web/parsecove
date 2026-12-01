@@ -1,0 +1,13 @@
+{
+  "input": "{\"id\":\"001\",\"message\":\"Alpha upload complete\"}\n{\"id\":\"002\",\"message\":\"alpha pending\"}\n{\"id\":\"003\",\"message\":\"Alpha\",\"broken\":}\n{\"id\":\"004\",\"message\":\"\\u0041lpha\"}\n{\"id\":\"005\",\"message\":\"other\"}\n",
+  "query": "Alpha",
+  "caseSensitive": false,
+  "expected": {
+    "total": 5,
+    "valid": 4,
+    "errors": 1,
+    "matchingRecords": [1, 2, 3],
+    "errorMatches": [3],
+    "caseSensitiveMatches": [1, 3]
+  }
+}

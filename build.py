@@ -34,6 +34,7 @@ from runtime_assets import publish_runtime_assets
 from comparison_mapping_sections import write_case_assets
 from clamp_token_sections import write_clamp_case_assets
 from jsonl_file_sections import write_jsonl_file_case
+from jsonl_search_sections import write_jsonl_search_case
 from json_explorer_sections import write_json_explorer_case
 from csv_column_sections import write_csv_column_case
 from json_csv_sections import write_json_csv_case
@@ -193,6 +194,7 @@ write_embed_pages(D)
 write_case_assets(D)
 write_clamp_case_assets(D)
 write_jsonl_file_case(D)
+write_jsonl_search_case(D)
 write_json_explorer_case(D)
 write_csv_column_case(D)
 write_json_csv_case(D)

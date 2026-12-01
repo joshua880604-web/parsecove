@@ -32,7 +32,7 @@ try:
         # Collection entries arrive at real supported workflows, with no automatic case loading.
         for task,(tool,anchor) in ADVANCED.items():
             page.goto(base+'/data-format-tools/');expect(page.locator('#collection-task')).to_be_enabled()
-            expect(page.locator('#collection-task option')).to_have_count(13)
+            expect(page.locator('#collection-task option')).to_have_count(14)
             page.locator('#collection-task').select_option(task)
             target='/'+tool+'/#'+anchor
             expect(page.locator('#collection-choice-link')).to_have_attribute('href',target)

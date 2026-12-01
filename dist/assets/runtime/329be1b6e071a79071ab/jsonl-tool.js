@@ -1,6 +1,7 @@
 import {inspectJsonl,recordText,filterRecords,createJsonlExport} from './jsonl-core.js';
 import {decodeFile,LIMITS} from './data-common.js';
 import {initJsonlFileUI} from './jsonl-file-ui.js';
+import {bindWorkspace,revealWorkspace} from './workspace-navigation.js';
 
 const SAMPLES={
  basic:{mode:'jsonl',text:'{"id":9007199254740993,"message":"hello\\nworld","tags":["a","b"]}\n{"id":"002","active":true}\nnull\n'},
@@ -107,4 +108,9 @@ export function initJsonlTool({$,$$,text,showError,download}){
  };
  inspect(input.value);
  fileWorkflow=initJsonlFileUI({$,$$,text,showError,download});
+ bindWorkspace({$$,jumps:{input:()=>$(fileWorkflow.active()?'#jf-file':'#jsonl-input'),browse:()=>{const file=fileWorkflow.active(),control=$(file?'#jf-filter':'#jsonl-search');return control.disabled?$(file?'#jf-status':'#jsonl-summary'):control;},export:()=>$(fileWorkflow.active()?'#jf-format':'#jsonl-output-format')},examples:{
+  'jsonl-csv':()=>{fileWorkflow.showText();$('[data-jsonl-example="csv"]').click();revealWorkspace($('#jsonl-output-format'));},
+  indexed:()=>{$('#jf-example').click();revealWorkspace($('#jf-status'));},
+  'indexed-search':()=>{$('#jf-search-example').click();revealWorkspace($('#jf-search-status'));}
+ }});
 }
