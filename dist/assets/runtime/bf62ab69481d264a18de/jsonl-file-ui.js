@@ -1,28 +1,33 @@
 import {createJsonlFileClient} from './jsonl-file-client.js';
 import {FILE_LIMITS} from './jsonl-file-core.js';
 import {JSONL_FILE_CASE} from './jsonl-file-case.js';
+import {JSONL_SEARCH_CASE} from './jsonl-search-case.js';
 
 export function initJsonlFileUI({$,$$,text,showError,download}){
- let client=null,summary=null,currentPage=null,detail=null,artifact=null,revision=0,navRevision=0,busy=null;
+ let client=null,summary=null,currentPage=null,detail=null,artifact=null,revision=0,navRevision=0,busy=null,appliedSearch=null,searchDirty=false;
  const panel=$('#jsonl-file-workflow'),field=$('#jf-file'),format=$('#jf-format');
  function active(){return !panel.hidden;}
  function open(fileMode=true){panel.hidden=!fileMode;$('#jsonl-text-workflow').hidden=fileMode;for(const button of $$('[data-jsonl-workflow]')){const selected=(button.dataset.jsonlWorkflow==='file')===fileMode;button.setAttribute('aria-pressed',String(selected));button.classList.toggle('selected',selected);}}
- function clearOutput(){artifact=null;$('#jf-output').value='';$('#jf-download').disabled=true;text('#jf-export-note','Exports include every record; status filters do not select an export subset.');}
+ function clearOutput(){artifact=null;$('#jf-output').value='';$('#jf-download').disabled=true;text('#jf-export-note','Exports include every record; search and status filters do not select an export subset.');}
  function controls(){
   const ready=!!summary&&!busy;$('#jf-cancel').disabled=!busy;$('#jf-export').disabled=!ready||!!summary.errors;$('#jf-errors-download').disabled=!ready||!summary.errors;
-  for(const id of ['filter','page-size','jump','go'])$('#jf-'+id).disabled=!ready||!summary.total;
-  $('#jf-prev').disabled=!ready||!currentPage||currentPage.page===0;$('#jf-next').disabled=!ready||!currentPage||currentPage.page+1>=currentPage.pages;
+  for(const id of ['filter','page-size'])$('#jf-'+id).disabled=!ready||searchDirty||!summary.total;
+  for(const id of ['jump','go'])$('#jf-'+id).disabled=!ready||!summary.total;
+  for(const id of ['search','search-case'])$('#jf-'+id).disabled=!summary||busy==='scan'||busy==='export';
+  $('#jf-search-run').disabled=!ready;
+  $('#jf-search-clear').disabled=!summary||busy==='scan'||busy==='export'||(!searchDirty&&!appliedSearch&&!$('#jf-search').value);
+  $('#jf-prev').disabled=!ready||searchDirty||!currentPage||currentPage.page===0;$('#jf-next').disabled=!ready||searchDirty||!currentPage||currentPage.page+1>=currentPage.pages;
   $('#jf-csv-options').hidden=format.value!=='csv';
  }
  function reset(message='Choose an indexed JSONL file to begin.'){
-  revision++;navRevision++;client?.close();client=null;summary=null;currentPage=null;detail=null;busy=null;clearOutput();
+  revision++;navRevision++;client?.close();client=null;summary=null;currentPage=null;detail=null;busy=null;appliedSearch=null;searchDirty=false;clearOutput();
   $('#jf-rows').replaceChildren();$('#jf-record').value='';text('#jf-record-copy','');$('[data-copy="jf-record-copy"]').disabled=true;$('#jf-record-view').disabled=true;
   for(const id of ['total','valid','errors'])text('#jf-'+id,'—');text('#jf-status',message);text('#jf-record-note','');text('#jf-selected','Select a record');text('#jf-page-label','No pages');text('#jf-file-note','');$('#jf-progress').hidden=true;text('#jf-progress-label','');
-  showError('#jf-error',null);$('#jf-filter').value='all';$('#jf-jump').value='1';controls();
+  showError('#jf-error',null);showError('#jf-search-error',null);$('#jf-filter').value='all';$('#jf-jump').value='1';$('#jf-search').value='';$('#jf-search-case').checked=false;$('#jf-search-match').hidden=true;text('#jf-search-snippet','');text('#jf-search-status','No source-text filter. Inspect a file, then search its complete UTF-8 records.');controls();
  }
  function progress(data,ticket){if(ticket!==revision)return;const percent=data.totalBytes?Math.floor(data.bytes/data.totalBytes*100):100;$('#jf-progress').hidden=false;$('#jf-progress').value=percent;text('#jf-progress-label',`${data.phase} · ${percent}% · ${data.records.toLocaleString()} records processed`);}
  function showDetail(value){
-  detail=value;$('#jf-record').value='';text('#jf-record-copy','');$('[data-copy="jf-record-copy"]').disabled=true;$('#jf-record-view').disabled=!value||!!value.error;
+  detail=value;$('#jf-record').value='';text('#jf-record-copy','');$('[data-copy="jf-record-copy"]').disabled=true;$('#jf-record-view').disabled=!value||!!value.error;$('#jf-search-match').hidden=true;text('#jf-search-snippet','');
   if(!value){text('#jf-selected','No record selected');text('#jf-record-note','');return;}
   text('#jf-selected',`Record ${value.number} · source line ${value.line} · ${value.error?'invalid':value.type}`);
   const source=$('#jf-record-view').value==='source'&&value.raw!==null;
@@ -30,10 +35,11 @@ export function initJsonlFileUI({$,$$,text,showError,download}){
   $('#jf-record').value=display;
   if(value.raw!==null){text('#jf-record-copy',value.raw);$('[data-copy="jf-record-copy"]').disabled=!value.raw.length;}
   text('#jf-record-note',`Bytes ${value.start}–${value.end} (end exclusive, LF excluded). ${value.error?(value.error.column?'Column '+value.error.column+': ':'')+value.error.message:'Display changes layout only; Copy original record retains its source text.'}${value.clipped?' The formatted display is truncated.':''}`);
+  if(value.match){const m=value.match;$('#jf-search-match').hidden=false;text('#jf-search-match-note',`First source match: UTF-16 offsets ${m.start}–${m.end} in this record (end exclusive). Snippet starts at offset ${m.snippetStart}${m.before||m.after?'; surrounding source is omitted':''}. Copy original record retains the complete source.`);text('#jf-search-snippet',m.snippet);}
   for(const button of $$('#jf-rows button'))button.setAttribute('aria-pressed',String(Number(button.dataset.record)===value.number));
  }
  async function page(number=0,jump=null){
-  if(!client||!summary)return;const version=revision,ticket=++navRevision;showError('#jf-error',null);
+  if(!client||!summary||searchDirty)return;const version=revision,ticket=++navRevision;showError('#jf-error',null);
   try{
    const data=await client.request('page',{filter:$('#jf-filter').value,page:number,size:Number($('#jf-page-size').value),jump});if(version!==revision||ticket!==navRevision)return;currentPage=data;$('#jf-rows').replaceChildren();
    for(const record of data.rows){
@@ -52,8 +58,40 @@ export function initJsonlFileUI({$,$$,text,showError,download}){
    client=createJsonlFileClient();const data=await client.request('open',{file},value=>progress(value,ticket));if(ticket!==revision)return;summary=data;
    for(const id of ['total','valid','errors'])text('#jf-'+id,data[id].toLocaleString());$('#jf-progress').value=100;text('#jf-progress-label',`Inspection complete · 100% · ${data.total.toLocaleString()} records`);
    text('#jf-status',`${data.total.toLocaleString()} records inspected · ${data.valid.toLocaleString()} valid · ${data.errors.toLocaleString()} errors. ${data.errors?'Whole-dataset export is blocked; download diagnostics or repair the source.':'All records validated. Browsing is indexed; the file is not placed in the text editor.'}`);
-   $('#jf-jump').max=String(data.total);await page();
+   $('#jf-jump').max=String(data.total);await page();return data;
   }catch(error){if(ticket===revision){client?.close();client=null;$('#jf-progress').hidden=true;text('#jf-progress-label','Inspection stopped.');showError('#jf-error',error);text('#jf-status','No complete inspection. The file was not exported.');}}
+  finally{if(ticket===revision){busy=null;controls();}}
+ }
+ function clearBrowsing(){navRevision++;currentPage=null;$('#jf-rows').replaceChildren();showDetail(null);text('#jf-page-label','No current search view');}
+ function cancelSearch(message='Search cancelled. No partial matches are shown. Search again or Clear text search.'){
+  revision++;client?.cancel();busy=null;appliedSearch=null;searchDirty=true;clearBrowsing();$('#jf-progress').hidden=true;text('#jf-progress-label','Source-text search stopped.');text('#jf-search-status',message);controls();
+ }
+ function searchChanged(){
+  if(!summary)return;
+  if(busy==='search')cancelSearch('Search changed. Run Search or Clear text search before browsing.');
+  else{appliedSearch=null;searchDirty=true;clearBrowsing();text('#jf-search-status','Search changed. Run Search or Clear text search before browsing. Complete-file totals and exports are unchanged.');controls();}
+  showError('#jf-search-error',null);
+ }
+ async function clearSearch(jump=null){
+  if(!client||!summary||busy==='scan'||busy==='export')return;
+  if(busy==='search')cancelSearch();
+  const ticket=++revision;busy='search';appliedSearch=null;searchDirty=true;clearBrowsing();$('#jf-search').value='';showError('#jf-search-error',null);controls();
+  try{
+   await client.request('clear-search');if(ticket!==revision)return;
+   searchDirty=false;busy=null;text('#jf-search-status','No source-text filter. Status filters change browsing only; exports still cover the complete file.');
+   if(jump!==null)$('#jf-filter').value='all';await page(jump===null?0:Math.floor((jump-1)/Number($('#jf-page-size').value)),jump);
+  }catch(error){if(ticket===revision)showError('#jf-search-error',error);}
+  finally{if(ticket===revision){busy=null;controls();}}
+ }
+ async function search(){
+  if(!client||!summary||busy)return;
+  const query=$('#jf-search').value;if(!query){await clearSearch();return;}
+  const ticket=++revision;busy='search';searchDirty=true;appliedSearch=null;clearBrowsing();showError('#jf-search-error',null);text('#jf-search-status','Searching the complete file. No partial matches are shown.');controls();
+  try{
+   const found=await client.request('search',{query,caseSensitive:$('#jf-search-case').checked},data=>progress(data,ticket));if(ticket!==revision)return;
+   appliedSearch=found;searchDirty=false;busy=null;$('#jf-progress').value=100;text('#jf-progress-label','Source-text search complete · 100%');
+   text('#jf-search-status',`${found.matched.toLocaleString()} of ${found.total.toLocaleString()} source records match ${JSON.stringify(found.query)} · ${found.caseSensitive?'case-sensitive':'case-insensitive'}. Records searched: ${found.searched.toLocaleString()}. Not searched: ${found.invalidUtf8.toLocaleString()} invalid UTF-8 / ${found.oversized.toLocaleString()} over 1 MB. Status filters refine this view; exports include every record.`);await page();
+  }catch(error){if(ticket===revision){$('#jf-progress').hidden=true;text('#jf-progress-label','Search stopped.');text('#jf-search-status','No complete search result. Search again or Clear text search.');showError('#jf-search-error',error);}}
   finally{if(ticket===revision){busy=null;controls();}}
  }
  async function exportFile(errorsOnly=false){
@@ -68,15 +106,18 @@ export function initJsonlFileUI({$,$$,text,showError,download}){
  for(const button of $$('[data-jsonl-workflow]')){button.disabled=false;button.onclick=()=>open(button.dataset.jsonlWorkflow==='file');}
  $('#jsonl-show-file').disabled=false;$('#jsonl-show-file').onclick=()=>{open();panel.scrollIntoView({block:'start'});};
  $('#jf-example').disabled=false;$('#jf-example').onclick=()=>load(new File([JSONL_FILE_CASE.input],'parsecove-jsonl-errors.jsonl',{type:'application/x-ndjson'}));
+ $('#jf-search-example').disabled=false;$('#jf-search-example').onclick=async()=>{const data=await load(new File([JSONL_SEARCH_CASE.input],'parsecove-jsonl-search.jsonl',{type:'application/x-ndjson'}));if(!data||summary!==data)return;$('#jf-search').value=JSONL_SEARCH_CASE.query;$('#jf-search-case').checked=JSONL_SEARCH_CASE.caseSensitive;await search();};
+ $('#jf-search').oninput=searchChanged;$('#jf-search-case').onchange=searchChanged;$('#jf-search-run').onclick=search;$('#jf-search-clear').onclick=()=>clearSearch();
+ $('#jf-search').onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();search();}};
  field.disabled=false;field.onchange=()=>{const file=field.files[0];if(file)load(file);field.value='';};
  $('#jf-clear').disabled=false;$('#jf-clear').onclick=()=>reset('File released. Choose another file or return to editable text mode.');
- $('#jf-cancel').onclick=()=>{if(busy==='scan'){reset('Inspection cancelled. No partial result is available.');return;}if(busy==='export'){revision++;navRevision++;client.cancel();busy=null;clearOutput();$('#jf-progress').hidden=true;text('#jf-progress-label','Export cancelled.');text('#jf-export-note','Export cancelled. The complete file index remains available.');controls();}};
+ $('#jf-cancel').onclick=()=>{if(busy==='scan'){reset('Inspection cancelled. No partial result is available.');return;}if(busy==='search'){cancelSearch();return;}if(busy==='export'){revision++;navRevision++;client.cancel();busy=null;clearOutput();$('#jf-progress').hidden=true;text('#jf-progress-label','Export cancelled.');text('#jf-export-note','Export cancelled. The complete file index remains available.');controls();}};
  $('#jf-filter').onchange=()=>page();$('#jf-page-size').onchange=()=>page();$('#jf-prev').onclick=()=>page(currentPage.page-1);$('#jf-next').onclick=()=>page(currentPage.page+1);
- $('#jf-go').onclick=()=>{const number=Number($('#jf-jump').value);if(!/^\d+$/.test($('#jf-jump').value)||!Number.isSafeInteger(number)||number<1||number>summary.total){showError('#jf-error',Error('Choose a record number from 1 to '+summary.total+'.'));return;}$('#jf-filter').value='all';page(Math.floor((number-1)/Number($('#jf-page-size').value)),number);};
+ $('#jf-go').onclick=()=>{const number=Number($('#jf-jump').value);if(!/^\d+$/.test($('#jf-jump').value)||!Number.isSafeInteger(number)||number<1||number>summary.total){showError('#jf-error',Error('Choose a record number from 1 to '+summary.total+'.'));return;}clearSearch(number);};
  $('#jf-record-view').onchange=()=>showDetail(detail);$('#jf-export').onclick=()=>exportFile();$('#jf-errors-download').onclick=()=>exportFile(true);
  for(const id of ['format','csv-columns','csv-delimiter','csv-ending','csv-protect']){const element=$('#jf-'+id);element.disabled=false;element.onchange=()=>{if(busy==='export'){$('#jf-cancel').click();}clearOutput();controls();};}
  $('#jf-download').onclick=()=>{if(artifact){const extension=artifact.format==='array'?'json':artifact.format==='csv'?'csv':'jsonl';download(artifact.blob,artifact.format==='errors'?'parsecove-jsonl-diagnostics.jsonl':'parsecove-records.'+extension,artifact.blob.type);}};
  window.addEventListener('pagehide',()=>reset('File reader closed because the page was left. Reopen your file to continue.'));
- reset();const direct=['#jsonl-file-workflow','#jf-export-title'].includes(location.hash);open(direct);if(direct)requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}));
+ reset();const direct=['#jsonl-file-workflow','#jf-export-title','#jf-search-area'].includes(location.hash);open(direct);if(direct)requestAnimationFrame(()=>$(location.hash).scrollIntoView({block:'start'}));
  return {active,showText(){open(false);},showCsv(){open();format.value='csv';clearOutput();controls();$('#jf-export-title').scrollIntoView({block:'start'});}};
 }

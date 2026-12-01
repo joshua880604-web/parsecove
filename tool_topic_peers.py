@@ -1,4 +1,7 @@
-"""Dated, descriptive comparisons from first-party pages; no untested scoring."""
+"""Internal historical research; never rendered or published to site assets.
+
+The topic-page audit also uses these URLs to catch accidental republication.
+"""
 REVIEWED='2026-12-01'
 # The descriptions cover documented workflows, not independent runtime guarantees.
 PEERS={
