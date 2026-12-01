@@ -1,4 +1,5 @@
 import {decodeFile,LIMITS} from './data-common.js';
+import {CASES} from './comparison-mapping-cases.js';
 export async function initDataTool(page,{$,$$,text,showError,modes,download}){
  const yaml=page==='yaml-to-json';
  const core=yaml?await import('./yaml-core.js'):await import('./csv-core.js');
@@ -6,16 +7,17 @@ export async function initDataTool(page,{$,$$,text,showError,modes,download}){
  const input=$('#data-input'),output=$('#data-output');
  let source=input.value;
  const copyButton=$('[data-copy="data-copy"]');
- function reset(){result=null;output.value='';text('#data-copy','');text('#data-status','Convert to see a new result.');showError('#data-error',null);$('#data-download').disabled=true;copyButton.disabled=true;}
+ function reset(){result=null;output.value='';text('#data-copy','');text('#data-status','Convert to see a new result.');showError('#data-error',null);$('#data-download').disabled=true;copyButton.disabled=true;if(!yaml){$('#data-mapping-preview').hidden=true;$('#data-mapping-rows').replaceChildren();}}
  function changed(){revision++;reset();}
  function delimiter(){const v=$('#data-delimiter')?.value;return v==='tab'?'\t':v;}
  function run(){
   reset();
   try{
    const opts={indent:Number($('#data-indent').value)};
-   if(!yaml)Object.assign(opts,{format:$('#data-csv-format').value,delimiter:delimiter(),headers:$('#data-headers').checked,infer:$('#data-infer').checked,skipEmpty:$('#data-skip').checked,nested:$('#data-nested').checked,protect:$('#data-protect').checked,newline:$('#data-newline').value==='lf'?'\n':'\r\n'});
+   if(!yaml)Object.assign(opts,{format:$('#data-csv-format').value,delimiter:delimiter(),headers:$('#data-headers').checked,headerMode:$('#data-headers').checked?$('#data-header-mode').value:'flat',infer:$('#data-infer').checked,skipEmpty:$('#data-skip').checked,nested:$('#data-nested').checked,protect:$('#data-protect').checked,newline:$('#data-newline').value==='lf'?'\n':'\r\n'});
    result=yaml?(mode==='forward'?core.yamlToJson(source,opts):core.jsonToYaml(source,opts)):(mode==='forward'?core.csvToJson(source,opts):core.jsonToCsv(source,opts));
    output.value=result.output;text('#data-copy',result.output);text('#data-status',result.note);copyButton.disabled=!result.output.length;$('#data-download').disabled=false;
+   if(!yaml&&result.mapping){$('#data-mapping-preview').hidden=false;for(const mapping of result.mapping){const row=document.createElement('tr');for(const value of [mapping.column,mapping.header,mapping.path]){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}$('#data-mapping-rows').append(row);}}
   }catch(e){showError('#data-error',e);}
  }
  function labels(){
@@ -24,7 +26,7 @@ export async function initDataTool(page,{$,$$,text,showError,modes,download}){
   text('#data-input-label',`${mode==='reverse'?'JSON':yaml?'YAML':'CSV'} input`);text('#data-output-label',`${target} RESULT`);text('#data-convert',`Convert to ${target}`);text('#data-download',`Download ${target}`);
   text('#data-indent-label',yaml&&mode==='reverse'?'YAML indentation':'JSON indentation');
   const compact=$('#data-indent option[value="0"]');compact.disabled=yaml&&mode==='reverse';if(compact.disabled&&$('#data-indent').value==='0')$('#data-indent').value='2';
-  if(!yaml){$('#data-delimiter option[value="auto"]').textContent=mode==='forward'?'Auto (CSV input)':'Comma (default)';$('#data-indent').parentElement.hidden=mode==='reverse'||jsonl;text('#data-headers-label',mode==='forward'?'First row contains headers':'Include object headers');$$('.data-forward').forEach(el=>el.hidden=mode!=='forward');$$('.data-reverse').forEach(el=>el.hidden=mode!=='reverse');}
+  if(!yaml){$('#data-header-mode').disabled=mode!=='forward'||!$('#data-headers').checked;$('#data-delimiter option[value="auto"]').textContent=mode==='forward'?'Auto (CSV input)':'Comma (default)';$('#data-indent').parentElement.hidden=mode==='reverse'||jsonl;text('#data-headers-label',mode==='forward'?'First row contains headers':'Include object headers');$$('.data-forward').forEach(el=>el.hidden=mode!=='forward');$$('.data-reverse').forEach(el=>el.hidden=mode!=='reverse');}
  }
  modes('#data-modes',next=>{const previous=result?.format==='jsonl'?JSON.stringify(result.data):result?.output;mode=next;changed();if(previous!==undefined){source=previous;input.value=previous;}labels();});
  function selectMode(next){if(mode!==next)$(`#data-modes [data-mode="${next}"]`).click();}
@@ -44,7 +46,8 @@ export async function initDataTool(page,{$,$$,text,showError,modes,download}){
   tab:['forward','id\tname\tactive\n001\tAda\ttrue\n002\tLin\tfalse'],
   json:['reverse','[{"id":"001","name":"Ada","active":true},{"id":"002","name":"Lin, Mei","active":false}]'],
  };
- $$('[data-data-example]').forEach(button=>button.onclick=()=>{const [next,value]=examples[button.dataset.dataExample];selectMode(next);changed();source=value;input.value=value;text('#data-file-note','');if(!yaml)$('#data-delimiter').value=button.dataset.dataExample==='tab'?'tab':'auto';run();});
+ $$('[data-data-example]').forEach(button=>button.onclick=()=>{const [next,value]=examples[button.dataset.dataExample];selectMode(next);changed();source=value;input.value=value;text('#data-file-note','');if(!yaml){$('#data-header-mode').value='flat';$('#data-delimiter').value=button.dataset.dataExample==='tab'?'tab':'auto';}labels();run();});
+ if(!yaml)$('#csv-mapping-example').onclick=()=>{selectMode('forward');changed();source=CASES.csv.input;input.value=source;$('#data-headers').checked=true;$('#data-infer').checked=false;$('#data-skip').checked=false;$('#data-header-mode').value='slash';$('#data-delimiter').value=',';$('#data-csv-format').value='json';$('#data-indent').value='2';text('#data-file-note','');labels();run();};
  $('#data-file').onchange=async()=>{
   const file=$('#data-file').files[0];if(!file)return;changed();const ticket=revision;text('#data-file-note','Reading file locally…');
   try{
@@ -57,5 +60,5 @@ export async function initDataTool(page,{$,$$,text,showError,modes,download}){
   }catch(e){if(ticket===revision){text('#data-file-note','');showError('#data-error',e);}}
   finally{if($('#data-file').files[0]===file)$('#data-file').value='';}
  };
- labels();run();
+ if(!yaml)$('#csv-mapping-example').disabled=false;labels();run();
 }

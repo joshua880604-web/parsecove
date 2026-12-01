@@ -1,5 +1,6 @@
 import {parse,unparse} from './vendor/papaparse.js';
 import {LIMITS,inputText,outputText,parseJson,jsonOutput} from './data-common.js';
+import {compileCsvMapping} from './csv-nesting.js';
 const DELIMITERS=[',','\t',';','|'];
 function delimiterOption(value='auto'){if(value!=='auto'&&!DELIMITERS.includes(value))throw Error('Choose a supported delimiter.');return value;}
 // Papa handles field decoding; this bounded preflight rejects bare quotes that its permissive mode accepts.
@@ -16,9 +17,11 @@ function quoteCheck(raw,delimiter){
  }
  if(state==='quoted')throw Error(`Unclosed quoted field in CSV record ${record}.`);
 }
-export function csvToJson(raw,{delimiter='auto',headers=true,infer=false,skipEmpty=false,indent=2,format='json'}={}){
+export function csvToJson(raw,{delimiter='auto',headers=true,infer=false,skipEmpty=false,indent=2,format='json',headerMode='flat'}={}){
  raw=inputText(raw);delimiterOption(delimiter);
  if(!['json','jsonl'].includes(format))throw Error('Choose a JSON array or JSON Lines output.');
+ if(!['flat','slash','pointer'].includes(headerMode))throw Error('Choose flat headers, slash paths or JSON Pointer headers.');
+ if(headerMode!=='flat'&&!headers)throw Error('Nested mapping requires First row contains headers.');
  const serialize=data=>{
   if(format==='json')return jsonOutput(data,indent);
   const lines=[];let length=0;
@@ -42,6 +45,8 @@ export function csvToJson(raw,{delimiter='auto',headers=true,infer=false,skipEmp
  let keys;
  if(headers){keys=rows[0];const seen=new Set();for(const key of keys){if(!key.trim())throw Error('CSV header names must not be empty. Turn off First row contains headers to keep array rows.');if(seen.has(key))throw Error(`Duplicate CSV header: ${JSON.stringify(key)}. Rename it or turn off headers.`);seen.add(key);}rows=rows.slice(1);}
  if(rows.length>LIMITS.rows)throw Error('CSV exceeds 10,000 data records.');
+ const nestedMapping=headerMode==='flat'?null:compileCsvMapping(keys,headerMode);
+ if(nestedMapping&&nestedMapping.weight*rows.length+(format==='json'?1:0)>LIMITS.nodes)throw Error('Nested mapping would exceed 50,000 values and fields across the output. Use fewer records or shorter paths.');
  let preserved=0;
  function cell(value){
   if(!infer)return value;
@@ -51,9 +56,9 @@ export function csvToJson(raw,{delimiter='auto',headers=true,infer=false,skipEmp
   }
   return value;
  }
- const data=rows.map(row=>{if(!headers)return row.map(cell);const obj=Object.create(null);keys.forEach((key,i)=>{obj[key]=cell(row[i]);});return obj;});
+ const data=rows.map(row=>{if(nestedMapping)return nestedMapping.build(row,cell);if(!headers)return row.map(cell);const obj=Object.create(null);keys.forEach((key,i)=>{obj[key]=cell(row[i]);});return obj;});
  const named=chosen==='\t'?'tab':chosen;
- return {data,output:serialize(data),format,delimiter:chosen,note:`${data.length} records · ${width} columns · delimiter: ${named}. ${infer?'JSON type inference enabled.':'All cell values remain strings.'}${preserved?` ${preserved} unsafe numeric values retained as strings.`:''}${format==='jsonl'?' JSON Lines: one compact record per line, with a final LF after each record.':''}${result.errors.some(e=>e.code==='UndetectableDelimiter')?' Auto detection was inconclusive; comma was used.':''}`};
+ return {data,output:serialize(data),format,delimiter:chosen,...(nestedMapping?{mapping:nestedMapping.mapping}:{}),note:`${data.length} records · ${width} columns · delimiter: ${named}. ${infer?'JSON type inference enabled.':'All cell values remain strings.'}${nestedMapping?' Nested mapping: '+headerMode+' headers; numeric path segments create dense arrays.':''}${preserved?` ${preserved} unsafe numeric values retained as strings.`:''}${format==='jsonl'?' JSON Lines: one compact record per line, with a final LF after each record.':''}${result.errors.some(e=>e.code==='UndetectableDelimiter')?' Auto detection was inconclusive; comma was used.':''}`};
 }
 export function jsonToCsv(raw,{delimiter=',',headers=true,nested=false,protect=true,newline='\r\n'}={}){
  delimiter=delimiter==='auto'?',':delimiter;delimiterOption(delimiter);if(!['\n','\r\n'].includes(newline))throw Error('Choose LF or CRLF line endings.');

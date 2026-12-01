@@ -113,10 +113,10 @@ TOPICS={
  'json-compare':topic(
   'Separate an array-order change from equivalent number spellings',
   'Compare the two complete responses below. The object members were rearranged, 1.0 became 1e0, and the two item strings exchanged positions. Those edits answer different questions in a structural comparison.',
-  'Only the two array positions differ under this tool’s policy. Object member order is ignored, and 1.0 equals 1e0 as an exact decimal value. The paths below summarize this example; the tool’s complete report also contains value previews and limit information.',
+  'Only the two array positions differ under the default ordered-array policy. Object member order is ignored, and 1.0 equals 1e0 as an exact decimal value. The paths below summarize this example; the tool’s complete report also contains value previews and limit information.',
   [('API review','Read added, removed and changed values by JSON Pointer instead of treating every formatting edit as a business change.'),('Explicit equality','Keep object-order, array-index, type and numeric policies visible to the reviewer.'),('Contract decisions','A diff is evidence for review, not automatic proof of a breaking change, schema validity, a move or an applicable patch.')],
   ['Paste the earlier document on the left and later document on the right, or open local files.','Run Compare JSON after both documents pass strict validation.','Follow each pointer to its source value and check whether order or type matters to your contract.','Copy or download the report, checking any truncation notice before sharing it.'],
-  'Unordered object members, ordered arrays and exact-decimal comparison with bounded JSON Pointer reports.',
+  'Unordered object members, exact decimals, explicit ignored pointers and ordered/unordered/keyed array modes; reports retain rules and original left/right paths.',
   ['free-compare','jsonformatter-compare'],('/guides/compare-json-files/','Read a complete API response comparison'),
   ('Can I compare JSON files saved from VS Code or Notepad++?','Yes. Open supported local UTF-8 files or paste their complete document text on each side. This performs a structural comparison; an editor’s text diff answers a different source-edit question. Comments or incomplete snippets must be resolved before strict JSON comparison.')),
  'yaml-to-json':topic(
@@ -132,9 +132,9 @@ TOPICS={
   'Keep record IDs, boolean-looking cells and decimal spellings as strings',
   'A CSV export contains identifiers such as 001 and amounts whose spelling matters. With headers on and type inference off, each decoded cell remains a string. That policy is useful when preparing fixtures before a receiving schema is agreed.',
   'Leading zeros survive, false remains a string and 1.50 keeps both decimal digits. Enabling type inference is a separate decision that can turn boolean/numeric-looking values into different JSON types. Review the resulting contract rather than assuming all numeric text should become a number.',
-  [('Record conversion','Build an array of objects from a rectangular table with explicit headers and delimiters.'),('Controlled typing','Preserve strings by default and make type inference a deliberate option.'),('Structured boundaries','Nested-output mapping, workbook editing and record-key deduplication are different tasks. A comma inside a quoted field is not an extra column.')],
+  [('Record conversion','Build an array of objects from a rectangular table with explicit headers and delimiters.'),('Controlled typing','Preserve strings by default and make type inference a deliberate option.'),('Explicit mapping','Keep flat names or select nested slash/JSON Pointer paths. Review the column map and resolve collisions. Each CSV row remains one record; workbook editing and row grouping require another workflow.')],
   ['Choose CSV to JSON, enable headers and select the delimiter used by the source.','Paste the complete CSV or open a supported UTF-8 text file.','Keep inference off for this case, then convert and check IDs, booleans and amount strings.','Copy/download JSON, or choose JSONL output when the receiving workflow expects one record per line.'],
-  'Rectangular-record validation, explicit typing and delimiter choices, plus JSON/JSONL output and reverse CSV export.',
+  'Rectangular records, flat or nested header paths, a mapping preview, explicit typing and JSON/JSONL output, plus reverse CSV export.',
   ['convertcsv','csvjson'],('/guides/csv-json-jsonl/','Follow a record through CSV, JSON and JSONL'),
   ('Can I paste cells copied from Excel?','A rectangular cell selection is commonly copied as tab-separated text. Choose the tab delimiter and check the header setting. This tool does not open an XLSX workbook or preserve workbook formulas, sheets or formatting.')),
  'jsonl-viewer':topic(

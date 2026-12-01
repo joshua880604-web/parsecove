@@ -1,9 +1,9 @@
 {
-  "current": "806d7227cd0598f4ff25",
+  "current": "96c553787eee4dfd6efd",
   "versions": [
-    "e3f8c0e149e2830c1849",
     "c770a8d051d79147c099",
-    "806d7227cd0598f4ff25"
+    "806d7227cd0598f4ff25",
+    "96c553787eee4dfd6efd"
   ],
   "files": [
     "ad-slots.css",
@@ -14,9 +14,11 @@
     "clamp-core.js",
     "clamp-tool.js",
     "collections.js",
+    "comparison-mapping-cases.js",
     "conversion-core.js",
     "core.js",
     "csv-core.js",
+    "csv-nesting.js",
     "data-common.js",
     "data-tools.js",
     "decision-guide-data.js",
@@ -32,8 +34,10 @@
     "format-guides.js",
     "html-entities-core.js",
     "image-examples.js",
+    "json-compare-options.js",
     "json-document.js",
     "json-layer.js",
+    "json-pointer.js",
     "json-workflows.js",
     "jsonl-core.js",
     "jsonl-csv-core.js",

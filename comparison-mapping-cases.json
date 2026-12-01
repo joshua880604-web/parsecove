@@ -1,0 +1,13 @@
+{
+  "compare": {
+    "left": "{\"updatedAt\":\"2026-11-30\",\"items\":[{\"id\":\"001\",\"price\":1.0},{\"id\":\"002\",\"price\":2}]}",
+    "right": "{\"items\":[{\"id\":\"002\",\"price\":3},{\"id\":\"001\",\"price\":1e0}],\"updatedAt\":\"2026-12-01\"}",
+    "options": {"arrayMode":"keyed","arrayPath":"/items","arrayKey":"/id","ignorePaths":["/updatedAt"]},
+    "expected": {"equal":false,"differences":[{"beforePath":"/items/1/price","afterPath":"/items/0/price","change":"changed","before":"2","after":"3"}]}
+  },
+  "csv": {
+    "input": "customer/id,customer/name,orders/0/sku,orders/0/qty\n001,\"Lin, Mei\",SKU-1,2\n",
+    "options": {"headerMode":"slash","headers":true,"infer":false,"delimiter":",","indent":2,"format":"json"},
+    "expected": "[\n  {\n    \"customer\": {\n      \"id\": \"001\",\n      \"name\": \"Lin, Mei\"\n    },\n    \"orders\": [\n      {\n        \"sku\": \"SKU-1\",\n        \"qty\": \"2\"\n      }\n    ]\n  }\n]"
+  }
+}
