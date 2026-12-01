@@ -2,6 +2,8 @@
 REVIEWED='2026-12-01'
 # The descriptions cover documented workflows, not independent runtime guarantees.
 PEERS={
+ 'uuidtools-decode':('UUIDTools Decoder','https://uuidtools.com/decode','Documents compact/GUID/URN input and version, variant and timestamp fields, including readable legacy/unknown-version results.','You need its documented legacy-variant or unknown-version readout.'),
+ 'convertcsv-json':('ConvertCSV JSON to CSV','https://convertcsv.com/json-to-csv.htm','Documents JSON Lines input, quoting, delimiters and nested-data output choices.','You need its additional table-conversion options or selectable data path.'),
  'epoch':('Epoch Converter','https://www.epochconverter.com/','Documents seconds through nanoseconds and several date-input formats.','You need a broader timestamp-format reference or sub-millisecond input.'),
  'jam-time':('Jam timestamp converter','https://jam.dev/utilities/timestamp-to-date','A timestamp-to-date interface with seconds/milliseconds and local/UTC descriptions.','You want a compact timestamp-to-date view within Jam’s utilities.'),
  'openreplay-units':('OpenReplay PX/REM','https://openreplay.com/tools/px-to-rem/','Shows both conversion directions with a configurable base font size.','You prefer two single-value conversion fields visible together.'),

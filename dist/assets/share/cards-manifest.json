@@ -451,16 +451,16 @@
   },
   {
     "key": "jsonl-viewer",
-    "title": "JSONL Viewer & Validator — JSON Lines to JSON Array",
+    "title": "JSONL Viewer & CSV Converter — Validate NDJSON",
     "category": "Data formats",
     "display_url": "parsecove.com/jsonl-viewer/",
     "examples": [
       "{\"id\":\"001\"}",
-      "Inspect one complete JSON value per line."
+      "Inspect records. Export JSON or object-record CSV."
     ],
     "source": "sources/jsonl-viewer.svg",
     "png": "cards/jsonl-viewer.png",
-    "source_sha256": "cfa6b812756e2f8defcb984681f400c8d83e38f7e5fd4c55a68445ba558a7e3b",
+    "source_sha256": "1bf5f0faf0aeef84be3f937ef06bffacfd24e86528e0132714dc2039df6e400a",
     "width": 1200,
     "height": 630
   },
@@ -601,16 +601,16 @@
   },
   {
     "key": "uuid-generator",
-    "title": "UUID Generator — v4, v7 & Timestamp Inspector",
+    "title": "UUID Generator, Validator & Decoder — v4/v7",
     "category": "Data formats",
     "display_url": "parsecove.com/uuid-generator/",
     "examples": [
       "xxxxxxxx-xxxx-4xxx-[8|9|a|b]xxx-xxxxxxxxxxxx",
-      "Generate v4/v7. Inspect the embedded v7 timestamp."
+      "Generate v4/v7. Validate formats and decode time fields."
     ],
     "source": "sources/uuid-generator.svg",
     "png": "cards/uuid-generator.png",
-    "source_sha256": "9d5292207395e50f025da0b422fe8a84fab1eb01b44e93042b589a93abb04cb4",
+    "source_sha256": "b9c1868a13830d98eded6a2d3306c29f39b53b9478800f6cef3288e661252db1",
     "width": 1200,
     "height": 630
   },

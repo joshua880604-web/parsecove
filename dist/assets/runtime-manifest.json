@@ -1,9 +1,9 @@
 {
-  "current": "c770a8d051d79147c099",
+  "current": "806d7227cd0598f4ff25",
   "versions": [
-    "42d99cc54a2333f48d00",
     "e3f8c0e149e2830c1849",
-    "c770a8d051d79147c099"
+    "c770a8d051d79147c099",
+    "806d7227cd0598f4ff25"
   ],
   "files": [
     "ad-slots.css",
@@ -36,6 +36,7 @@
     "json-layer.js",
     "json-workflows.js",
     "jsonl-core.js",
+    "jsonl-csv-core.js",
     "jsonl-tool.js",
     "new-tools.js",
     "regex-core.js",
@@ -54,6 +55,7 @@
     "url-parser-core.js",
     "url-parser-tool.js",
     "uuid-core.js",
+    "uuid-inspect-core.js",
     "vendor/entities.LICENSE.txt",
     "vendor/entities.js",
     "vendor/jsonc-parser.LICENSE.txt",

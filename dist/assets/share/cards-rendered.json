@@ -211,8 +211,8 @@
   },
   {
     "key": "jsonl-viewer",
-    "source_sha256": "cfa6b812756e2f8defcb984681f400c8d83e38f7e5fd4c55a68445ba558a7e3b",
-    "png_sha256": "d63c13c9934a0e75919bbdea30caa2f3b442789bd76f0574ff541d14b217522b",
+    "source_sha256": "1bf5f0faf0aeef84be3f937ef06bffacfd24e86528e0132714dc2039df6e400a",
+    "png_sha256": "9740dd91b86ed589c8c6e5e85a1e92383bc37dca39d7032cd27fda66f69981a0",
     "width": 1200,
     "height": 630
   },
@@ -281,8 +281,8 @@
   },
   {
     "key": "uuid-generator",
-    "source_sha256": "9d5292207395e50f025da0b422fe8a84fab1eb01b44e93042b589a93abb04cb4",
-    "png_sha256": "6ad2117870c7e47a2b74ad3e5d3416b445612f34707fda1f99cccefdff0fa5a0",
+    "source_sha256": "b9c1868a13830d98eded6a2d3306c29f39b53b9478800f6cef3288e661252db1",
+    "png_sha256": "3561b8f3615a5cf8045524a23b698f3a41f8c083555ad67c6e38b0bce1b30b4a",
     "width": 1200,
     "height": 630
   },

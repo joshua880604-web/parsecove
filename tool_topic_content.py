@@ -142,9 +142,9 @@ TOPICS={
   'The input below contains two complete JSON values, each on one physical line, followed by a final newline. Open it as JSONL rather than as one JSON document. The line-aware result distinguishes a record’s source location from its position after filtering.',
   'The summary should show two records, both valid. A final newline terminates the last record; an empty line between records would instead be an error. The complete dataset must pass validation before export, even if a filtered view hides a bad record.',
   [('Dataset triage','Browse records, inspect the original source line and locate a broken JSON value without manually splitting a file.'),('Token-aware exports','Keep supported numeric tokens and string escapes during record inspection and JSONL/array export.'),('Bounded viewing','Work within the stated text, file, node and record limits. Large streaming datasets require another workflow rather than an unlimited-browser claim.')],
-  ['Choose JSONL input and paste the complete lines, or open a supported local file.','Inspect the dataset summary and any source-line errors.','Browse or filter records while retaining their original line numbers.','Resolve every error in the complete input before exporting JSONL or one JSON array.'],
-  'Local line-aware inspection, explicit blank-line/BOM checks, record filtering and validated dataset export.',
-  ['jsonltools','free-jsonl'],('/guides/csv-json-jsonl/','Choose the right record representation'),
+  ['Choose JSONL input and paste the complete lines, or open a supported local file.','Inspect the dataset summary and any source-line errors.','Browse or filter records while retaining their original line numbers.','Resolve every error before exporting the complete JSONL/array, or choose CSV for object records and review its column/type rules.'],
+  'Line-aware inspection and exact-token JSON exports, plus direct object-record CSV with explicit flattening, quoting and missing/null rules.',
+  ['jsonltools','convertcsv-json'],('/guides/csv-json-jsonl/','Choose the right record representation'),
   ('How can I view a JSONL file in the browser?','Open the local file in this viewer using JSONL mode. Each physical line must contain one complete JSON value. Read the summary first, then browse records and inspect any errors by their original source line; a pretty-printed multiline JSON array needs JSON array mode instead.')),
  'remove-duplicate-lines':topic(
   'Remove one repeated line without merging case-distinct values',
@@ -169,8 +169,8 @@ TOPICS={
   'The version digit begins the third group with 4, and the variant begins the fourth group with 8, 9, a or b. Uppercase formatting does not change the identifier’s underlying value. A v4 value does not contain a creation timestamp and cannot be made into v7 by changing its version digit.',
   [('Fixture preparation','Generate up to 1000 v4 or v7 values and keep the same batch when changing text/JSON format or case.'),('A real random source','Use browser Web Crypto, with no fallback to Math.random when secure randomness is unavailable.'),('Inspect time explicitly','Choose v7 with current or custom milliseconds and inspect the embedded UTC time. The random tails are not monotonic within one millisecond, and the timestamp is not proof of a real creation time.')],
   ['Choose v4 for this case and enter a whole count from 1 to 1000.','Choose lowercase/uppercase presentation and lines or JSON-array output.','Generate fresh IDs and review the count and format.','Copy or download the batch; do not treat the public reference values as newly generated output.'],
-  'Up to 1000 v4/v7 values, current/custom v7 time, canonical v4/v7 inspection and stable text/JSON export.',
-  ['uuidnet','auth-v7'],('/data-format-tools/','Choose related data and test-ID tools'),
+  'Up to 1000 generated v4/v7 values; validate versions 1–8 and Nil/Max, inspect v1/v6/v7 time with exact sub-millisecond fields, and export a complete batch report.',
+  ['auth-v7','uuidtools-decode'],('/data-format-tools/','Choose related data and test-ID tools'),
   ('Can I shorten a UUID to eight digits?','A standard UUID is a 128-bit value, commonly written as 32 hexadecimal digits plus hyphens. Taking a short prefix discards information and is no longer the same UUID format or collision space. Choose an application-specific short-ID design if that is the actual requirement.')),
  'html-encode-decode':topic(
   'Represent an HTML fragment as text rather than rendered markup',
