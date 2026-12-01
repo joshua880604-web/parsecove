@@ -1,0 +1,49 @@
+{
+  "input": "[\n  {\"order_id\":9007199254740993,\"customer\":{\"name\":\"Ada\"},\"items\":[{\"sku\":\"A-1\",\"qty\":2,\"price\":12.50},{\"sku\":\"B-2\",\"qty\":1,\"price\":1e+500}]},\n  {\"order_id\":\"002\",\"customer\":{\"name\":\"Lin, Mei\"},\"items\":[]},\n  {\"order_id\":\"003\",\"customer\":{\"name\":\"Jo\"}}\n]",
+  "path": "/items",
+  "empty": "keep",
+  "absent": "keep",
+  "parentPaths": "/order_id\n/customer/name",
+  "parentHeaders": "order_id\ncustomer",
+  "itemPaths": "/sku\n/qty\n/price",
+  "itemHeaders": "sku\nquantity\nunit_price",
+  "columns": [
+    {
+      "scope": "parent",
+      "path": "/order_id",
+      "header": "order_id"
+    },
+    {
+      "scope": "parent",
+      "path": "/customer/name",
+      "header": "customer"
+    },
+    {
+      "scope": "item",
+      "path": "/sku",
+      "header": "sku"
+    },
+    {
+      "scope": "item",
+      "path": "/qty",
+      "header": "quantity"
+    },
+    {
+      "scope": "item",
+      "path": "/price",
+      "header": "unit_price"
+    }
+  ],
+  "expected": "\"source_record\",\"item_index\",\"order_id\",\"customer\",\"sku\",\"quantity\",\"unit_price\"\n\"1\",\"0\",\"9007199254740993\",\"Ada\",\"A-1\",\"2\",\"12.50\"\n\"1\",\"1\",\"9007199254740993\",\"Ada\",\"B-2\",\"1\",\"1e+500\"\n\"2\",\"\",\"002\",\"Lin, Mei\",\"\",\"\",\"\"\n\"3\",\"\",\"003\",\"Jo\",\"\",\"\",\"\"",
+  "expectedCounts": {
+    "sourceRecords": 3,
+    "actualItems": 2,
+    "outputRows": 4,
+    "emptyArrays": 1,
+    "missingArrays": 1,
+    "nullArrays": 0,
+    "keptBlankRows": 2,
+    "skippedParents": 0,
+    "blankItemCells": 6
+  }
+}

@@ -14,7 +14,7 @@ export function validateCsvSelection(selection){
   return {path,header,tokens};
  });
 }
-function lines(raw,label){
+export function selectionLines(raw,label){
  if(typeof raw!=='string'||raw.length>20000)throw Error(`${label} must fit within 20,000 characters.`);
  return raw.split(/\r\n|\r|\n/).filter(line=>line.trim()!=='').map((line,index)=>{
   if(!line.startsWith('"'))return line;
@@ -23,7 +23,7 @@ function lines(raw,label){
  });
 }
 export function parseCsvSelection(paths,headers=''){
- const selected=lines(paths,'JSON Pointers'),names=lines(headers,'CSV headers');
+ const selected=selectionLines(paths,'JSON Pointers'),names=selectionLines(headers,'CSV headers');
  if(names.length&&names.length!==selected.length)throw Error('Provide one custom header per selected pointer, or leave custom headers empty.');
  const validated=validateCsvSelection(selected.map((path,index)=>({path,header:names[index]??path})));
  return validated.map(({path,header})=>({path,header}));
