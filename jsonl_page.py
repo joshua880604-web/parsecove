@@ -2,6 +2,7 @@
 import html
 from jsonl_csv_sections import add_csv_options,csv_worked_case
 from jsonl_file_sections import add_file_workflow,file_worked_case
+from json_workspace_sections import jsonl_workspace
 JSONL_TOOL=('jsonl-viewer','JSONL viewer','Data formats','View JSONL locally, index files up to 50 MB, locate errors and export JSON or CSV.','code')
 JSONL_SAMPLE='{"id":9007199254740993,"message":"hello\\nworld","tags":["a","b"]}\n{"id":"002","active":true}\nnull\n'
 JSONL_FORMATTED='{\n  "id": 9007199254740993,\n  "message": "hello\\nworld",\n  "tags": [\n    "a",\n    "b"\n  ]\n}'
@@ -30,4 +31,4 @@ def jsonl_page(tool_head,copy,docs,extra_section,ad_slot,related):
  body+=csv_worked_case(extra_section,copy)
  body+=file_worked_case(extra_section,copy)
  body+=ad_slot('tool_secondary')+related('jsonl-viewer')+'<noscript><p class="hint">JavaScript enables local reading, inspection, search, copying and conversion. The complete default example, format rules and worked references remain readable.</p></noscript>'
- return ('jsonl-viewer','JSONL Viewer & CSV Converter — Large Local Files','View JSONL/NDJSON locally, index files up to 50 MB, jump to records and export JSON or CSV. Keep number tokens and complete-file diagnostics.',body)
+ return ('jsonl-viewer','JSONL Viewer & CSV Converter — Large Local Files','View JSONL/NDJSON locally, index files up to 50 MB, jump to records and export JSON or CSV. Keep number tokens and complete-file diagnostics.',jsonl_workspace(body))

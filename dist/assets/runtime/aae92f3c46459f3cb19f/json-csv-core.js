@@ -2,6 +2,7 @@ import {jsonDocument,renderJson} from './json-document.js';
 import {LIMITS,outputText} from './data-common.js';
 import {createJsonlCsvEncoder,JSONL_CSV_LIMITS} from './jsonl-csv-core.js';
 import {unparse} from './vendor/papaparse.js';
+import {expandJsonRecords} from './json-csv-expand.js';
 
 function records(document){
  const root=document.root;if(root.type!=='array')throw Error('JSON to CSV requires an array of objects or an array of arrays.');
@@ -17,12 +18,14 @@ export function inspectJsonCsv(raw,{objectMode='top'}={}){
  const columns=encoder.schema();if(rows.length&&!columns.length)throw Error('These object records have no fields to discover.');
  return {rows:rows.length,columns};
 }
-export function jsonArrayToCsv(raw,{delimiter=',',headers=true,nested=false,protect=true,newline='\r\n',objectMode='top',selection=null}={}){
+export function jsonArrayToCsv(raw,{delimiter=',',headers=true,nested=false,protect=true,newline='\r\n',objectMode='top',selection=null,expansion=null}={}){
  delimiter=delimiter==='auto'?',':delimiter;
- if(![',','\t',';','|'].includes(delimiter)||!['\r\n','\n'].includes(newline)||typeof headers!=='boolean'||typeof nested!=='boolean'||typeof protect!=='boolean'||!['top','flatten','selected'].includes(objectMode))throw Error('Choose supported CSV layout, delimiter, newline and protection options.');
+ if(![',','\t',';','|'].includes(delimiter)||!['\r\n','\n'].includes(newline)||typeof headers!=='boolean'||typeof nested!=='boolean'||typeof protect!=='boolean'||!['top','flatten','selected','expand'].includes(objectMode))throw Error('Choose supported CSV layout, delimiter, newline and protection options.');
  if(objectMode==='selected'&&selection===null)throw Error('Enter selected JSON Pointers before exporting.');
  if(objectMode!=='selected'&&selection!==null)throw Error('Selected pointers require Selected JSON Pointers mode.');
+ if(objectMode!=='expand'&&expansion!==null)throw Error('Array expansion rules require Expand one array mode.');
  const rows=records(jsonDocument(raw));
+ if(objectMode==='expand')return expandJsonRecords(rows,expansion,{delimiter,newline,headers,protect});
  if(!rows.length){if(objectMode==='selected')createJsonlCsvEncoder({selection});return {output:'',columns:[],rows:0,note:'0 records. An empty array produces an empty CSV file.'};}
  const arrays=rows[0].type==='array';
  if(rows.some(row=>arrays?row.type!=='array':row.type!=='object'))throw Error('Use only object records or only array rows. Mixed row types and scalar records are unsupported.');

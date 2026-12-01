@@ -2,6 +2,7 @@
 import html
 from comparison_mapping_sections import compare_controls,compare_case
 from json_explorer_sections import add_minify_explorer,add_compare_explorers,explorer_case
+from json_workspace_sections import minify_workspace,compare_workspace
 
 JSON_TOOLS = [
     ('json-minify', 'JSON minify / format', 'Data formats', 'Minify, format or validate JSON without rounding numbers or rewriting string escapes. Measure UTF-8 bytes locally.', 'code'),
@@ -52,7 +53,8 @@ def json_workflow_pages(tool_head, segmented, copy, docs, extra_section, ad_slot
     compare += extra_section('json-comparison-rules','Read a difference without losing its meaning','Use the change type and value type together. The same text can have a different meaning when it belongs to a JSON string.', '<div class="table-wrap"><table><thead><tr><th>Left</th><th>Right</th><th>Result</th></tr></thead><tbody><tr><td><code>{"a":1,"b":2}</code></td><td><code>{"b":2,"a":1.0}</code></td><td>Same values; different source text</td></tr><tr><td><code>{}</code></td><td><code>{"note":null}</code></td><td>Added at /note</td></tr><tr><td><code>{"n":1}</code></td><td><code>{"n":"1"}</code></td><td>Changed type at /n</td></tr><tr><td><code>["red","blue"]</code></td><td><code>["blue","red"]</code></td><td>Ordered mode: changed at /0 and /1</td></tr><tr><td><code>{"a/b":{"~key":1}}</code></td><td><code>{"a/b":{"~key":2}}</code></td><td>Changed at /a~1b/~0key</td></tr></tbody></table></div><p>This tool compares valid JSON values; it does not validate them against a JSON Schema, infer a primary key, merge changes, or compare JSON Lines files. Keyed matching requires the array and item key you select. Use <a href="/json-minify/">JSON format and validate</a> to inspect one document, <a href="/json-unescape/">JSON unescape</a> for a quoted string containing JSON, and <a href="/yaml-to-json/">YAML to JSON</a> for supported YAML input.</p>')
     compare += ad_slot('tool_secondary')+related('json-compare')
     note='<noscript><p class="hint">JavaScript enables local processing, file reading, copy and download. The examples and comparison policies remain readable.</p></noscript>'
-    compare=compare_controls(compare)+compare_case(extra_section,copy)
+    minify=minify_workspace(minify)
+    compare=compare_workspace(compare_controls(compare)+compare_case(extra_section,copy))
     return [
         ('json-minify','JSON Minify, Formatter & Validator','Minify, format and validate JSON locally. Preserve large number tokens and escapes. Browse a source tree, search keys/values and locate exact paths; measure UTF-8 bytes.',minify+note),
         ('json-compare','Compare JSON Online — Structural JSON Diff','Compare JSON with exact numbers, ignored JSON Pointer paths and ordered, unordered or keyed arrays. Locate changes in original inputs and browse source trees; review every rule in the report.',compare+note),

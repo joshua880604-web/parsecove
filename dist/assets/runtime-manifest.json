@@ -1,9 +1,9 @@
 {
-  "current": "8f954a0c9fde850a1dc9",
+  "current": "aae92f3c46459f3cb19f",
   "versions": [
-    "c703edb52cd7334ce6b2",
     "60ac382c40451254753b",
-    "8f954a0c9fde850a1dc9"
+    "8f954a0c9fde850a1dc9",
+    "aae92f3c46459f3cb19f"
   ],
   "files": [
     "ad-slots.css",
@@ -90,6 +90,7 @@
     "vendor/yaml.LICENSE.txt",
     "vendor/yaml.js",
     "workflow-guides.js",
+    "workspace-navigation.js",
     "yaml-core.js"
   ]
 }

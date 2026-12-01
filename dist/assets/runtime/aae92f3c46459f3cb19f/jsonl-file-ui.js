@@ -78,5 +78,5 @@ export function initJsonlFileUI({$,$$,text,showError,download}){
  $('#jf-download').onclick=()=>{if(artifact){const extension=artifact.format==='array'?'json':artifact.format==='csv'?'csv':'jsonl';download(artifact.blob,artifact.format==='errors'?'parsecove-jsonl-diagnostics.jsonl':'parsecove-records.'+extension,artifact.blob.type);}};
  window.addEventListener('pagehide',()=>reset('File reader closed because the page was left. Reopen your file to continue.'));
  reset();const direct=['#jsonl-file-workflow','#jf-export-title'].includes(location.hash);open(direct);if(direct)requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}));
- return {active,showCsv(){open();format.value='csv';clearOutput();controls();$('#jf-export-title').scrollIntoView({block:'start'});}};
+ return {active,showText(){open(false);},showCsv(){open();format.value='csv';clearOutput();controls();$('#jf-export-title').scrollIntoView({block:'start'});}};
 }

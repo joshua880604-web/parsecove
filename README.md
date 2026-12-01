@@ -2,6 +2,14 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## JSON workspace entry points
+
+`json_workspace_sections.py` adds local section links and four explicit public-case loaders to the existing JSON formatter, comparison and JSONL routes. Ordinary links move focus/scroll without running a conversion or changing sources, rules, outputs or the URL. The exact-path loader selects the worked source token through the existing explorer API. The keyed review loader replaces both documents and its stated rules. Its nearby Compare with these rules action uses the original comparison handler and stays disabled during pending file reads; public comparison examples cancel older reads and clear their file labels.
+
+The JSONL CSV loader shows editable mode and replaces only its input/export settings; the user still chooses Create export. The indexed error case replaces the current indexed file through the existing background-reader controller. Editable and indexed state remain separate when switching views. Indexed export/error-report actions now follow CSV settings, keeping the same handlers and export limits. Examples state what they replace and remain readable without JavaScript; their loader buttons stay disabled until the relevant controller binds them. `workspace-navigation.js` handles focus and named callbacks without introducing storage, input-bearing URLs or new services.
+
+`python3 tests/json_workspace_navigation.py` checks exact source copying, original keyed report pointers and downloads, input-preserving navigation, pending file guards, separate editable/indexed state, error diagnostic downloads, action placement, sharing and 12 responsive layouts with all advertising mocked. Existing JSON explorer, comparison/mapping, indexed JSONL, record-export, topic, schema and SEO checks still apply. The site retains 24 tools and 45 indexable URLs.
+
 ## Finding and applying CSV workflows
 
 Home and global search now use `matchesSearch` in `discovery-core.js`: every literal query word must match, independent of word order, repeated whitespace and common arrow/hyphen notation. `discovery.py` supplies search metadata only for real tool capabilities, including order-item expansion, JSON object flattening, source trees and indexed JSONL files. Both search inputs cap queries at 200 characters. Enter in the global search opens the first visible result, while Escape and existing keyboard navigation remain native. No search service, query storage or extra indexable URLs are introduced.
