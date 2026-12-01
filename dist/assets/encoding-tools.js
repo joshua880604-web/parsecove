@@ -1,21 +1,43 @@
 export async function initEncodingTool(page,{$,$$,text,showError,modes,download}){
  if(page==='uuid-generator'){
-  const {generateUuids,formatUuids}=await import('./uuid-core.js');let ids=[],result='';
-  function clear(){ids=[];result='';$('#uuid-output').value='';text('#uuid-copy','');text('#uuid-first','');text('#uuid-status','No UUIDs generated yet.');showError('#uuid-error',null);$$('.uuid-workbench [data-copy],#uuid-download').forEach(b=>b.disabled=true);}
+  const {generateUuids,generateUuidV7s,formatUuids,inspectUuid}=await import('./uuid-core.js');
+  const {fromISO}=await import('./core.js');let ids=[],result='';
+  const batchControls='[data-copy="uuid-copy"],[data-copy="uuid-first"],#uuid-download';
+  function clear(){ids=[];result='';$('#uuid-output').value='';text('#uuid-copy','');text('#uuid-first','');text('#uuid-status','No UUIDs generated yet.');showError('#uuid-error',null);$$(batchControls).forEach(b=>b.disabled=true);$('#uuid-inspect-first').disabled=true;}
   function render(){
    if(!ids.length)return;
    const uppercase=$('#uuid-uppercase').checked,format=$('#uuid-format').value;
    result=formatUuids(ids,{uppercase,format});$('#uuid-output').value=result;text('#uuid-copy',result);text('#uuid-first',uppercase?ids[0].toUpperCase():ids[0].toLowerCase());
-   text('#uuid-status',`${ids.length.toLocaleString()} UUID${ids.length===1?'':'s'} · version 4 · Web Crypto · ${format==='json'?'JSON array':'one per line'}`);
-   text('#uuid-download',format==='json'?'Download JSON':'Download text');$$('.uuid-workbench [data-copy],#uuid-download').forEach(b=>b.disabled=false);
+   const version=ids[0][14];
+   text('#uuid-status',`${ids.length.toLocaleString()} UUID${ids.length===1?'':'s'} · version ${version} · Web Crypto · ${format==='json'?'JSON array':'one per line'}${version==='7'?' · one timestamp per batch; same-millisecond random tails are not ordered':''}`);
+   text('#uuid-download',format==='json'?'Download JSON':'Download text');$$(batchControls).forEach(b=>b.disabled=false);$('#uuid-inspect-first').disabled=false;
   }
-  function run(){clear();try{ids=generateUuids($('#uuid-count').value);render();}catch(e){showError('#uuid-error',e);}}
-  $$('.uuid-workbench input,.uuid-workbench select,.uuid-workbench button').forEach(el=>el.disabled=false);
+  function labels(){
+   const v7=$('#uuid-version').value==='7',custom=$('#uuid-time-mode').value!=='now';
+   $('#uuid-time-options').hidden=!v7;$('#uuid-time-value-field').hidden=!custom;
+   text('#uuid-time-label',$('#uuid-time-mode').value==='iso'?'ISO 8601 date with timezone':'Unix milliseconds');
+  }
+  function run(){clear();try{
+   if($('#uuid-version').value==='7'){
+    const mode=$('#uuid-time-mode').value;
+    const milliseconds=mode==='now'?Date.now():mode==='iso'?fromISO($('#uuid-time-value').value).ms:$('#uuid-time-value').value;
+    ids=generateUuidV7s($('#uuid-count').value,{milliseconds});
+   }else ids=generateUuids($('#uuid-count').value);
+   render();
+  }catch(e){showError('#uuid-error',e);}}
+  function clearInspection(){text('#uuid-inspect-output','');showError('#uuid-inspect-error',null);$('[data-copy="uuid-inspect-output"]').disabled=true;$('#uuid-inspect-download').disabled=true;}
+  function inspect(){clearInspection();try{text('#uuid-inspect-output',JSON.stringify(inspectUuid($('#uuid-inspect-input').value),null,2)+'\n');$('[data-copy="uuid-inspect-output"]').disabled=false;$('#uuid-inspect-download').disabled=false;}catch(e){showError('#uuid-inspect-error',e);}}
+  $$('.uuid-workbench input,.uuid-workbench select,.uuid-workbench button,.uuid-workbench textarea:not([readonly])').forEach(el=>el.disabled=false);
   $('#uuid-generate').onclick=run;$('#uuid-clear').onclick=clear;$('#uuid-count').oninput=clear;
   $('#uuid-format').onchange=render;$('#uuid-uppercase').onchange=render;
+  $('#uuid-version').onchange=()=>{clear();labels();};$('#uuid-time-mode').onchange=()=>{clear();labels();};$('#uuid-time-value').oninput=clear;
+  $('#uuid-inspect-input').oninput=clearInspection;$('#uuid-inspect-run').onclick=inspect;
+  $('#uuid-inspect-first').onclick=()=>{$('#uuid-inspect-input').value=ids[0];inspect();};
+  $('#uuid-inspect-example').onclick=()=>{$('#uuid-inspect-input').value='017f22e2-79b0-7cc3-98c4-dc0c0c07398f';inspect();};
+  $('#uuid-inspect-download').onclick=()=>{const value=$('#uuid-inspect-output').textContent;if(value)download(value,'parsecove-uuid-inspection.json','application/json;charset=utf-8');};
   $$('[data-uuid-count]').forEach(b=>b.onclick=()=>{$('#uuid-count').value=b.dataset.uuidCount;run();});
   $('#uuid-download').onclick=()=>{if(ids.length)download(result,$('#uuid-format').value==='json'?'parsecove-uuids.json':'parsecove-uuids.txt',$('#uuid-format').value==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8');};
-  run();return;
+  labels();clearInspection();run();return;
  }
  const isHtml=page==='html-encode-decode';
  const core=await import(isHtml?'./html-entities-core.js':'./encoding-core.js');

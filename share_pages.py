@@ -41,7 +41,7 @@ ART_EXAMPLES = {
     'css-clamp-generator': ['clamp(1rem, 0.5rem + 2vw, 2rem)', 'Choose your root and viewport endpoints.'],
     'html-encode-decode': ['A&B  /  A&amp;B', 'Choose the HTML text or attribute context.'],
     'url-encode-decode': ['a b+c  /  a%20b%2Bc', 'Components, full URIs and form values.'],
-    'uuid-generator': ['xxxxxxxx-xxxx-4xxx-[8|9|a|b]xxx-xxxxxxxxxxxx', 'Generate UUID v4 values with Web Crypto.'],
+    'uuid-generator': ['xxxxxxxx-xxxx-4xxx-[8|9|a|b]xxx-xxxxxxxxxxxx', 'Generate v4/v7. Inspect the embedded v7 timestamp.'],
     'jsonl-viewer': ['{"id":"001"}', 'Inspect one complete JSON value per line.'],
     'url-parser': ['https://example.com/path?q=tea#section', 'Inspect components and query parameters.'],
     'remove-duplicate-lines': ['Ada / Lin / Ada  ->  Ada / Lin', 'Choose explicit text comparison rules.'],

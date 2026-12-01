@@ -66,5 +66,8 @@ for(const [slug,c] of Object.entries(cases))test(`published worked case: ${slug}
  assert.equal(rendered(html,'topic-case-result'),display(c.expected),'Rendered HTML must retain complete bytes, entities, escapes and newlines');
  assert.equal((html.match(/class="topic-nav"/g)||[]).length,1);
  assert.equal((html.match(/class="topic-steps"/g)||[]).length,1);
+ assert.equal((html.match(/class="topic-own-option"/g)||[]).length,1);
+ assert.ok(html.includes('Choose it when '),'A comparison must give a task-specific selection reason');
+ assert.ok(html.includes('Verify the worked case'),'The selection reason must link to reproducible evidence');
  assert.ok(html.indexOf('id="topic-tool"')<html.indexOf('id="topic-case"'),'Workbench remains ahead of supporting content');
 });

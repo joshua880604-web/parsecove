@@ -1,11 +1,13 @@
 import {generateClamp,clampDefaults,evaluateClamp,cssNumber} from './clamp-core.js';
+import {DECISION_DATA} from './decision-guide-data.js';
 export function initClampTool({$,text,showError}){
  const ids={start:'start',end:'end',minWidth:'min-width',maxWidth:'max-width',root:'root',inputUnit:'input-unit',outputUnit:'output-unit'};
  const fields=Object.fromEntries(Object.entries(ids).map(([key,id])=>[key,$('#clamp-'+id)]));
  const frame=$('#clamp-frame'),stage=$('#clamp-stage'),width=$('#clamp-preview-width'),slider=$('#clamp-width-slider'),previewRoot=$('#clamp-preview-root');
- let result=null,loaded=false;
- function clear(){result=null;$('#clamp-output').value='';text('#clamp-css','');text('#clamp-status','');$('#clamp-check-rows').replaceChildren();frame.hidden=true;$('#clamp-preview-empty').hidden=false;text('#clamp-preview-empty','Enter valid endpoints to preview the generated rule.');text('#clamp-measure','No valid rule');document.querySelectorAll('.clamp-workbench [data-copy]').forEach(b=>b.disabled=true);}
+ let result=null,loaded=false,previewTicket=0;
+ function clear(){previewTicket++;result=null;$('#clamp-output').value='';text('#clamp-css','');text('#clamp-status','');$('#clamp-check-rows').replaceChildren();frame.hidden=true;$('#clamp-preview-empty').hidden=false;text('#clamp-preview-empty','Enter valid endpoints to preview the generated rule.');text('#clamp-measure','No valid rule');document.querySelectorAll('.clamp-workbench [data-copy]').forEach(b=>b.disabled=true);}
  function preview(){
+  const ticket=++previewTicket;
   if(!result||!loaded)return;
   const value=width.valueAsNumber;
   if(!Number.isInteger(value)||value<100||value>12000){frame.hidden=true;$('#clamp-preview-empty').hidden=false;text('#clamp-preview-empty','Enter a whole preview width from 100 to 12,000 CSS px.');text('#clamp-measure','Invalid preview width');return;}
@@ -14,8 +16,12 @@ export function initClampTool({$,text,showError}){
   doc.getElementById('specimen').style.fontSize=result.expression;
   frame.style.width=value+'px';frame.style.height='180px';frame.hidden=false;$('#clamp-preview-empty').hidden=true;
   const scale=Math.min(1,stage.clientWidth/value);frame.style.transform=`scale(${scale})`;stage.style.height=Math.max(110,180*scale)+'px';
-  const measured=frame.contentWindow.getComputedStyle(doc.getElementById('specimen')).fontSize;
-  text('#clamp-measure',`${measured} font · ${frame.contentWindow.innerWidth}px viewport · ${actualRoot}px root`);
+  text('#clamp-measure','Measuring the current preview…');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(ticket!==previewTicket||!result||frame.hidden)return;
+   const measured=frame.contentWindow.getComputedStyle(doc.getElementById('specimen')).fontSize;
+   text('#clamp-measure',`${measured} font · ${frame.contentWindow.innerWidth}px viewport · ${actualRoot}px root`);
+  }));
   text('#clamp-fit',`Shown at ${Math.round(scale*100)}% to fit this panel. CSS computes at ${value}px wide; this visual scaling is not browser zoom.`);
   slider.max=String(Math.max(1600,result.maxWidth+400,value));slider.value=String(value);
  }
@@ -40,5 +46,6 @@ export function initClampTool({$,text,showError}){
  width.addEventListener('input',preview);slider.addEventListener('input',()=>{width.value=slider.value;preview();});previewRoot.addEventListener('change',preview);
  $('#clamp-reset').onclick=()=>fill(clampDefaults);
  document.querySelectorAll('[data-clamp-example]').forEach(b=>b.onclick=()=>fill({...clampDefaults,...({body:{start:'16',end:'24',minWidth:'320',maxWidth:'1280'},heading:{start:'24',end:'48'},decreasing:{start:'32',end:'16'}}[b.dataset.clampExample])}));
- new ResizeObserver(preview).observe(stage);run();
+ new ResizeObserver(preview).observe(stage);
+ if(new URLSearchParams(location.search).get('example')==='guide-fluid')fill(DECISION_DATA.fluid.values);else run();
 }

@@ -601,16 +601,16 @@
   },
   {
     "key": "uuid-generator",
-    "title": "UUID v4 Generator — Random UUIDs in Bulk",
+    "title": "UUID Generator — v4, v7 & Timestamp Inspector",
     "category": "Data formats",
     "display_url": "parsecove.com/uuid-generator/",
     "examples": [
       "xxxxxxxx-xxxx-4xxx-[8|9|a|b]xxx-xxxxxxxxxxxx",
-      "Generate UUID v4 values with Web Crypto."
+      "Generate v4/v7. Inspect the embedded v7 timestamp."
     ],
     "source": "sources/uuid-generator.svg",
     "png": "cards/uuid-generator.png",
-    "source_sha256": "5aa3e1925a117e407293e19da47cccd4749355c5e55167c8a04baea386276147",
+    "source_sha256": "9d5292207395e50f025da0b422fe8a84fab1eb01b44e93042b589a93abb04cb4",
     "width": 1200,
     "height": 630
   },

@@ -2,6 +2,7 @@
 import html,json
 from tool_topic_content import TOPICS,CASES
 from tool_topic_peers import PEERS,REVIEWED
+from tool_topic_positioning import CHOOSE
 
 def text(value):return html.escape(str(value),quote=True)
 def display(value):return value if isinstance(value,str) else json.dumps(value,ensure_ascii=False,indent=2)
@@ -33,7 +34,7 @@ def topic_sections(slug):
     guide=f'<p class="topic-follow"><a href="{text(p["guide"][0])}">{text(p["guide"][1])}</a></p>' if p.get('guide') else ''
     case='<section class="topic-section" id="topic-case"><span class="eyebrow">A COMPLETE WORKED CASE</span><h2>'+text(p['title'])+'</h2><p>'+text(p['context'])+'</p>'+setting_line+image_source+'<div class="topic-example-grid">'+input_block+block(result_label,'topic-case-result',c['expected'],copy_label='Copy reference' if c['kind']=='uuid' else 'Copy result')+'</div><p>'+text(p['interpretation'])+'</p>'+guide+'</section>'
     value='<section class="topic-section" id="topic-value"><h2>When this tool helps — and where its scope ends</h2><div class="topic-value-grid">'+''.join('<article><h3>'+text(title)+'</h3><p>'+text(body)+'</p></article>' for title,body in p['uses'])+'</div></section>'
-    rows='<tr><th scope="row"><a href="#topic-tool">ParseCove</a></th><td>'+text(p['own'])+'</td><td>Use the rules, complete case and input limits on this page to decide whether they fit the task.</td></tr>'
+    rows='<tr class="topic-own-option"><th scope="row"><a href="#topic-tool">ParseCove</a><span class="topic-own-label">This tool</span></th><td>'+text(p['own'])+'</td><td>'+text(CHOOSE[slug])+'<div class="topic-compare-actions"><a href="#topic-tool">Use this tool</a><a href="#topic-case">Verify the worked case</a></div></td></tr>'
     for key in p['peers']:
         name,url,description,choice=PEERS[key]
         rows+=f'<tr><th scope="row"><a href="{text(url)}" rel="noopener">{text(name)}</a></th><td>{text(description)}</td><td>{text(choice)}</td></tr>'

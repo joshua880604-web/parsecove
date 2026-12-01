@@ -12,6 +12,14 @@ All 24 existing tool URLs are also task-focused topic pages. `tool_topic_content
 
 `node --test tests/tool-topics.test.mjs` checks all 24 worked expectations against production conversion modules and the generated HTML, including exact copied source and result representations. `python3 tests/tool_topics.py` starts and cleans up its own local server, mocks the exact Google advertising loader, checks all topic anchors and 48 exact copies, tests 72 responsive layouts and all 24 pages without JavaScript, and exercises nine real workbench workflows plus sharing. It writes screenshots and a report under `/workspace/work/parsecove-topic-pages-qa`. This test sends no real advertising requests. Run the static SEO, schema, runtime-asset and AdSense checks after a final build as well.
 
+## UUID v7 and task selection
+
+The existing `/uuid-generator/` now supports v4 and v7 without a duplicate landing URL. `uuid-core.js` encodes the 48-bit Unix-millisecond field and draws 74 random bits for each v7 with Web Crypto. A batch shares one current/custom timestamp. ISO inputs use the existing explicit-offset parser; whole milliseconds cover the full unsigned 48-bit field. No counter or rollback state is added: same-millisecond random tails are not monotonic, and custom timestamps do not prove real creation time. Existing v4 generation and stable case/text/JSON reformatting remain available.
+
+`uuid_page.py` adds version/time controls and an independent canonical v4/v7 inspector. Inspection reports version and RFC variant; v7 also gives milliseconds, UTC and the timestamp HEX field, while v4 reports no time. The RFC 9562 Appendix A.6 vector is a public reproducible example. Invalid edits clear stale results; copying or inspecting one batch value does not regenerate it. The inspector does not need Web Crypto, and input values are not put into sharing URLs or browser storage. It does not accept other UUID versions, braces or URN wrappers. `tests/uuid-v7.test.mjs` checks the RFC vector, 48-bit boundaries, fresh random tails, capability failures and format stability. `python3 tests/uuid_v7.py` starts its own server, mocks Google advertising, and checks real generation, inspection, files, invalid inputs, no-JavaScript reference content and four responsive widths.
+
+`tool_topic_positioning.py` now gives all 24 tool pages a concrete task-specific selection reason in their comparison row, with links back to the live workbench and complete case. The own row is visually identified, without ratings or claims that every competitor lacks the listed capabilities. Competitor descriptions remain sourced, descriptive documentation checks; local tests do not count as runtime tests of competitors. HEX/RGB topic text correctly includes the already-existing reverse RGB input mode.
+
 ## Use the tools
 
 | Tool | What it does |
@@ -27,7 +35,7 @@ All 24 existing tool URLs are also task-focused topic pages. `tool_topic_content
 | [Text to binary](https://parsecove.com/text-to-binary/) | Encode UTF-8 text as complete 8-bit bytes, decode binary strictly, inspect byte values and download original bytes even when UTF-8 fails. |
 | [JavaScript regex tester](https://parsecove.com/regex-tester/) | Inspect native JavaScript matches, captures and UTF-16 ranges; preview bounded replacements in a terminable worker and export exact JSON reports. |
 | [JSONL viewer](https://parsecove.com/jsonl-viewer/) | Inspect JSONL/NDJSON source lines, page and search records, locate errors and export JSONL or a JSON array with exact number tokens. |
-| [UUID v4 generator](https://parsecove.com/uuid-generator/) | Generate up to 1000 random identifiers using Web Crypto; reformat the same batch as lines or a JSON string array. |
+| [UUID v4 / v7 generator](https://parsecove.com/uuid-generator/) | Generate up to 1000 v4/v7 IDs, choose v7 time, inspect encoded fields and reformat the same batch as text or JSON. |
 | [Base64 decoder and encoder](https://parsecove.com/base64/) | Decode UTF-8 text or encode it using standard Base64 or Base64URL, with explicit padding controls and validation. |
 | [Base64URL decoder and encoder](https://parsecove.com/base64url-decode/) | Decode the URL-safe alphabet as UTF-8 text or hex, encode with optional padding, compare standard Base64 and download original bytes. |
 | [Base64 to image converter](https://parsecove.com/base64-to-image/) | Preview PNG, JPEG, GIF or WebP bytes and download the original image, or encode a local image as Base64. |
