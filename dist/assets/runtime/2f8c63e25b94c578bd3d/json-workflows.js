@@ -4,6 +4,7 @@ import {DECISION_DATA} from './decision-guide-data.js';
 import {CASES} from './comparison-mapping-cases.js';
 import {createJsonExplorer} from './json-explorer-ui.js';
 import {JSON_EXPLORER_CASE} from './json-explorer-case.js';
+import {bindWorkspace,revealWorkspace} from './workspace-navigation.js';
 
 const MINIFY_SAMPLE='{\n  "id": 9007199254740993,\n  "message": "keep  two spaces",\n  "values": [1e+30, true, null]\n}';
 const COMPARE_SAMPLES={
@@ -51,6 +52,11 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
    }catch(e){if(ticket===revision){text('#json-file-note','');showError('#json-error',e);text('#json-status','No result. Check the local file.');}}
    finally{if(ticket===revision)$('#json-run').disabled=false;if($('#json-file').files[0]===file)$('#json-file').value='';}
   };
+  bindWorkspace({$$,jumps:{input:()=>input,result:()=>$('#json-output-label'),tree:()=>$('[data-json-explorer="jm"] summary')},examples:{tree:()=>{
+   $('#json-explorer-example').click();
+   if(result){explorer.reveal(JSON_EXPLORER_CASE.pointer);revealWorkspace($('#jm-pointer'));}
+   else revealWorkspace($('#json-error'));
+  }}});
   labels();run();
  }
  function initCompare(){
@@ -61,7 +67,8 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   function ruleLabels(){$('#compare-key-options').hidden=$('#compare-array-mode').value!=='keyed';}
   function setRules(options={}){$('#compare-array-mode').value=options.arrayMode||'ordered';$('#compare-array-path').value=options.arrayPath??'/items';$('#compare-array-key').value=options.arrayKey||'/id';$('#compare-ignore-paths').value=(options.ignorePaths||[]).join('\n');ruleLabels();}
   function selectedRules(){return {arrayMode:$('#compare-array-mode').value,arrayPath:$('#compare-array-path').value,arrayKey:$('#compare-array-key').value,ignorePaths:$('#compare-ignore-paths').value.split(/\r\n|\r|\n/).filter(path=>path.trim()!=='')};}
-  function changed(side){tickets[side]++;pending[side]=false;reset();$('#compare-run').disabled=pending.left||pending.right;}
+  function syncRun(){const disabled=pending.left||pending.right;$('#compare-run').disabled=disabled;$('[data-workspace-action="compare"]').disabled=disabled;}
+  function changed(side){tickets[side]++;pending[side]=false;reset();syncRun();}
   function cancelAll(){changed('left');changed('right');}
   function run(){
    if(pending.left||pending.right)return;reset();
@@ -96,14 +103,14 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
    $(`#compare-${side}`).addEventListener('input',()=>{changed(side);text(`#compare-${side}-file-note`,'');});
    const field=$(`#compare-${side}-file`);
    field.onchange=async()=>{
-    const file=field.files[0];if(!file)return;changed(side);const ticket=tickets[side];pending[side]=true;$('#compare-run').disabled=true;text(`#compare-${side}-file-note`,'Reading file locally…');
+    const file=field.files[0];if(!file)return;changed(side);const ticket=tickets[side];pending[side]=true;syncRun();text(`#compare-${side}-file-note`,'Reading file locally…');
     try{
      if(file.size>LIMITS.file)throw Error('File exceeds 2 MB (2,000,000 bytes).');
      const value=decodeFile(await file.arrayBuffer());if(ticket!==tickets[side])return;
      $(`#compare-${side}`).value=value;text(`#compare-${side}-file-note`,`${file.name} · ${file.size.toLocaleString()} bytes · read locally`);pending[side]=false;
      if(!pending.left&&!pending.right)run();
     }catch(e){if(ticket===tickets[side]){$(`#compare-${side}`).value='';text(`#compare-${side}-file-note`,'');showError('#compare-error',Error(`${side==='left'?'Left':'Right'} file: ${e.message}`));}}
-    finally{if(ticket===tickets[side]){pending[side]=false;$('#compare-run').disabled=pending.left||pending.right;}if(field.files[0]===file)field.value='';}
+    finally{if(ticket===tickets[side]){pending[side]=false;syncRun();}if(field.files[0]===file)field.value='';}
    };
   }
   $('#compare-run').onclick=run;
@@ -112,10 +119,11 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   $('#compare-download').onclick=()=>{if(result)download(result,'parsecove-json-comparison.json','application/json;charset=utf-8');};
   for(const id of ['compare-array-mode','compare-array-path','compare-array-key','compare-ignore-paths'])$('#'+id).addEventListener(id==='compare-array-mode'?'change':'input',()=>{reset();ruleLabels();});
   $$('[data-compare-example]').forEach(button=>button.onclick=()=>{cancelAll();setRules();const [a,b]=COMPARE_SAMPLES[button.dataset.compareExample];$('#compare-left').value=a;$('#compare-right').value=b;for(const side of ['left','right'])text(`#compare-${side}-file-note`,'');run();});
-  $('#compare-keyed-example').onclick=()=>{cancelAll();setRules(CASES.compare.options);$('#compare-left').value=CASES.compare.left;$('#compare-right').value=CASES.compare.right;run();};
-  $('#compare-unordered-example').onclick=()=>{cancelAll();setRules({arrayMode:'unordered'});$('#compare-left').value='["red","red","blue"]';$('#compare-right').value='["blue","red"]';run();};
+  $('#compare-keyed-example').onclick=()=>{cancelAll();setRules(CASES.compare.options);$('#compare-left').value=CASES.compare.left;$('#compare-right').value=CASES.compare.right;for(const side of ['left','right'])text(`#compare-${side}-file-note`,'');run();};
+  $('#compare-unordered-example').onclick=()=>{cancelAll();setRules({arrayMode:'unordered'});$('#compare-left').value='["red","red","blue"]';$('#compare-right').value='["blue","red"]';for(const side of ['left','right'])text(`#compare-${side}-file-note`,'');run();};
   const publicCase=DECISION_DATA.compare.find(c=>'guide-'+c.id===new URLSearchParams(location.search).get('example'));
   if(publicCase){$('#compare-left').value=publicCase.left;$('#compare-right').value=publicCase.right;}
-  $('.compare-rule-options').disabled=false;$('#compare-keyed-example').disabled=false;$('#compare-unordered-example').disabled=false;ruleLabels();run();
+  bindWorkspace({$$,jumps:{left:()=>$('#compare-left'),right:()=>$('#compare-right'),rules:()=>$('#compare-array-mode'),result:()=>$('#diff-title'),trees:()=>$('[data-json-explorer="jc-left"] summary')},examples:{keyed:()=>{$('#compare-keyed-example').click();revealWorkspace(result?$('#diff-title'):$('#compare-error'));}},actions:{compare:()=>{$('#compare-run').click();revealWorkspace(result?$('#diff-title'):$('#compare-error'));}}});
+  $('.compare-rule-options').disabled=false;$('#compare-keyed-example').disabled=false;$('#compare-unordered-example').disabled=false;ruleLabels();syncRun();run();
  }
 }

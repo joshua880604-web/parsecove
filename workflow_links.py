@@ -1,0 +1,81 @@
+"""Contextual links between existing data tools, worked cases and guide sections."""
+import html
+
+NEXT_STEPS={
+ 'json-minify':[
+  ('/json-compare/#compare-keyed-case','Review reordered API records','Try the keyed review case, then choose the array and unique key for your own comparison.'),
+  ('/csv-to-json/#json-csv-case','Export selected JSON fields as CSV','Review the complete field-selection case and its original numeric source tokens.'),
+  ('/guides/json-parse-errors/#number-precision','Understand numeric precision','Layout processing retains number spellings; check what a downstream JSON parser may change.'),
+ ],
+ 'json-compare':[
+  ('/guides/compare-json-files/#explicit-review-rules','Choose comparison rules deliberately','Review ignored subtrees, duplicate counts and keyed array matching before interpreting equality.'),
+  ('/json-minify/#json-tree-case','Inspect an exact source path','Use the source-tree case to find an escaped key and copy its original token.'),
+  ('/csv-to-json/#json-csv-case','Export selected fields for review','Use a JSON array as input and choose explicit column paths for the CSV.'),
+ ],
+ 'csv-to-json':[
+  ('/jsonl-viewer/#topic-tool','Inspect the generated JSON Lines','Copy JSONL output into the editable viewer to inspect source lines and invalid records.'),
+  ('/json-minify/#topic-tool','Validate a converted JSON document','Use JSON array output for a single-document formatter; keep JSONL in the record viewer.'),
+  ('/guides/csv-json-jsonl/#conversion-loss','Check what conversion can lose','Review identifiers, number precision, null values and nested fields before using the exported data.'),
+ ],
+ 'jsonl-viewer':[
+  ('/csv-to-json/#json-csv-expand-case','Expand nested order items into CSV rows','Export a JSON array first, then review the one-array expansion case and the converter’s input limits.'),
+  ('/json-compare/#topic-tool','Compare two JSON array exports','The comparison tool accepts one JSON document per side, up to 1,000,000 UTF-16 code units and 2 MB per file.'),
+  ('/guides/csv-json-jsonl/#conversion-loss','Choose the right export representation','Check which distinctions survive JSONL, JSON arrays and CSV before passing the output to another tool.'),
+ ],
+}
+
+ERROR_HELP={
+ 'json-minify':[
+  ('json-error','Check JSON syntax and numeric handling','Use the reported source location to check the input. Review syntax and downstream numeric behavior separately.',[
+   ('/guides/json-parse-errors/#syntax-cases','Review syntax and duplicate-key cases'),('/guides/json-parse-errors/#number-precision','Check numeric precision')]),
+ ],
+ 'json-compare':[
+  ('compare-error','Check both documents and the selected rules','Both complete inputs must validate, including ignored subtrees. Keyed matching also requires valid unique item keys.',[
+   ('/guides/json-parse-errors/#syntax-cases','Review JSON syntax cases'),('/guides/compare-json-files/#explicit-review-rules','Review array and ignored-path rules')]),
+ ],
+ 'csv-to-json':[
+  ('data-error','Check the active conversion direction','For CSV input, review column types and empty cells. For JSON input, review selected paths or the array policy.',[
+   ('/guides/csv-json-jsonl/#column-contracts','CSV column types and empty cells'),('/guides/csv-json-jsonl/#json-export-paths','JSON field selection'),('/guides/csv-json-jsonl/#array-expansion','Array expansion policies')]),
+ ],
+ 'jsonl-viewer':[
+  ('jsonl-error','Check text size, encoding and input mode','Editable text and indexed files have different limits. Choose the input representation deliberately.',[
+   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Editable and indexed file limits'),('/guides/utf8-bom/#bom-data-formats','Check a leading UTF-8 BOM')]),
+  ('jsonl-diagnostics','Locate the original invalid record','All records must validate before a data export. Status filters only change browsing.',[
+   ('/guides/csv-json-jsonl/#locate-error','Locate a bad source line'),('/jsonl-viewer/#jsonl-file-example','Review the indexed error case')]),
+  ('jsonl-export-error','Review the export format and budgets','CSV exports require object records. A JSON array export must also fit the single-document limits.',[
+   ('/guides/csv-json-jsonl/#conversion-loss','Choose an export representation'),('/jsonl-viewer/#jsonl-csv-example','Review the complete CSV export case')]),
+  ('jf-error','Check indexed file support and limits','Indexed reading needs module workers and valid UTF-8 within file and record limits. Smaller inputs can use the editable workflow.',[
+   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Indexed file and record limits'),('/guides/utf8-bom/#bom-data-formats','Check JSONL encoding and BOM rules')]),
+ ],
+}
+
+def escaped(value):return html.escape(value,quote=True)
+
+def enrich_workflow_links(slug,body):
+ if slug not in NEXT_STEPS:return body
+ for identifier,title,note,links in ERROR_HELP[slug]:
+  marker='id="'+identifier+'"';assert body.count(marker)==1,(slug,identifier)
+  start=body.index(marker);end=body.index('</p>',start)+len('</p>')
+  heading=identifier+'-help-title'
+  help='<aside class="workflow-error-help" aria-labelledby="'+heading+'"><h3 id="'+heading+'">'+escaped(title)+'</h3><p>'+escaped(note)+'</p><ul>'+''.join('<li><a href="'+escaped(href)+'">'+escaped(label)+'</a></li>' for href,label in links)+'</ul></aside>'
+  body=body[:end]+help+body[end:]
+ cards=''.join('<li><a href="'+escaped(href)+'">'+escaped(title)+'</a><p>'+escaped(note)+'</p></li>' for href,title,note in NEXT_STEPS[slug])
+ section='<section class="workflow-next" id="workflow-next" aria-labelledby="workflow-next-title"><span class="eyebrow">CONTINUE WITH YOUR RESULT</span><h2 id="workflow-next-title">Choose the next step for your data</h2><p>Copy the result you want to use, open the next tool and paste it there. Worked-case links open public examples you can choose to load.</p><ul>'+cards+'</ul></section>'
+ marker='<section class="learn">';assert body.count(marker)==1,slug
+ return body.replace(marker,section+marker,1)
+
+GUIDE_TOC={
+ 'guides/csv-json-jsonl':('#conversion-loss',[
+  ('indexed-jsonl-files','Large JSONL files'),('nested-header-mapping','Nested CSV headers'),('json-export-paths','JSON fields to CSV'),('array-expansion','Array items to rows'),('column-contracts','Column types & empty cells')]),
+ 'guides/compare-json-files':('#decision-faq',[('explicit-review-rules','Array & ignored-path rules')]),
+ 'guides/json-parse-errors':('#workflow-faq',[('regex-pattern-escaping','Regex string escaping')]),
+}
+
+def enrich_guide_navigation(slug,body):
+ if slug not in GUIDE_TOC:return body
+ before,links=GUIDE_TOC[slug];start=body.index('<nav class="guide-toc"');end=body.index('</nav>',start)
+ nav=body[start:end]
+ for identifier,_ in links:assert 'id="'+identifier+'"' in body and 'href="#'+identifier+'"' not in nav,(slug,identifier)
+ marker='<a href="'+before+'"';assert marker in nav,(slug,before)
+ additions=''.join('<a href="#'+identifier+'">'+escaped(label)+'</a>' for identifier,label in links)
+ return body[:start]+nav.replace(marker,additions+marker,1)+body[end:]

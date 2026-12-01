@@ -40,6 +40,7 @@ from json_csv_sections import write_json_csv_case
 from json_csv_expand_sections import write_json_csv_expand_case
 from tool_topics import enrich_tool_topic
 from discovery import search_attr
+from workflow_links import enrich_workflow_links,enrich_guide_navigation
 ROOT=Path(__file__).resolve().parent
 DEFAULT_DIST=ROOT/'dist'
 D=Path(os.environ.get('PARSECOVE_BUILD_DIR',str(DEFAULT_DIST))).resolve()
@@ -65,7 +66,8 @@ def layout(slug,title,desc,body):
  canonical_tag='<meta name="robots" content="noindex,follow">' if slug=='404' else f'<link rel="canonical" href="{canonical}">'
  og_url_tag='' if slug=='404' else f'<meta property="og:url" content="{canonical}">'
  tools_by_slug={t[0]:t for t in TOOLS};nav=''
- if slug in tools_by_slug:body=enrich_tool_topic(slug,body)
+ if slug in tools_by_slug:body=enrich_tool_topic(slug,enrich_workflow_links(slug,body))
+ else:body=enrich_guide_navigation(slug,body)
  topic_style='<link rel="stylesheet" href="/assets/tool-topics.css">' if slug in tools_by_slug else ''
  for index,(label,slugs,_) in enumerate(TOOL_GROUPS):
   hub=hub_for_group(label)

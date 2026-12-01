@@ -6,6 +6,7 @@ import {parseCsvSelection} from './json-csv-selection.js';
 import {JSON_CSV_CASE} from './json-csv-case.js';
 import {parseExpansionFields} from './json-csv-expand-config.js';
 import {JSON_CSV_EXPAND_CASE} from './json-csv-expand-case.js';
+import {initCsvWorkspace} from './csv-workspace-ui.js';
 export async function initDataTool(page,{$,$$,text,showError,modes,download}){
  const yaml=page==='yaml-to-json';
  const core=yaml?await import('./yaml-core.js'):await import('./csv-core.js');
@@ -42,7 +43,7 @@ export async function initDataTool(page,{$,$$,text,showError,modes,download}){
  function selectMode(next){if(mode!==next)$(`#data-modes [data-mode="${next}"]`).click();}
  input.addEventListener('input',()=>{source=input.value;changed();text('#data-file-note','');});
  $$('.data-options select,.data-options input').forEach(el=>el.addEventListener('change',()=>{changed();labels();}));
- $('#data-convert').onclick=()=>{revision++;run();};
+ $('#data-convert').onclick=()=>{changed();run();};
  $('#data-clear').onclick=()=>{columns?.clear();changed();source='';input.value='';$('#data-file').value='';text('#data-file-note','');input.focus();};
  $('#data-download').onclick=()=>{if(!result)return;const ext=mode==='forward'?(result.format==='jsonl'?'jsonl':'json'):yaml?'yaml':'csv';download(result.output,`parsecove-result.${ext}`,ext==='json'?'application/json;charset=utf-8':ext==='jsonl'?'application/x-ndjson;charset=utf-8':ext==='csv'?'text/csv;charset=utf-8':'text/yaml;charset=utf-8');};
  const examples=yaml?{
@@ -87,5 +88,5 @@ export async function initDataTool(page,{$,$$,text,showError,modes,download}){
   }catch(e){if(ticket===revision){text('#data-file-note','');showError('#data-error',e);}}
   finally{if($('#data-file').files[0]===file)$('#data-file').value='';}
  };
- if(!yaml)$('#csv-mapping-example').disabled=false;labels();run();
+ if(!yaml){$('#csv-mapping-example').disabled=false;initCsvWorkspace({$,$$,getMode:()=>mode,convert:()=>$('#data-convert').click(),hasResult:()=>result!==null});}labels();run();
 }

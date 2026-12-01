@@ -2,6 +2,14 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## Contextual data-workflow links
+
+`workflow_links.py` gives four data tool pages three concrete next steps before the longer topic reference. Each link names the input contract or worked case, including JSONL versus a single JSON array and the comparison tool's document/file limits. Links contain only public routes/fragments; users copy and paste any data they choose to continue with. Seven recovery contexts place relevant guide/case links directly after existing errors or invalid-record notices. CSS follows the original message's visibility, and a successful rerun removes its contextual help without another state controller.
+
+The data collection now exposes exact source paths, order-item row expansion, indexed JSONL files and keyed API review as four additional tasks. The picker and crawlable comparison links share `task_href`; its optional named anchor targets the existing tool or public case. Existing default destinations remain unchanged. Three guides gain seven missing TOC links to already-published sections, including array expansion, column contracts and explicit comparison rules. No guide or tool URL is added.
+
+`python3 tests/data_workflow_links.py` starts its own local server, mocks advertising, checks task routing, reciprocal section links, successful error recovery and unchanged input privacy, then checks 32 responsive layouts and no-JavaScript navigation. The older collection/guide browser scripts require an external server and do not mock advertising; use this guarded suite for these routes on an advertising-enabled build. Existing fixture, topic, workspace, schema, runtime and SEO regressions still apply.
+
 ## JSON workspace entry points
 
 `json_workspace_sections.py` adds local section links and four explicit public-case loaders to the existing JSON formatter, comparison and JSONL routes. Ordinary links move focus/scroll without running a conversion or changing sources, rules, outputs or the URL. The exact-path loader selects the worked source token through the existing explorer API. The keyed review loader replaces both documents and its stated rules. Its nearby Compare with these rules action uses the original comparison handler and stays disabled during pending file reads; public comparison examples cancel older reads and clear their file labels.
