@@ -1,9 +1,9 @@
 {
-  "current": "c2938905c0cc4b6386ae",
+  "current": "f3b08aa0ef81d3ee50f1",
   "versions": [
-    "806d7227cd0598f4ff25",
     "96c553787eee4dfd6efd",
-    "c2938905c0cc4b6386ae"
+    "c2938905c0cc4b6386ae",
+    "f3b08aa0ef81d3ee50f1"
   ],
   "files": [
     "ad-slots.css",
@@ -43,6 +43,11 @@
     "json-workflows.js",
     "jsonl-core.js",
     "jsonl-csv-core.js",
+    "jsonl-file-case.js",
+    "jsonl-file-client.js",
+    "jsonl-file-core.js",
+    "jsonl-file-ui.js",
+    "jsonl-file-worker.js",
     "jsonl-tool.js",
     "new-tools.js",
     "regex-core.js",

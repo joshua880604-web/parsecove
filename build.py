@@ -33,6 +33,7 @@ from embed_pages import write_embed_pages
 from runtime_assets import publish_runtime_assets
 from comparison_mapping_sections import write_case_assets
 from clamp_token_sections import write_clamp_case_assets
+from jsonl_file_sections import write_jsonl_file_case
 from tool_topics import enrich_tool_topic
 ROOT=Path(__file__).resolve().parent
 DEFAULT_DIST=ROOT/'dist'
@@ -184,5 +185,6 @@ write_decision_data(D)
 write_embed_pages(D)
 write_case_assets(D)
 write_clamp_case_assets(D)
+write_jsonl_file_case(D)
 publish_runtime_assets(D)
 print(f'Generated {len(TOOLS)+len(GUIDES)+len(HUBS)+4} pages, sitemap, robots and favicon.')

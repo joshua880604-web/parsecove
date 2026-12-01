@@ -15,7 +15,7 @@ CHOOSE={
  'json-compare':'Choose it when an API review needs exact numbers, explicit exclusions and array matching, with every selected rule and both original source positions in the report.',
  'yaml-to-json':'Choose it when configuration conversion needs explicit YAML 1.2 type rules and errors for duplicate keys or unsupported values.',
  'csv-to-json':'Choose it when string IDs, nested object/array targets and typing must be explicit, with a visible column map and errors for conflicting or sparse paths.',
- 'jsonl-viewer':'Choose it when original source lines and numeric spellings matter, and you need validated JSONL/array output or an explicit object-to-CSV conversion.',
+ 'jsonl-viewer':'Choose it when original lines and exact numeric tokens matter, with local indexed file reading, record jumps, complete diagnostics and explicit JSON/CSV exports.',
  'remove-duplicate-lines':'Choose it when first/last retention, case and whitespace comparison, original text and LF/CRLF output need separate controls.',
  'regex-tester':'Choose it when a JavaScript replacement needs inspectable capture values and ranges, a stoppable worker and a complete bounded JSON report.',
  'uuid-generator':'Choose it when generation and batch format validation need one local workflow, with exact v1/v6/v7 time fields and a complete per-line report.',

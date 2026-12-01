@@ -451,7 +451,7 @@
   },
   {
     "key": "jsonl-viewer",
-    "title": "JSONL Viewer & CSV Converter — Validate NDJSON",
+    "title": "JSONL Viewer & CSV Converter — Large Local Files",
     "category": "Data formats",
     "display_url": "parsecove.com/jsonl-viewer/",
     "examples": [
@@ -460,7 +460,7 @@
     ],
     "source": "sources/jsonl-viewer.svg",
     "png": "cards/jsonl-viewer.png",
-    "source_sha256": "1bf5f0faf0aeef84be3f937ef06bffacfd24e86528e0132714dc2039df6e400a",
+    "source_sha256": "b1630db834b93514b499e043011535bbc4cb691cccb9a22e292de4b2264069bd",
     "width": 1200,
     "height": 630
   },

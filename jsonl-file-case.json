@@ -1,0 +1,33 @@
+{
+  "input": "{\"id\":\"001\",\"name\":\"林😀\",\"n\":9007199254740993}\n{\"id\":}\n\n{\"id\":\"002\",\"name\":\"Ada\"}\n",
+  "expected": {
+    "total": 4,
+    "valid": 2,
+    "errors": 2,
+    "ranges": [
+      {
+        "record": 1,
+        "startByte": 0,
+        "endByte": 50
+      },
+      {
+        "record": 2,
+        "startByte": 51,
+        "endByte": 58
+      },
+      {
+        "record": 3,
+        "startByte": 59,
+        "endByte": 59
+      },
+      {
+        "record": 4,
+        "startByte": 60,
+        "endByte": 85
+      }
+    ],
+    "lastSource": "{\"id\":\"002\",\"name\":\"Ada\"}"
+  },
+  "validInput": "{\"id\":\"001\",\"user\":{\"name\":\"Ada\"},\"amount\":9007199254740993}\n{\"id\":\"002\",\"user\":{\"name\":\"Lin, Mei\"},\"active\":true}\n",
+  "expectedCsv": "\"/id\",\"/user/name\",\"/amount\",\"/active\"\n\"001\",\"Ada\",\"9007199254740993\",\"\"\n\"002\",\"Lin, Mei\",\"\",\"true\"\n"
+}

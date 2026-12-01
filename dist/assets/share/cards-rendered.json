@@ -211,8 +211,8 @@
   },
   {
     "key": "jsonl-viewer",
-    "source_sha256": "1bf5f0faf0aeef84be3f937ef06bffacfd24e86528e0132714dc2039df6e400a",
-    "png_sha256": "9740dd91b86ed589c8c6e5e85a1e92383bc37dca39d7032cd27fda66f69981a0",
+    "source_sha256": "b1630db834b93514b499e043011535bbc4cb691cccb9a22e292de4b2264069bd",
+    "png_sha256": "4179c507e85d90c95f92ca1691ecd9236b9040b262ed2901a15b6ed0351392b6",
     "width": 1200,
     "height": 630
   },
