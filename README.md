@@ -2,6 +2,14 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## Finding and applying CSV workflows
+
+Home and global search now use `matchesSearch` in `discovery-core.js`: every literal query word must match, independent of word order, repeated whitespace and common arrow/hyphen notation. `discovery.py` supplies search metadata only for real tool capabilities, including order-item expansion, JSON object flattening, source trees and indexed JSONL files. Both search inputs cap queries at 200 characters. Enter in the global search opens the first visible result, while Escape and existing keyboard navigation remain native. No search service, query storage or extra indexable URLs are introduced.
+
+The CSV page adds real anchor links to the existing complete cases, plus explicit Load this example buttons that state they replace the input/settings with a public case. `csv_workspace_sections.py` places conversion actions beside column, selected-path and item-expansion settings; `csv-workspace-ui.js` invokes the same converter and moves focus to the current result or validation error. Input/Settings/Result links only move focus and scroll. Detailed pointer/limit explanations remain in native disclosure elements, with policy selectors and provenance explanations visible. Rules, inputs and computed output are not put into URL fragments by these navigation actions. Conversion also cancels any pending file read with clear feedback.
+
+`tests/discovery.test.mjs` verifies literal task matching, and `python3 tests/workflow_navigation.py` checks discovery, keyboard entry, static links, explicit example loading, settings-adjacent conversion, error focus, unchanged user data on navigation, exact exports and responsive/no-JavaScript layouts with advertising mocked.
+
 ## One-array CSV row expansion
 
 The existing `/csv-to-json/` reverse converter adds an explicit expansion layout in `json-csv-expand.js` with validated configuration from `json-csv-expand-config.js`. Select one non-root RFC 6901 array pointer in each object parent, then separate parent/item field scopes. Parent values repeat per item; item pointers resolve against the original item node, with the empty pointer supporting primitives and whole containers. Only one array expands. Other arrays remain compact JSON cells, and no joins, grouping or cross products are inferred. All original syntax, duplicate keys and Unicode still validate, including skipped parents and unselected fields.

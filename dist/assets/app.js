@@ -1,4 +1,5 @@
 import {timestamp,fromISO,encodeText,decodeText,toBase64,fromBase64,parseImage,detectImage,convertUnits,csv} from './core.js';
+import {matchesSearch} from './discovery-core.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const text=(id,value)=>$(id).textContent=value;
 const showError=(id,e)=>{const el=$(id);el.hidden=!e;el.textContent=e?.message||String(e||'');};
@@ -8,7 +9,7 @@ function toast(message){$('.toast').textContent=message;$('.toast').hidden=false
 async function copy(value){if(!value){toast('Nothing to copy yet.');return;}try{await navigator.clipboard.writeText(value);toast('Copied to clipboard.');}catch{toast('Clipboard unavailable. Select the result and copy it manually.');}}
 $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{if(b.hasAttribute('data-clock-copy'))pauseCurrentClock?.();const el=document.getElementById(b.dataset.copy);copy(el.value??el.textContent);}));
 function modes(id,handler){$$(`${id} button`).forEach(b=>b.addEventListener('click',()=>{if(b.getAttribute('aria-pressed')==='true')return;$$(`${id} button`).forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b));});handler(b.dataset.mode);}));}
-function filter(input,list,empty){const q=input.value.trim().toLowerCase();let count=0;list.forEach(a=>{a.hidden=!a.dataset.search.includes(q);if(!a.hidden)count++;});if(empty)empty.hidden=count>0;}
+function filter(input,list,empty){let count=0;list.forEach(a=>{a.hidden=!matchesSearch(a.dataset.search,input.value);if(!a.hidden)count++;});if(empty)empty.hidden=count>0;}
 const dialog=$('#search-dialog');
 const sidebar=$('#sidebar'),menu=$('.mobile-menu'),shell=$('.app-shell'),overlay=$('.sidebar-overlay');
 const mobileNav=window.matchMedia('(max-width:800px)');
@@ -26,6 +27,7 @@ $('#search-close').onclick=()=>dialog.close();
 // A backdrop click closes the dialog without intercepting clicks inside it.
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 $('#global-search').addEventListener('input',()=>filter($('#global-search'),$$('#search-list a'),$('#search-empty')));
+$('#global-search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey){const first=$('#search-list a:not([hidden])');if(first){event.preventDefault();first.click();}}});
 $('.sidebar-close').onclick=()=>navigation(false,true);
 overlay.onclick=()=>navigation(false,true);
 menu.onclick=()=>navigation(!sidebar.classList.contains('open'));
@@ -48,7 +50,7 @@ if($('#tool-filter')){
  const field=$('#tool-filter'),cards=$$('.tools-grid .tool-card'),clear=$('#tool-filter-clear');
  function filterTools(){
   const query=field.value.trim().toLowerCase();let count=0;
-  cards.forEach(card=>{card.hidden=!(category==='all'||card.dataset.toolGroup===category)||!card.dataset.search.includes(query);if(!card.hidden)count++;});
+  cards.forEach(card=>{card.hidden=!(category==='all'||card.dataset.toolGroup===category)||!matchesSearch(card.dataset.search,query);if(!card.hidden)count++;});
   $$('.tool-group-heading').forEach(h=>h.hidden=!cards.some(c=>c.dataset.toolGroup===h.dataset.toolGroup&&!c.hidden));
   $('#filter-empty').hidden=count>0;clear.hidden=!field.value;
   $('#filter-status').textContent=query||category!=='all'?`${count} ${count===1?'tool':'tools'} found`:`${cards.length} tools, ready when you are`;

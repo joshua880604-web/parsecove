@@ -4,10 +4,11 @@ from comparison_mapping_sections import csv_controls,csv_case
 from csv_column_sections import csv_column_controls,csv_column_case
 from json_csv_sections import json_csv_controls,json_csv_case
 from json_csv_expand_sections import json_csv_expand_controls,json_csv_expand_case
+from csv_workspace_sections import csv_workspace
 
 DATA_TOOLS = [
     ('yaml-to-json', 'YAML ↔ JSON', 'Data formats', 'Convert YAML 1.2 to JSON or JSON to YAML. Check types, duplicate keys and aliases locally.', 'code'),
-    ('csv-to-json', 'CSV ↔ JSON', 'Data formats', 'Convert CSV to JSON or JSON to CSV. Choose flat or nested header paths, JSON/JSONL output and explicit types.', 'code'),
+    ('csv-to-json', 'CSV ↔ JSON', 'Data formats', 'Convert CSV with column rules. Export JSON fields or order items as CSV with original number tokens.', 'code'),
 ]
 YAML_SAMPLE = 'app: ParseCove\nready: true\nports:\n  - 3000\n  - 8080\nowner:\n  name: Ada\n  id: "001"'
 CSV_SAMPLE = 'id,name,active\n001,Ada,true\n002,"Lin, Mei",false'
@@ -70,6 +71,7 @@ def data_tool_pages(tool_head, segmented, copy, docs, extra_section, ad_slot, re
     csv += ad_slot('tool_secondary') + related('csv-to-json')
     note = '<noscript><p class="hint">JavaScript enables conversion, file reading, copy and downloads. Examples, type rules and reference sections remain readable.</p></noscript>'
     csv=json_csv_expand_controls(json_csv_controls(csv_column_controls(csv_controls(csv))))+csv_case(extra_section,copy)+csv_column_case(extra_section,copy)+json_csv_case(extra_section,copy)+json_csv_expand_case(extra_section,copy)
+    csv=csv_workspace(csv)
     return [
         ('yaml-to-json', 'YAML to JSON Converter & JSON to YAML', 'Convert YAML 1.2 to JSON or JSON to YAML locally. Open UTF-8 files, check duplicate keys and types, then copy or download the result.', yaml+note),
         ('csv-to-json', 'CSV to JSON Converter & JSON to CSV', 'Convert CSV to JSON with column types and empty rules, or export JSON to CSV with flattened objects and selected paths. Preserve exact numeric source tokens.', csv+note),

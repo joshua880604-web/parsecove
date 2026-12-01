@@ -1,4 +1,5 @@
 /* Shared interface: navigation, discovery, workspaces and reading. */
+.search-help{font-size:13px;line-height:1.7;margin:12px 24px;color:#52637c}
 :root {
   --bg: #f7f9fc;
   --ink: #19263c;

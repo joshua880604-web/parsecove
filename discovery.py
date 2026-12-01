@@ -1,0 +1,12 @@
+"""Search terms for real tool capabilities; no additional pages or search endpoints."""
+import html
+
+ALIASES={
+ 'csv-to-json':'order items orders nested arrays array rows expand explode flatten json json to csv csv to json csv to jsonl column selection mapping types empty cells spreadsheet export',
+ 'json-minify':'json tree folding source pointer path search keys values formatter validator minifier',
+ 'json-compare':'json diff ignore order fields keyed array matching source paths original values',
+ 'jsonl-viewer':'jsonl ndjson json lines large file 50 mb indexed records jsonl to csv',
+}
+def search_attr(tool):
+    slug,title,category,description,_=tool
+    return html.escape(' '.join([slug,title,category,description,ALIASES.get(slug,'')]).lower(),quote=True)
