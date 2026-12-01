@@ -1,9 +1,9 @@
 {
-  "current": "97e5e99b936406f56150",
+  "current": "c703edb52cd7334ce6b2",
   "versions": [
-    "f3b08aa0ef81d3ee50f1",
     "635fdb857e380e341a54",
-    "97e5e99b936406f56150"
+    "97e5e99b936406f56150",
+    "c703edb52cd7334ce6b2"
   ],
   "files": [
     "ad-slots.css",
@@ -40,6 +40,9 @@
     "html-entities-core.js",
     "image-examples.js",
     "json-compare-options.js",
+    "json-csv-case.js",
+    "json-csv-core.js",
+    "json-csv-selection.js",
     "json-document.js",
     "json-explorer-case.js",
     "json-explorer-core.js",

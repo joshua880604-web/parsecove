@@ -1,5 +1,5 @@
-import {parse,unparse} from './vendor/papaparse.js';
-import {LIMITS,inputText,outputText,parseJson,jsonOutput} from './data-common.js';
+import {parse} from './vendor/papaparse.js';
+import {LIMITS,inputText,jsonOutput} from './data-common.js';
 import {compileCsvMapping} from './csv-nesting.js';
 import {compileColumnRules,validateColumnOutput,exactCsvNumber} from './csv-columns-core.js';
 const DELIMITERS=[',','\t',';','|'];
@@ -76,26 +76,4 @@ export function csvToJson(raw,{delimiter='auto',headers=true,infer=false,skipEmp
  const named=chosen==='\t'?'tab':chosen;
  return {data,output:serialize(data),format,delimiter:chosen,...(mapping?{mapping}:{}),...(rules.custom?{columnRules:rules.columns.map(column=>({column:column.index+1,target:column.target??null,type:column.type,empty:column.empty}))}:{}),note:`${data.length} records · ${rules.columns.length} columns${rules.columns.length!==width?` kept from ${width}`:''} · delimiter: ${named}. ${rules.custom?'Explicit column/empty-cell policies applied; Default type follows the global inference switch.':infer?'JSON type inference enabled.':'All cell values remain strings.'}${nestedMapping?' Nested mapping: '+headerMode+' headers; numeric path segments create dense arrays.':''}${preserved?` ${preserved} unsafe numeric values retained as strings.`:''}${format==='jsonl'?' JSON Lines: one compact record per line, with a final LF after each record.':''}${parsed.inconclusive?' Auto detection was inconclusive; comma was used.':''}`};
 }
-export function jsonToCsv(raw,{delimiter=',',headers=true,nested=false,protect=true,newline='\r\n'}={}){
- delimiter=delimiter==='auto'?',':delimiter;delimiterOption(delimiter);if(!['\n','\r\n'].includes(newline))throw Error('Choose LF or CRLF line endings.');
- const data=parseJson(raw);
- if(!Array.isArray(data))throw Error('JSON to CSV requires an array of objects or an array of arrays.');
- if(data.length>LIMITS.rows)throw Error('JSON exceeds 10,000 records.');
- if(data.length===0)return {output:'',note:'0 records. An empty array produces an empty CSV file.'};
- const arrays=Array.isArray(data[0]);
- if(data.some(row=>arrays?!Array.isArray(row):row===null||typeof row!=='object'||Array.isArray(row)))throw Error('Use only object records or only array rows. Mixed row types and scalar records are unsupported.');
- let fields=[],rows;
- if(arrays){const width=data[0].length;if(width===0)throw Error('CSV rows need at least one column.');if(data.some(row=>row.length!==width))throw Error('JSON array rows must have the same number of columns.');fields=Array(width);rows=data;}
- else{const seen=new Set();for(const row of data)for(const key of Object.keys(row))if(!seen.has(key)){seen.add(key);fields.push(key);if(fields.length>LIMITS.columns)throw Error('JSON exceeds 200 columns.');}if(!fields.length)throw Error('Object records need at least one field.');rows=data.map(row=>fields.map(key=>Object.hasOwn(row,key)?row[key]:null));}
- if(fields.length>LIMITS.columns)throw Error('JSON exceeds 200 columns.');
- let protectedCells=0,serialized=0;
- function cell(value){
-  if(value!==null&&typeof value==='object'){if(!nested)throw Error('Nested objects or arrays need Serialize nested values as JSON enabled.');value=JSON.stringify(value);serialized++;}
-  if(value===null)return '';
-  if(protect&&typeof value==='string'&&/^[=+\-@\t\r]/.test(value)){protectedCells++;return "'"+value;}
-  return value;
- }
- const table=rows.map(row=>row.map(cell));if(!arrays&&headers)table.unshift(fields.map(cell));
- const output=outputText(unparse(table,{delimiter,newline,quotes:true,header:false,skipEmptyLines:false,escapeFormulae:false}));
- return {output,note:`${data.length} records · ${fields.length} columns. ${arrays?'Array rows have no generated header.':headers?'Header uses the union of object keys in first-seen order.':'Header omitted.'} Null and missing fields become empty cells.${serialized?` ${serialized} nested cells serialized as JSON.`:''}${protect?` Spreadsheet protection: ${protectedCells} string cells prefixed with an apostrophe.`:' Spreadsheet protection is off; original strings are retained.'}`};
-}
+export {jsonArrayToCsv as jsonToCsv,inspectJsonCsv} from './json-csv-core.js';

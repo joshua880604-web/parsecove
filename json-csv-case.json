@@ -1,0 +1,24 @@
+{
+  "input": "[\n  {\"id\":9007199254740993,\"customer\":{\"name\":\"Ada\"},\"items\":[{\"sku\":\"A-1\",\"qty\":2}],\"amount\":1e+500,\"internal\":\"omit\"},\n  {\"id\":9007199254740994,\"customer\":{\"name\":\"Lin, Mei\"},\"items\":[{\"sku\":\"B-2\",\"qty\":3}],\"amount\":-0}\n]",
+  "pointers": "/customer/name\n/id\n/items/0/sku\n/amount",
+  "headers": "customer\nrecord_id\nfirst_sku\namount",
+  "selection": [
+    {
+      "path": "/customer/name",
+      "header": "customer"
+    },
+    {
+      "path": "/id",
+      "header": "record_id"
+    },
+    {
+      "path": "/items/0/sku",
+      "header": "first_sku"
+    },
+    {
+      "path": "/amount",
+      "header": "amount"
+    }
+  ],
+  "expected": "\"customer\",\"record_id\",\"first_sku\",\"amount\"\n\"Ada\",\"9007199254740993\",\"A-1\",\"1e+500\"\n\"Lin, Mei\",\"9007199254740994\",\"B-2\",\"-0\""
+}

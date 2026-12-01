@@ -67,13 +67,13 @@ test('JSON to CSV header union, missing values and nested-cell opt-in',()=>{
  assert.throws(()=>jsonToCsv('[{"a":{"b":1}}]'),/Nested/);
  const nested=jsonToCsv('[{"a":{"b":1},"list":[true]}]',{nested:true,protect:false}).output;
  assert.deepEqual(plain(csvToJson(nested).data),[{a:'{"b":1}',list:'[true]'}]);
- for(const raw of ['{}','[null]','[{},[]]','[[1],[1,2]]','[{}]','[[]]','[{"a":9007199254740993}]'])assert.throws(()=>jsonToCsv(raw),undefined,raw);
+ for(const raw of ['{}','[null]','[{},[]]','[[1],[1,2]]','[{}]','[[]]'])assert.throws(()=>jsonToCsv(raw),undefined,raw);
 });
 test('spreadsheet protection is visible and applies only to strings, including headers',()=>{
  const raw='[{"=header":"=SUM(A1)","negative":-12,"stringNegative":"-12","tab":"\\tvalue"}]';
  const safe=csvToJson(jsonToCsv(raw).output).data[0];
  assert.equal(safe["'=header"],"'=SUM(A1)");assert.equal(safe.negative,'-12');assert.equal(safe.stringNegative,"'-12");assert.equal(safe.tab,"'\tvalue");
- assert.match(jsonToCsv(raw).note,/4 string cells/);
+ assert.match(jsonToCsv(raw).note,/4 spreadsheet-sensitive/);
  const exact=csvToJson(jsonToCsv(raw,{protect:false}).output).data[0];assert.equal(exact['=header'],'=SUM(A1)');assert.equal(exact.stringNegative,'-12');
 });
 test('CSV byte-level round trips preserve Unicode, quoted CRLF, NUL and empty records',()=>{

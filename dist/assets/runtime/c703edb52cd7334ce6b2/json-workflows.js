@@ -2,6 +2,8 @@ import {transformJson,compareJson} from './json-document.js';
 import {decodeFile,LIMITS,outputText} from './data-common.js';
 import {DECISION_DATA} from './decision-guide-data.js';
 import {CASES} from './comparison-mapping-cases.js';
+import {createJsonExplorer} from './json-explorer-ui.js';
+import {JSON_EXPLORER_CASE} from './json-explorer-case.js';
 
 const MINIFY_SAMPLE='{\n  "id": 9007199254740993,\n  "message": "keep  two spaces",\n  "values": [1e+30, true, null]\n}';
 const COMPARE_SAMPLES={
@@ -16,13 +18,15 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
  function initMinify(){
   let mode='minify',result=null,revision=0;
   const input=$('#json-input'),output=$('#json-output'),copy=$('[data-copy="json-output"]');
-  function reset(){result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
+  const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
+  function reset(){explorer.clear();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
   function changed(){revision++;$('#json-run').disabled=false;reset();}
   function labels(){text('#json-run',mode==='minify'?'Minify JSON':mode==='format'?'Format JSON':'Validate JSON');text('#json-output-label',mode==='minify'?'MINIFIED JSON':mode==='format'?'FORMATTED JSON':'VALIDATED DOCUMENT');$('#json-indent-wrap').hidden=mode!=='format';}
   function run(){
    reset();
    try{
-    result=transformJson(input.value,{mode,indent:Number($('#json-indent').value)});output.value=result.output;copy.disabled=false;$('#json-download').disabled=false;
+    const {document,...transformed}=transformJson(input.value,{mode,indent:Number($('#json-indent').value),includeDocument:true});
+    result=transformed;explorer.setDocument(document,input.value);output.value=result.output;copy.disabled=false;$('#json-download').disabled=false;
     text('#json-status',mode==='validate'?'Valid JSON. The original layout is retained; an initial BOM is removed.':`${mode==='minify'?'Minified':'Formatted'} valid JSON. Number tokens, string escapes and field order are preserved.`);
     text('#json-input-bytes',`${result.inputBytes.toLocaleString()} B`);text('#json-output-bytes',`${result.outputBytes.toLocaleString()} B`);
     text('#json-savings',result.savedBytes===0?'Unchanged':`${Math.abs(result.savedPercent).toFixed(1)}% ${result.savedBytes>0?'smaller':'larger'}`);
@@ -36,6 +40,8 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   $('#json-download').onclick=()=>{if(result)download(result.output,`parsecove-${mode}.json`,'application/json;charset=utf-8');};
   const examples={basic:MINIFY_SAMPLE,strings:'{ "message": "keep  two spaces", "line": "one\\ntwo", "slash": "a\\/b", "letter": "\\u0041" }',invalid:'{"a":1,"\\u0061":2}'};
   $$('[data-json-example]').forEach(button=>button.onclick=()=>{changed();input.value=examples[button.dataset.jsonExample];text('#json-file-note','');run();});
+  $('#json-explorer-example').onclick=()=>{changed();input.value=JSON_EXPLORER_CASE.input;text('#json-file-note','');run();};
+  $('#json-explorer-example').disabled=false;
   $('#json-file').onchange=async()=>{
    const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;text('#json-file-note','Reading file locally…');
    try{
@@ -50,7 +56,8 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
  function initCompare(){
   let result=null;const tickets={left:0,right:0},pending={left:false,right:false};
   const copy=$('[data-copy="compare-report"]');
-  function reset(){result=null;$('#compare-rule-status').classList.remove('has-unmatched');text('#compare-report','');text('#compare-rule-status','Compare to record the current rules and any unmatched ignored paths.');$('#compare-rows').replaceChildren();$('#compare-table-wrap').hidden=true;$('#compare-scroll-hint').hidden=true;$('#compare-limit').hidden=true;copy.disabled=true;$('#compare-download').disabled=true;showError('#compare-error',null);text('#compare-summary','Compare the current documents to see their differences.');}
+  const explorers=Object.fromEntries(['left','right'].map(side=>[side,createJsonExplorer($(`[data-json-explorer="jc-${side}"]`),{input:$(`#compare-${side}`),onLocate(range){$(`#compare-${side}-selection-note`).hidden=false;text(`#compare-${side}-selection-note`,`Selected original ${side} value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}})]));
+  function reset(){for(const side of ['left','right']){explorers[side].clear();$(`#compare-${side}-selection-note`).hidden=true;}result=null;$('#compare-rule-status').classList.remove('has-unmatched');text('#compare-report','');text('#compare-rule-status','Compare to record the current rules and any unmatched ignored paths.');$('#compare-rows').replaceChildren();$('#compare-table-wrap').hidden=true;$('#compare-scroll-hint').hidden=true;$('#compare-limit').hidden=true;copy.disabled=true;$('#compare-download').disabled=true;showError('#compare-error',null);text('#compare-summary','Compare the current documents to see their differences.');}
   function ruleLabels(){$('#compare-key-options').hidden=$('#compare-array-mode').value!=='keyed';}
   function setRules(options={}){$('#compare-array-mode').value=options.arrayMode||'ordered';$('#compare-array-path').value=options.arrayPath??'/items';$('#compare-array-key').value=options.arrayKey||'/id';$('#compare-ignore-paths').value=(options.ignorePaths||[]).join('\n');ruleLabels();}
   function selectedRules(){return {arrayMode:$('#compare-array-mode').value,arrayPath:$('#compare-array-path').value,arrayKey:$('#compare-array-key').value,ignorePaths:$('#compare-ignore-paths').value.split(/\r\n|\r|\n/).filter(path=>path.trim()!=='')};}
@@ -59,8 +66,9 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   function run(){
    if(pending.left||pending.right)return;reset();
    try{
-    const compared=compareJson($('#compare-left').value,$('#compare-right').value,selectedRules());
+    const {documents,...compared}=compareJson($('#compare-left').value,$('#compare-right').value,{...selectedRules(),includeDocuments:true});
     const report=outputText(JSON.stringify(compared,null,2));
+    for(const side of ['left','right'])explorers[side].setDocument(documents[side],$(`#compare-${side}`).value);
     result=report;text('#compare-report',report);copy.disabled=false;$('#compare-download').disabled=false;
     const custom=compared.rules.arrayMode!=='ordered'||compared.rules.ignoredPaths.length>0;
     text('#compare-summary',compared.equal?(custom?'Equal under the selected comparison rules. Check the recorded rules; source text may differ.':compared.textIdentical?'Same JSON values and identical source text.':'Same JSON values. Source layout, object key order, string escapes or number spelling differ.'):`${compared.differences.length} ${compared.limited?'listed ':''}${compared.differences.length===1?'difference':'differences'} found.${compared.limited?' More differences exist.':''}`);
@@ -73,9 +81,11 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
      const path=document.createElement('th');path.scope='row';const pointer=document.createElement('code');pointer.textContent=difference.path===''?'(root)':difference.path;path.append(pointer);row.append(path);
      if(difference.beforePath!==null&&difference.afterPath!==null&&difference.beforePath!==difference.afterPath){const directions=document.createElement('small');directions.className='compare-source-paths';directions.textContent=`Left: ${difference.beforePath||'(root)'} · Right: ${difference.afterPath||'(root)'}`;path.append(directions);}
      const change=document.createElement('td');const label=document.createElement('span');label.className=`diff-kind ${difference.change}`;label.textContent=difference.change;change.append(label);row.append(change);
-     for(const value of [difference.before,difference.after]){
+     for(const [side,value,sourcePath] of [['left',difference.before,difference.beforePath],['right',difference.after,difference.afterPath]]){
       const cell=document.createElement('td'),type=document.createElement('span');type.className='diff-value-type';type.textContent=value?`${value.type}${value.truncated?' · preview':''}`:'missing';cell.append(type);
-      const content=document.createElement('pre');content.textContent=value?value.json:'—';cell.append(content);row.append(cell);
+      const content=document.createElement('pre');content.textContent=value?value.json:'—';cell.append(content);
+      if(sourcePath!==null){const locate=document.createElement('button');locate.type='button';locate.className='button small compare-locate';locate.dataset.locateSide=side;locate.dataset.locatePath=sourcePath;locate.textContent=`Locate ${side} source`;locate.onclick=()=>explorers[side].reveal(sourcePath,{locate:true});cell.append(locate);}
+      row.append(cell);
      }
      $('#compare-rows').append(row);
     }
