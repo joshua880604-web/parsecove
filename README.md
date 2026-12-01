@@ -2,6 +2,16 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## Tool topic pages
+
+All 24 existing tool URLs are also task-focused topic pages. `tool_topic_content.py` supplies an original worked case, three appropriate-use/scope explanations, four tutorial steps and selected additional FAQ answers for each tool. `tool_topics.py` enriches the existing template at build time: the workbench stays first; seven in-page links connect the existing introduction, live tool, complete case, use cases, comparison, tutorial and FAQ. Existing reference sections and contextual links to the 14 guides and three collections remain in place. No parallel landing-page URLs or extra Sitemap entries are created.
+
+`tool-topic-cases.json` contains complete public inputs, settings and independently specified expectations. Number tokens, real backslashes, HTML character references, UTF-8 bytes, final newlines and image bytes are preserved. Image examples use the actual bundled PNG; UUID reference values illustrate format and are explicitly not fresh generated IDs. Copying a case does not alter the live workbench. `dist/assets/tool-topics.css` is loaded only on tool pages and is included in the content-addressed runtime assets.
+
+`tool_topic_peers.py` holds dated first-party source links and narrow descriptions of alternatives. Each page compares its own actual workflow with two relevant alternatives, including editor/table workflows where appropriate. These descriptions are not speed, privacy or accuracy benchmarks and assign no invented scores. Recheck the sources when revising the comparison. Keyword research informs intent and wording; it does not justify promising XLSX editing, generating UUID v7, language-specific integrations or unlimited file handling that the tools do not implement.
+
+`node --test tests/tool-topics.test.mjs` checks all 24 worked expectations against production conversion modules and the generated HTML, including exact copied source and result representations. `python3 tests/tool_topics.py` starts and cleans up its own local server, mocks the exact Google advertising loader, checks all topic anchors and 48 exact copies, tests 72 responsive layouts and all 24 pages without JavaScript, and exercises nine real workbench workflows plus sharing. It writes screenshots and a report under `/workspace/work/parsecove-topic-pages-qa`. This test sends no real advertising requests. Run the static SEO, schema, runtime-asset and AdSense checks after a final build as well.
+
 ## Use the tools
 
 | Tool | What it does |

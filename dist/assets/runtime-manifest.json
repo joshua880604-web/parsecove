@@ -1,9 +1,9 @@
 {
-  "current": "42d99cc54a2333f48d00",
+  "current": "e3f8c0e149e2830c1849",
   "versions": [
-    "fc2d98d670896cb7b487",
     "6282f329cc4d69c23d75",
-    "42d99cc54a2333f48d00"
+    "42d99cc54a2333f48d00",
+    "e3f8c0e149e2830c1849"
   ],
   "files": [
     "ad-slots.css",
@@ -49,6 +49,7 @@
     "share-export-core.js",
     "sharing.js",
     "style.css",
+    "tool-topics.css",
     "ui.css",
     "url-parser-core.js",
     "url-parser-tool.js",
