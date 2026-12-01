@@ -2,6 +2,8 @@
 import {parseTree,createScanner,SyntaxKind,printParseErrorCode} from './vendor/jsonc-parser.js';
 import {inputText,outputText,treeBudget,LIMITS} from './data-common.js';
 import {requireUnicode} from './conversion-core.js';
+import {pointerSegment} from './json-pointer.js';
+import {comparisonOptions} from './json-compare-options.js';
 
 export function jsonDocument(raw){
  const source=inputText(raw),scanner=createScanner(source,true);let depth=0,values=0;
@@ -59,8 +61,8 @@ function numberIdentity(token){
  const exponent=BigInt(match[4]||'0')-BigInt(fraction.length)+BigInt(trailing);
  return `${match[1]}${digits}e${exponent}`;
 }
-export function pointerSegment(key){return String(key).replace(/~/g,'~0').replace(/\//g,'~1');}
-export function compareJson(leftRaw,rightRaw,{maxDifferences=200}={}){
+export {pointerSegment};
+export function compareJson(leftRaw,rightRaw,{maxDifferences=200,ignorePaths=[],arrayMode='ordered',arrayPath='/items',arrayKey='/id'}={}){
  if(!Number.isInteger(maxDifferences)||maxDifferences<1||maxDifferences>200)throw Error('The difference limit must be between 1 and 200.');
  let left,right;
  try{left=jsonDocument(leftRaw);}catch(e){throw Error(`Left document: ${e.message}`);}
@@ -69,34 +71,39 @@ export function compareJson(leftRaw,rightRaw,{maxDifferences=200}={}){
  for(const doc of [left,right]){
   const walk=node=>{if(node.type==='number')numberIdentity(doc.source.slice(node.offset,node.offset+node.length));for(const child of node.children||[])walk(child);};walk(doc.root);
  }
+ const options=comparisonOptions(left,right,{ignorePaths,arrayMode,arrayPath,arrayKey},numberIdentity);
  const differences=[];let limited=false,reportSize=0,limitReason=null;
  function preview(doc,node){
   if(!node)return null;const raw=doc.source.slice(node.offset,node.offset+node.length),truncated=raw.length>500;
   return {type:node.type,json:truncated?raw.slice(0,500).replace(/[\uD800-\uDBFF]$/,'')+'…':raw,truncated};
  }
- function emit(path,a,b){
-  if(differences.length===maxDifferences){limited=true;limitReason='difference-count';return;}
-  if(path.length>4096)throw Error('A difference path exceeds 4,096 characters. Use shorter field names or compare a smaller subtree.');
-  const difference={path,change:!a?'added':!b?'removed':'changed',before:preview(left,a),after:preview(right,b)};
+ function emit(pathA,pathB,a,b){
+  if(differences.length===maxDifferences){limited=true;limitReason='difference-count';return false;}
+  if((pathA?.length||0)>4096||(pathB?.length||0)>4096)throw Error('A difference path exceeds 4,096 characters. Use shorter field names or compare a smaller subtree.');
+  const difference={path:a?pathA:pathB,beforePath:a?pathA:null,afterPath:b?pathB:null,change:!a?'added':!b?'removed':'changed',before:preview(left,a),after:preview(right,b)};
   reportSize+=JSON.stringify(difference).length;
-  if(reportSize>500_000){limited=true;limitReason='report-size';return;}
-  differences.push(difference);
+  if(reportSize>500_000){limited=true;limitReason='report-size';return false;}
+  differences.push(difference);return true;
  }
- function walk(a,b,path){
+ function walk(a,b,pathA,pathB){
   if(limited)return;
-  if(!a||!b||a.type!==b.type){emit(path,a,b);return;}
+  if(options.ignored.has(pathA)||options.ignored.has(pathB))return;
+  if(!a||!b||a.type!==b.type){emit(pathA,pathB,a,b);return;}
   if(a.type==='object'){
    const first=new Map((a.children||[]).map(p=>[p.children[0].value,p.children[1]]));
    const second=new Map((b.children||[]).map(p=>[p.children[0].value,p.children[1]]));
    for(const key of [...new Set([...first.keys(),...second.keys()])].sort()){
-    walk(first.get(key),second.get(key),path+'/'+pointerSegment(key));if(limited)break;
+    walk(first.get(key),second.get(key),pathA+'/'+pointerSegment(key),pathB+'/'+pointerSegment(key));if(limited)break;
    }
   }else if(a.type==='array'){
-   for(let i=0;i<Math.max(a.children?.length||0,b.children?.length||0);i++){walk(a.children?.[i],b.children?.[i],path+'/'+i);if(limited)break;}
+   if(arrayMode==='unordered')options.unordered(a,b,pathA,pathB,emit);
+   else if(options.isKeyed(a,b)){
+    for(const [first,second] of options.keyedPairs()){walk(first?.node,second?.node,pathA+'/'+(first?.index??second.index),pathB+'/'+(second?.index??first.index));if(limited)break;}
+   }else for(let i=0;i<Math.max(a.children?.length||0,b.children?.length||0);i++){walk(a.children?.[i],b.children?.[i],pathA+'/'+i,pathB+'/'+i);if(limited)break;}
   }else if(a.type==='number'){
-   if(numberIdentity(left.source.slice(a.offset,a.offset+a.length))!==numberIdentity(right.source.slice(b.offset,b.offset+b.length)))emit(path,a,b);
-  }else if(a.value!==b.value)emit(path,a,b);
+   if(numberIdentity(left.source.slice(a.offset,a.offset+a.length))!==numberIdentity(right.source.slice(b.offset,b.offset+b.length)))emit(pathA,pathB,a,b);
+  }else if(a.value!==b.value)emit(pathA,pathB,a,b);
  }
- walk(left.root,right.root,'');
- return {equal:!differences.length,textIdentical:leftRaw===rightRaw,limited,limitReason,differences,policy:'Object member order is ignored; array indexes matter. Numbers compare as exact base-10 values; 1 and 1.0 match, as do 0 and -0. Paths are JSON Pointers, limited to 4,096 characters. Previews over 500 characters are truncated. Difference entries are limited to 200 and 500,000 serialized characters. No patch or automatic merge is generated.'};
+ walk(left.root,right.root,'','');
+ return {equal:!differences.length,textIdentical:leftRaw===rightRaw,limited,limitReason,differences,rules:options.rules,policy:`Object member order is ignored. Array mode: ${arrayMode}. Unordered mode compares complete values as multisets, preserving duplicate counts; unmatched values are removed/added. Keyed matching uses unique string/number IDs at the selected array path; left/right pointers retain original indexes. Ignored pointers exclude exact subtrees, not syntax validation. Numbers compare as exact base-10 values; 1 and 1.0 match, as do 0 and -0. Paths are JSON Pointers, limited to 4,096 characters. Previews over 500 characters are truncated. Difference entries are limited to 200 and 500,000 serialized characters. Equality is under the reported rules, not source identity. No patch or automatic merge is generated.`};
 }

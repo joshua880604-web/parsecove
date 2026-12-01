@@ -1,9 +1,9 @@
 {
-  "current": "96c553787eee4dfd6efd",
+  "current": "c2938905c0cc4b6386ae",
   "versions": [
-    "c770a8d051d79147c099",
     "806d7227cd0598f4ff25",
-    "96c553787eee4dfd6efd"
+    "96c553787eee4dfd6efd",
+    "c2938905c0cc4b6386ae"
   ],
   "files": [
     "ad-slots.css",
@@ -12,6 +12,8 @@
     "binary-core.js",
     "binary-tool.js",
     "clamp-core.js",
+    "clamp-token-cases.js",
+    "clamp-tokens-core.js",
     "clamp-tool.js",
     "collections.js",
     "comparison-mapping-cases.js",

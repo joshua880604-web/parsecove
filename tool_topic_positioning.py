@@ -3,7 +3,7 @@ CHOOSE={
  'unix-timestamp-converter':'Choose it when a log review needs explicit seconds or milliseconds, a timezone-aware date and a CSV batch with per-row errors.',
  'px-to-rem':'Choose it when a spacing list uses a non-default root and you need the root, units and rounding retained in a conversion CSV.',
  'rem-to-px':'Choose it when you need to explain a component’s CSS-pixel lengths at its actual root size and check a complete size list.',
- 'css-clamp-generator':'Choose it when one fluid font rule needs a visible formula, point checks and an isolated preview whose root and viewport can be changed independently.',
+ 'css-clamp-generator':'Choose it when fluid fonts or a named token set need explicit viewport/container references, exported assumptions, and browser measurements with separate root and width controls.',
  'base64':'Choose it when a UTF-8 field needs explicit alphabet selection and actionable padding, unused-bit or invalid-text errors instead of guessed repair.',
  'base64url-decode':'Choose it when an unpadded URL-safe value needs both byte inspection and a separate, strict UTF-8 interpretation.',
  'base64-to-image':'Choose it when you need to verify the detected image format and dimensions, inspect a MIME mismatch and recover the original bytes.',
