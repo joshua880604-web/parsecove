@@ -31,7 +31,7 @@ for file in (ROOT/'dist').rglob('*.html'):
         assert len(d.ads)==1 and d.ads[0][0],file
         attrs=d.ads[0][1];assert attrs['src']==SCRIPT and 'async' in attrs and attrs['crossorigin']=='anonymous',file
         routes.append(urlsplit(d.canonical).path)
-assert len(routes)==45 and len(excluded)==4
+assert len(routes)==45 and len(excluded)==5
 assert (ROOT/'ads.txt').read_bytes()==(ROOT/'dist/ads.txt').read_bytes()
 privacy=(ROOT/'dist/privacy/index.html').read_text()
 assert 'Google advertising' in privacy and 'https://policies.google.com/technologies/partner-sites' in privacy
@@ -58,7 +58,7 @@ try:
         for route in routes:
             page.goto(base+route);page.wait_for_function('window.__adsenseTestLoads===1')
             expect(page.locator('head script[src="'+SCRIPT+'"]')).to_have_count(1)
-        for route in ['/404.html','/embed/px-to-rem/','/embed/rem-to-px/','/embed/hex-to-rgba/']:
+        for route in ['/404.html','/embed/px-to-rem/','/embed/rem-to-px/','/embed/hex-to-rgba/','/embed/css-clamp-generator/']:
             page.goto(base+route);assert page.evaluate('window.__adsenseTestLoads===undefined')
         # Actual tool interactions do not add input text to the configured loader URL.
         marker='PRIVATE_AD_CHECK_618'

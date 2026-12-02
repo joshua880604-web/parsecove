@@ -1,14 +1,21 @@
 const $=selector=>document.querySelector(selector),slug=document.body.dataset.embedTool;
-const color=slug==='hex-to-rgba';
-const core=color?await import('./rgba-core.js'):await import('./core.js');
+const color=slug==='hex-to-rgba',clamp=slug==='css-clamp-generator';
+const core=clamp?await import('./clamp-core.js'):color?await import('./rgba-core.js'):await import('./core.js');
 const input=$('#embed-input'),output=$('#embed-output'),buttons=[...document.querySelectorAll('[data-embed-copy]')];
 let revision=0;
-function clear(){revision++;output.value='';if(color){$('#embed-alpha-note').textContent='4- and 8-digit HEX supply their own alpha.';$('#embed-hex-output').value='';$('#embed-fill').style.backgroundColor='transparent';}buttons.forEach(b=>b.disabled=true);$('#embed-error').hidden=true;$('#embed-error').textContent='';$('#embed-status').textContent='';}
+function clear(){revision++;output.value='';if(color){$('#embed-alpha-note').textContent='4- and 8-digit HEX supply their own alpha.';$('#embed-hex-output').value='';$('#embed-fill').style.backgroundColor='transparent';}if(clamp){$('#embed-reference').textContent='';$('#embed-container-note').hidden=true;}buttons.forEach(b=>b.disabled=true);$('#embed-error').hidden=true;$('#embed-error').textContent='';$('#embed-status').textContent='';}
 function run(){
  clear();if(color)$('#embed-alpha').disabled=false;
- if(!input.value.trim()){ $('#embed-status').textContent='Enter a value to convert.';return; }
+ if(!clamp&&!input.value.trim()){ $('#embed-status').textContent='Enter a value to convert.';return; }
  try{
-  if(color){
+  if(clamp){
+   const result=core.generateClamp({start:input.value,end:$('#embed-clamp-end').value,minWidth:$('#embed-min-width').value,maxWidth:$('#embed-max-width').value,root:$('#embed-root').value,inputUnit:$('#embed-input-unit').value,outputUnit:$('#embed-output-unit').value,widthUnit:$('#embed-width-unit').value});
+   output.value=result.css;
+   const widths=[result.minWidth,(result.minWidth+result.maxWidth)/2,result.maxWidth];
+   $('#embed-reference').textContent=`At a ${result.root}px reference root: `+widths.map(w=>`${w}px width gives ${core.cssNumber(core.evaluateClamp(result,w))}px`).join('; ')+'. These are calculated reference checks, not measurements of the host page.';
+   $('#embed-container-note').hidden=result.widthUnit!=='cqw';
+   $('#embed-status').textContent=`CSS ready. Apply it in your own layout using ${result.widthUnit==='cqw'?'an eligible container':'viewport width'}. Check text resizing in that layout.`;
+  }else if(color){
    const embedded=/^#?(?:[a-f\d]{4}|[a-f\d]{8})$/i.test(input.value.trim());$('#embed-alpha').disabled=embedded;
    if(!embedded&&$('#embed-alpha').validity.badInput)throw Error('Enter a decimal opacity from 0 to 1.');
    const result=core.rgbaFromHex(input.value,$('#embed-alpha').value);output.value=result.rgba;$('#embed-hex-output').value=result.hex;$('#embed-fill').style.backgroundColor=result.rgba;

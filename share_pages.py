@@ -102,8 +102,9 @@ def share_meta(data):
 
 def share_heading(body, data):
     label = 'Share guide' if data['kind']=='guide' else 'Share tool'
+    embed_link = '<a class="button embed-shortcut" href="#embed-calculator">Embed</a>' if data['embed'] else ''
     icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>'
-    return re.sub(r'(<h1(?:\s[^>]*)?>[\s\S]*?</h1>)', lambda m: '<div class="page-title-row">'+m[1]+'<button type="button" class="button share-trigger" aria-haspopup="dialog" aria-controls="share-dialog" disabled>'+icon+label+'</button></div><noscript><p class="hint">Copy this page’s address to share it. Your inputs are not part of the link.</p></noscript>', body, count=1)
+    return re.sub(r'(<h1(?:\s[^>]*)?>[\s\S]*?</h1>)', lambda m: '<div class="page-title-row">'+m[1]+'<button type="button" class="button share-trigger" aria-haspopup="dialog" aria-controls="share-dialog" disabled>'+icon+label+'</button>'+embed_link+'</div><noscript><p class="hint">Copy this page’s address to share it. Your inputs are not part of the link.</p></noscript>', body, count=1)
 
 
 def share_dialog(data):

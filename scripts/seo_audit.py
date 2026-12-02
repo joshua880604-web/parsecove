@@ -69,7 +69,7 @@ def audit(dist, origin):
         doc=Document();doc.feed(file.read_text());docs[route]=doc
         if relative!='404.html' and not relative.endswith('index.html'):fail('URL','unexpected_html_route',route,relative)
     error_route='/404.html'
-    embed_routes={'/embed/'+slug+'/':'/'+slug+'/' for slug in ['px-to-rem','rem-to-px','hex-to-rgba']}
+    embed_routes={'/embed/'+slug+'/':'/'+slug+'/' for slug in ['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator']}
     indexable={k:v for k,v in docs.items() if k!=error_route and k not in embed_routes}
     for route in embed_routes:
         if route not in docs:fail('Structure','missing_embed_page',route,'Expected generated calculator')

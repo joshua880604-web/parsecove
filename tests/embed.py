@@ -2,20 +2,21 @@
 from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright, expect
-from serve_embed import SITE, PUBLISHER, SLUGS
+from serve_embed import SITE, PUBLISHER, SLUGS, ADS, guard_context
 
 OUT=Path('/workspace/work/parsecove-embed-qa');OUT.mkdir(exist_ok=True)
 errors=[];external=[];uploads=[];csp=[];requests=[];layouts=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
     ctx=browser.new_context(viewport={'width':1200,'height':1000},permissions=['clipboard-read','clipboard-write'])
+    guard_context(ctx)
     page=ctx.new_page();page.emulate_media(reduced_motion='reduce')
     ctx.on('page',lambda pg:pg.on('pageerror',lambda e:errors.append(str(e))))
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:csp.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'Refused to' in m.text) else None)
     def requested(r):
         requests.append((r.method,r.url,r.headers.get('referer','')))
-        if not r.url.startswith((SITE,PUBLISHER,'blob:','data:','about:')):external.append(r.url)
+        if r.url!=ADS and not r.url.startswith((SITE,PUBLISHER,'blob:','data:','about:')):external.append(r.url)
         if r.method not in ['GET','HEAD']:uploads.append(r.url)
     ctx.on('request',requested)
     def publisher(slug):
@@ -42,6 +43,34 @@ with sync_playwright() as p:
     f.locator('#embed-input').fill(' '.join(['1']*1001));expect(f.locator('#embed-error')).to_contain_text('1,000')
     f.locator('#embed-input').fill('');expect(f.locator('#embed-error')).not_to_be_visible()
     assert page.evaluate('receivedMessages.length')==0
+
+    # Complete fluid rule, container context, decreasing/fixed slopes and recovery.
+    f=publisher('css-clamp-generator')
+    default_css='.fluid-text {\n  font-size: clamp(1rem, calc(0.5rem + 2vw), 2rem);\n}'
+    value(f,'#embed-output',default_css);copy(f,'embed-output',default_css)
+    expect(f.locator('#embed-reference')).to_contain_text('800px width gives 24px')
+    f.locator('#embed-width-unit').select_option('cqw')
+    assert 'container-type: inline-size' in f.locator('#embed-output').input_value()
+    assert '2cqw' in f.locator('#embed-output').input_value()
+    expect(f.locator('#embed-container-note')).to_be_visible()
+    f.locator('#embed-input-unit').select_option('rem')
+    f.locator('#embed-input').fill('2');f.locator('#embed-clamp-end').fill('1')
+    assert 'clamp(1rem, calc(2.5rem - 2cqw), 2rem)' in f.locator('#embed-output').input_value()
+    expect(f.locator('#embed-reference')).to_contain_text('400px width gives 32px')
+    f.locator('#embed-clamp-end').fill('2')
+    assert 'clamp(2rem, 2rem, 2rem)' in f.locator('#embed-output').input_value()
+    f.locator('#embed-max-width').fill('400');value(f,'#embed-output','')
+    expect(f.locator('#embed-error')).to_contain_text('greater than')
+    expect(f.locator('[data-embed-copy]')).to_be_disabled();expect(f.locator('#embed-reference')).to_be_empty()
+    f.locator('#embed-max-width').fill('1200');f.locator('#embed-root').fill('0')
+    value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-root').fill('20');f.locator('#embed-clamp-end').fill('1')
+    f.locator('#embed-output-unit').select_option('px');f.locator('#embed-width-unit').select_option('vw')
+    value(f,'#embed-output','.fluid-text {\n  font-size: clamp(20px, calc(50px - 2.5vw), 40px);\n}')
+    expect(f.locator('#embed-error')).not_to_be_visible();expect(f.locator('#embed-container-note')).not_to_be_visible()
+    page.wait_for_load_state('networkidle');before=len(requests)
+    f.locator('#embed-input').fill('1.5');f.locator('#embed-root').fill('16');page.wait_for_timeout(100)
+    assert len(requests)==before and page.evaluate('receivedMessages.length')==0
     f=publisher('rem-to-px');value(f,'#embed-output','24px');f.locator('#embed-root').fill('20')
     value(f,'#embed-output','30px');copy(f,'embed-output','30px')
     f.locator('#embed-input').fill('.333333');f.locator('#embed-precision').select_option('2');value(f,'#embed-output','6.67px')
@@ -65,17 +94,17 @@ with sync_playwright() as p:
     for slug in SLUGS:
         page.set_viewport_size({'width':1440,'height':1100});page.goto(SITE+'/'+slug+'/?input=PRIVATE_MARKER#PRIVATE_MARKER')
         expect(page.locator('.share-trigger')).to_be_enabled()
-        main_input='#rgba-input' if slug=='hex-to-rgba' else '#px-input'
-        page.locator(main_input).fill('#abcdef' if slug=='hex-to-rgba' else '739123')
+        main_input='#clamp-start' if slug=='css-clamp-generator' else '#rgba-input' if slug=='hex-to-rgba' else '#px-input'
+        page.locator(main_input).fill('#abcdef' if slug=='hex-to-rgba' else '739.123' if slug=='css-clamp-generator' else '739123')
         page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
         expect(page.locator('#share-tab-embed')).to_have_attribute('aria-selected','true')
         expect(page.locator('#share-panel')).not_to_be_visible()
         assert page.locator('#share-dialog').get_attribute('aria-describedby')=='embed-intro'
         code=page.locator('#embed-code').input_value()
-        assert 'PRIVATE_MARKER' not in code and '739123' not in code and '#abcdef' not in code
+        assert all(v not in code for v in ['PRIVATE_MARKER','739123','739.123','#abcdef'])
         page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
         expect(preview.locator('#embed-input')).to_be_enabled()
-        value(preview,'#embed-input','#244cda' if slug=='hex-to-rgba' else '1.5' if slug=='rem-to-px' else '24')
+        value(preview,'#embed-input','#244cda' if slug=='hex-to-rgba' else '16' if slug=='css-clamp-generator' else '1.5' if slug=='rem-to-px' else '24')
         for width in ['responsive','360','600']:
             page.locator('#embed-width').select_option(width)
             for height in ['560','680','800']:
@@ -101,6 +130,12 @@ with sync_playwright() as p:
         page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
         value(page,'#embed-width','responsive');value(page,'#embed-height','680');expect(page.locator('#embed-credit')).to_be_checked()
         page.locator('#share-close').click()
+        # The publisher callout opens Embed directly and restores its own focus.
+        page.locator('[data-open-embed]').click()
+        expect(page.locator('#share-tab-embed')).to_be_focused()
+        expect(page.locator('#share-tab-embed')).to_have_attribute('aria-selected','true')
+        expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
+        page.keyboard.press('Escape');expect(page.locator('[data-open-embed]')).to_be_focused()
     page.goto(SITE+'/base64/');page.locator('.share-trigger').click();expect(page.locator('[role="tablist"]')).to_have_count(1)
     expect(page.locator('#share-tab-embed')).to_have_count(0);expect(page.locator('#share-tab-cite')).to_be_visible()
 
@@ -121,6 +156,7 @@ with sync_playwright() as p:
 
     # Clipboard denial selects the exact result/code for manual copying.
     denied=browser.new_context(viewport={'width':1000,'height':1000})
+    guard_context(denied)
     denied.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new DOMException('Denied','NotAllowedError')}}})")
     d=denied.new_page();d.goto(PUBLISHER+'/px-to-rem');f=d.frame_locator('iframe');expect(f.locator('[data-embed-copy]')).to_be_enabled()
     f.locator('[data-embed-copy]').click();expect(f.locator('#embed-status')).to_contain_text('copy it manually')
@@ -132,6 +168,7 @@ with sync_playwright() as p:
     d.goto(SITE+'/px-to-rem/');d.locator('.share-trigger').click();d.locator('#share-tab-embed').click();d.locator('#embed-copy').click()
     expect(d.locator('#embed-code')).to_be_focused();expect(d.locator('#share-status')).to_contain_text('copy it manually');denied.close()
     nojs=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':900});static=nojs.new_page()
+    guard_context(nojs)
     for slug in SLUGS:
         static.goto(SITE+'/embed/'+slug+'/');expect(static.locator('#embed-input')).to_be_disabled()
         assert static.locator('#embed-output').input_value() and static.evaluate('document.documentElement.scrollWidth<=innerWidth')

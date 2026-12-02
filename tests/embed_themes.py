@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import json,re
 from playwright.sync_api import sync_playwright,expect
-from serve_embed import SITE,PUBLISHER,SLUGS
+from serve_embed import SITE,PUBLISHER,SLUGS,ADS,guard_context
 
 OUT=Path('/workspace/work/parsecove-embed-theme-qa');OUT.mkdir(exist_ok=True)
 LIGHT='rgb(247, 249, 252)';DARK='rgb(16, 26, 43)'
@@ -19,17 +19,18 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
     for system in ['light','dark']:
         ctx=browser.new_context(color_scheme=system,viewport={'width':1200,'height':1000},permissions=['clipboard-read','clipboard-write'])
+        guard_context(ctx)
         page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('console',lambda m:csp.append(m.text) if m.type=='error' and 'Content Security Policy' in m.text else None)
         def requested(r):
             requests.append((r.method,r.url))
-            if not r.url.startswith((SITE,PUBLISHER,'blob:','data:','about:')):external.append(r.url)
+            if r.url!=ADS and not r.url.startswith((SITE,PUBLISHER,'blob:','data:','about:')):external.append(r.url)
             if r.method not in ['GET','HEAD']:uploads.append(r.url)
         ctx.on('request',requested)
         for slug in SLUGS:
             page.goto(PUBLISHER+'/'+slug);frame=page.frame_locator('iframe');expect(frame.locator('#embed-input')).to_be_enabled()
             expect(frame.locator('body')).to_have_css('background-color',LIGHT) # old embeds without a token stay light
-            frame.locator('#embed-input').fill('#abcdef' if slug=='hex-to-rgba' else '739123')
+            frame.locator('#embed-input').fill('#abcdef' if slug=='hex-to-rgba' else '31.25' if slug=='css-clamp-generator' else '739123')
             original=frame.locator('#embed-output').input_value();frame.locator('body').evaluate("()=>window.themeInstance='keep-this-document'")
             page.wait_for_load_state('networkidle');before=len(requests)
             for host in ['light','dark']:
@@ -52,7 +53,7 @@ with sync_playwright() as p:
             expect(page.locator('.share-trigger')).to_be_enabled();page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
             expect(page.locator('#embed-theme')).to_have_value('light');page.locator('#embed-preview').click()
             frame=page.frame_locator('#embed-preview-slot iframe');expect(frame.locator('#embed-input')).to_be_enabled()
-            frame.locator('#embed-input').fill('#abcdef' if slug=='hex-to-rgba' else '739123')
+            frame.locator('#embed-input').fill('#abcdef' if slug=='hex-to-rgba' else '31.25' if slug=='css-clamp-generator' else '739123')
             original=frame.locator('#embed-output').input_value();frame.locator('body').evaluate("()=>window.themeInstance='builder-document'")
             for theme in ['dark','auto','light']:
                 page.locator('#embed-theme').select_option(theme)

@@ -8,7 +8,16 @@ from threading import Thread, Event
 ROOT=Path(__file__).resolve().parents[1]
 SITE='http://127.0.0.1:3028'
 PUBLISHER='http://127.0.0.1:3029'
-SLUGS=['px-to-rem','rem-to-px','hex-to-rgba']
+SLUGS=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator']
+ADS='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145325695425659'
+
+def guard_context(context):
+    def guard(route):
+        if route.request.url==ADS:
+            route.fulfill(status=200,content_type='application/javascript',body='/* Mock advertising during embed QA. */')
+        elif route.request.url.startswith((SITE+'/',PUBLISHER+'/','data:','blob:','about:')):route.continue_()
+        else:route.abort()
+    context.route('**/*',guard)
 
 class Site(SimpleHTTPRequestHandler):
     def end_headers(self):

@@ -2,7 +2,26 @@
 from pathlib import Path
 import html
 
-EMBED_TOOLS = {'px-to-rem':'PX to REM','rem-to-px':'REM to PX','hex-to-rgba':'HEX to RGBA'}
+EMBED_TOOLS = {'px-to-rem':'PX to REM','rem-to-px':'REM to PX','hex-to-rgba':'HEX to RGBA','css-clamp-generator':'CSS Clamp Generator'}
+
+GUIDE_EMBEDS = {
+    'guides/rem-vs-em':['px-to-rem','rem-to-px'],
+    'guides/css-clamp-fluid-typography':['css-clamp-generator'],
+}
+
+
+def embed_discovery(body, slug, kind):
+    if kind=='tool' and slug in EMBED_TOOLS:
+        block='<aside class="embed-publish" id="embed-calculator" aria-labelledby="embed-publish-title"><p class="eyebrow">FOR TUTORIALS &amp; DOCUMENTATION</p><h2 id="embed-publish-title">Add this calculator to your website</h2><p>Give readers a working '+html.escape(EMBED_TOOLS[slug])+' calculator in your article or documentation. Choose a size and theme, then copy the iframe code. It starts with public defaults, without your current inputs. The embedded calculator has no advertising.</p><div class="actions"><button type="button" class="button" data-open-embed aria-haspopup="dialog" aria-controls="share-dialog" disabled>Get embed code</button><a href="/embed/'+slug+'/" target="_blank" rel="noopener">Open standalone calculator</a></div><p class="hint">Use a Custom HTML block that permits iframes. The source link is optional; the calculator processes values inside its frame.</p></aside>'
+        marker='<section class="learn"'
+        if marker not in body:raise ValueError('Missing reference insertion point: '+slug)
+        return body.replace(marker,block+marker,1)
+    if kind=='guide' and slug in GUIDE_EMBEDS:
+        links=''.join('<a class="button" href="/'+tool+'/#embed-calculator">'+html.escape(EMBED_TOOLS[tool])+' embed</a>' for tool in GUIDE_EMBEDS[slug])
+        block='<aside class="embed-publish" aria-labelledby="embed-publish-title"><p class="eyebrow">PUBLISH THIS WORKFLOW</p><h2 id="embed-publish-title">Let readers try the calculation</h2><p>Add an interactive calculator alongside your tutorial. Open its embed options to choose a size and theme, preview it and copy the HTML. It uses public defaults, without carrying values from this guide or your tool session.</p><div class="actions">'+links+'</div><p class="hint">The standalone embeds have no advertising. Your publishing platform must allow custom iframes.</p></aside>'
+        if '</article>' not in body:raise ValueError('Missing guide insertion point: '+slug)
+        return body.replace('</article>',block+'</article>',1)
+    return body
 
 
 def embed_settings(slug):
@@ -14,8 +33,12 @@ def embed_panel():
 
 
 def mini_page(slug, title):
-    color=slug=='hex-to-rgba';rem=slug=='rem-to-px'
-    if color:
+    color=slug=='hex-to-rgba';rem=slug=='rem-to-px';clamp=slug=='css-clamp-generator'
+    if clamp:
+        form='''<p class="hint">Build one bounded fluid font rule for your own layout. The main tool also offers design-token batches and a browser preview.</p><div class="embed-fields"><div><label for="embed-input">Starting font size</label><input id="embed-input" type="number" min="0.01" max="1000" step="any" value="16" disabled></div><div><label for="embed-clamp-end">Ending font size</label><input id="embed-clamp-end" type="number" min="0.01" max="1000" step="any" value="32" disabled></div><div><label for="embed-input-unit">Font size input unit</label><select id="embed-input-unit" disabled><option value="px">px</option><option value="rem">rem</option></select></div><div><label for="embed-output-unit">CSS output unit</label><select id="embed-output-unit" disabled><option value="rem">rem</option><option value="px">px</option></select></div><div><label for="embed-min-width">Smaller width (CSS px)</label><input id="embed-min-width" type="number" min="100" max="10000" step="1" value="400" disabled></div><div><label for="embed-max-width">Larger width (CSS px)</label><input id="embed-max-width" type="number" min="100" max="10000" step="1" value="1200" disabled></div><div><label for="embed-root">Reference root (px)</label><input id="embed-root" type="number" min="1" max="100" step="any" value="16" aria-describedby="embed-root-note" disabled></div><div><label for="embed-width-unit">Width reference</label><select id="embed-width-unit" disabled><option value="vw">Viewport (vw)</option><option value="cqw">Query container (cqw)</option></select></div></div><p id="embed-root-note" class="hint">Use the computed root of the layout receiving this CSS. The calculator does not inspect or change the host page.</p><label for="embed-output">CSS to apply in your layout</label><textarea id="embed-output" rows="5" readonly spellcheck="false">.fluid-text {
+  font-size: clamp(1rem, calc(0.5rem + 2vw), 2rem);
+}</textarea><button class="button" data-embed-copy="embed-output" disabled>Copy CSS</button><p id="embed-reference" class="hint">At a 16px reference root: 400px width gives 16px; 800px gives 24px; 1200px gives 32px.</p><p id="embed-container-note" class="hint" hidden>Place .fluid-text inside .fluid-container. cqw uses an eligible query container; without one, CSS can fall back to the small viewport. The generated wrapper uses horizontal writing mode.</p>'''
+    elif color:
         form='''<div class="embed-fields"><div><label for="embed-input">HEX color</label><input id="embed-input" value="#244cda" spellcheck="false" disabled></div><div><label for="embed-alpha">Opacity</label><input id="embed-alpha" type="number" min="0" max="1" step="any" value="0.5" disabled></div></div><p id="embed-alpha-note" class="hint">4- and 8-digit HEX supply their own alpha.</p><div class="embed-swatch" aria-label="Transparency preview"><div id="embed-fill"></div></div><label for="embed-output">RGBA</label><textarea id="embed-output" rows="2" readonly>rgba(36, 76, 218, 0.5)</textarea><button class="button" data-embed-copy="embed-output" disabled>Copy RGBA</button><label for="embed-hex-output">Nearest 8-digit HEX</label><input id="embed-hex-output" value="#244CDA80" readonly><button class="button secondary" data-embed-copy="embed-hex-output" disabled>Copy HEX</button>'''
     else:
         form='''<div class="embed-fields"><div><label for="embed-root">Root font size (px)</label><input id="embed-root" type="number" min="0.01" max="10000" step="any" value="16" disabled></div><div><label for="embed-precision">Decimal places</label><select id="embed-precision" disabled><option>0</option><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div></div><label for="embed-input">'''+('REM values' if rem else 'Pixels')+'''</label><textarea id="embed-input" rows="2" spellcheck="false" disabled>'''+('1.5' if rem else '24')+'''</textarea><p class="hint">Numbers without units. Separate a list with spaces, commas or new lines; up to 1,000 values.</p><label for="embed-output">'''+('Pixels' if rem else 'REM')+''' result</label><textarea id="embed-output" rows="3" readonly>'''+('24px' if rem else '1.5rem')+'''</textarea><button class="button" data-embed-copy="embed-output" disabled>Copy result</button>'''
