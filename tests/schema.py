@@ -62,7 +62,7 @@ indexed={key:doc for key,doc in docs.items() if doc.canonical in sitemap and not
 assert len(indexed)==len(sitemap)==45
 assert not docs['404.html'].schemas
 embeds={k:d for k,d in docs.items() if k.startswith('embed/')}
-assert len(embeds)==5
+assert len(embeds)==8
 for key,doc in embeds.items():
     assert doc.noindex and doc.canonical==ORIGIN+'/'+key.split('/')[1]+'/' and doc.canonical in sitemap and not doc.schemas
 definitions={};counts=Counter();references=[];rows=[]

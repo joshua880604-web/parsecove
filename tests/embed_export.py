@@ -7,7 +7,7 @@ from urllib.parse import urlsplit,unquote
 from html.parser import HTMLParser
 import json,mimetypes
 from playwright.sync_api import sync_playwright,expect
-from serve_embed import ROOT,Site,SLUGS,ADS
+from serve_embed import ROOT,Site,SLUGS,ADS,MAIN_INPUTS,PRIVATE_VALUES
 
 OUT=Path('/workspace/work/parsecove-embed-export-qa');OUT.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
@@ -53,8 +53,8 @@ try:
     page=ctx.new_page();consumer=ctx.new_page()
     for slug in SLUGS:
         page.goto(site+'/'+slug+'/?input=PRIVATE_EXPORT#PRIVATE_EXPORT');expect(page.locator('.share-trigger')).to_be_enabled()
-        source='#timestamp-input' if slug=='unix-timestamp-converter' else '#clamp-start' if slug=='css-clamp-generator' else '#rgba-input' if slug=='hex-to-rgba' else '#px-input'
-        page.locator(source).fill('#abcdef' if slug=='hex-to-rgba' else '739.123' if slug=='css-clamp-generator' else '739123')
+        source=MAIN_INPUTS[slug]
+        page.locator(source).fill(PRIVATE_VALUES[slug])
         page.locator('[data-open-embed]').click()
         for theme in ['light','dark','auto']:
             page.locator('#embed-theme').select_option(theme)

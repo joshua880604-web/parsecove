@@ -8,7 +8,10 @@ from threading import Thread, Event
 ROOT=Path(__file__).resolve().parents[1]
 SITE='http://127.0.0.1:3028'
 PUBLISHER='http://127.0.0.1:3029'
-SLUGS=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator','unix-timestamp-converter']
+SLUGS=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator','unix-timestamp-converter','hex-to-rgb','url-encode-decode','base64']
+DEFAULT_INPUTS={'px-to-rem':'24','rem-to-px':'1.5','hex-to-rgba':'#244cda','css-clamp-generator':'16','unix-timestamp-converter':'1700000000','hex-to-rgb':'#244cda','url-encode-decode':'tea & cake + coffee','base64':'Hello, world!'}
+MAIN_INPUTS={'px-to-rem':'#px-input','rem-to-px':'#px-input','hex-to-rgba':'#rgba-input','css-clamp-generator':'#clamp-start','unix-timestamp-converter':'#timestamp-input','hex-to-rgb':'#color-input','url-encode-decode':'#enc-input','base64':'#b64-input'}
+PRIVATE_VALUES={s:'#abcdef' if s in ['hex-to-rgb','hex-to-rgba'] else '739.123' if s=='css-clamp-generator' else '739123' for s in SLUGS}
 ADS='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145325695425659'
 
 def guard_context(context):

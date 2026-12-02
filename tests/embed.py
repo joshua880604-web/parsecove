@@ -1,8 +1,8 @@
 """Functional embeds in a separate publisher origin; no real external sharing."""
 from pathlib import Path
-import json
+import json,base64 as b64
 from playwright.sync_api import sync_playwright, expect
-from serve_embed import SITE, PUBLISHER, SLUGS, ADS, guard_context
+from serve_embed import SITE, PUBLISHER, SLUGS, ADS, guard_context, DEFAULT_INPUTS, MAIN_INPUTS, PRIVATE_VALUES
 
 OUT=Path('/workspace/work/parsecove-embed-qa');OUT.mkdir(exist_ok=True)
 errors=[];external=[];uploads=[];csp=[];requests=[];layouts=[]
@@ -27,6 +27,73 @@ with sync_playwright() as p:
         frame.locator('[data-embed-copy="'+target+'"]').click()
         expect(frame.locator('#embed-status')).to_have_text('Copied to clipboard.')
         assert page.evaluate('navigator.clipboard.readText()')==expected
+
+    # The color widget preserves the main tool's byte-aligned RGB alpha policy.
+    f=publisher('hex-to-rgb');value(f,'#embed-output','rgb(36, 76, 218)');value(f,'#embed-hex-output','#244CDA')
+    f.locator('#embed-input').fill('#0f08');value(f,'#embed-output','rgba(0, 255, 0, 0.533333)')
+    f.locator('#embed-color-mode').select_option('rgb');value(f,'#embed-green','255')
+    for field,v in [('red','51'),('green','102'),('blue','153'),('rgb-alpha','0.5')]:f.locator('#embed-'+field).fill(v)
+    value(f,'#embed-output','rgba(51, 102, 153, 0.501961)');value(f,'#embed-hex-output','#33669980')
+    expect(f.locator('#embed-status')).to_contain_text('nearest byte')
+    copy(f,'embed-output','rgba(51, 102, 153, 0.501961)');copy(f,'embed-hex-output','#33669980')
+    f.locator('#embed-red').fill('256');value(f,'#embed-output','');value(f,'#embed-hex-output','')
+    expect(f.locator('#embed-error')).to_be_visible()
+    for button in f.locator('[data-embed-copy]').all():expect(button).to_be_disabled()
+    f.locator('#embed-red').fill('51');f.locator('#embed-rgb-alpha').fill('1.1');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-rgb-alpha').fill('');value(f,'#embed-output','rgb(51, 102, 153)')
+    f.locator('#embed-color-mode').select_option('hex');value(f,'#embed-input','#336699')
+    f.locator('#embed-input').fill('#abc');value(f,'#embed-output','rgb(170, 187, 204)')
+    f.locator('#embed-input').fill('#ggg');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-input').fill('#123456780');value(f,'#embed-input','#123456780');value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-input').fill('');expect(f.locator('#embed-error')).not_to_be_visible()
+
+    # URL schemes stay distinct and decode one known layer without rendering markup.
+    f=publisher('url-encode-decode');value(f,'#embed-output','tea%20%26%20cake%20%2B%20coffee')
+    f.locator('#embed-input').fill(' ');value(f,'#embed-output','%20')
+    f.locator('#embed-input').fill('');value(f,'#embed-output','');expect(f.locator('[data-embed-copy]')).to_be_disabled()
+    expect(f.locator('#embed-status')).to_have_text('Valid empty result.')
+    f.locator('#embed-input').fill('a+b &');f.locator('#embed-context').select_option('form');value(f,'#embed-output','a%2Bb+%26')
+    f.locator('#embed-context').select_option('uri');f.locator('#embed-input').fill('https://example.com/a b?q=茶&x=1')
+    value(f,'#embed-output','https://example.com/a%20b?q=%E8%8C%B6&x=1')
+    f.locator('#embed-operation').select_option('decode');f.locator('#embed-context').select_option('component')
+    value(f,'#embed-input','tea%20%26%20cake%20%2B%20coffee');value(f,'#embed-output','tea & cake + coffee')
+    f.locator('#embed-input').fill('%2520');value(f,'#embed-output','%20')
+    for invalid in ['%ZZ','%FF']:
+        f.locator('#embed-input').fill(invalid);value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-input').fill('a+b%2Bc');f.locator('#embed-context').select_option('form');value(f,'#embed-output','a b+c')
+    f.locator('#embed-context').select_option('component');value(f,'#embed-output','a+b+c')
+    f.locator('#embed-input').fill('%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E');value(f,'#embed-output','<img src=x onerror=alert(1)>')
+    expect(f.locator('img')).to_have_count(0)
+    f.locator('#embed-operation').select_option('encode');value(f,'#embed-input','https://example.com/a b?q=茶&x=1')
+    f.locator('#embed-input').fill('x'*64000);assert len(f.locator('#embed-output').input_value())==64000
+    f.locator('#embed-input').fill('x'*64001)
+    assert len(f.locator('#embed-input').input_value())==64001
+    value(f,'#embed-output','');expect(f.locator('#embed-error')).to_contain_text('64,000')
+
+    # Base64 accepts UTF-8, selected alphabets and valid unpadded input, not malformed bytes.
+    f=publisher('base64');value(f,'#embed-output','SGVsbG8sIHdvcmxkIQ==')
+    f.locator('#embed-input').fill(' \n');value(f,'#embed-output','IAo=')
+    f.locator('#embed-input').fill('😀');value(f,'#embed-output','8J+YgA==')
+    f.locator('#embed-alphabet').select_option('url');value(f,'#embed-output','8J-YgA==')
+    f.locator('#embed-padding').uncheck();value(f,'#embed-output','8J-YgA');copy(f,'embed-output','8J-YgA')
+    f.locator('#embed-operation').select_option('decode');value(f,'#embed-input','SGVsbG8sIHdvcmxkIQ==')
+    f.locator('#embed-input').fill('8J-YgA');value(f,'#embed-output','😀');copy(f,'embed-output','😀')
+    f.locator('#embed-alphabet').select_option('standard');value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-input').fill(' \nSGVsbG8=\t');value(f,'#embed-output','Hello')
+    f.locator('#embed-input').fill('Zg');value(f,'#embed-output','f')
+    for invalid in ['Zh==','Zg=','/w==']:
+        f.locator('#embed-input').fill(invalid);value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+        expect(f.locator('[data-embed-copy]')).to_be_disabled()
+    hostile='<img src=x onerror=alert(1)>'
+    f.locator('#embed-input').fill(b64.b64encode(hostile.encode()).decode());value(f,'#embed-output',hostile);expect(f.locator('img')).to_have_count(0)
+    f.locator('#embed-input').fill('');value(f,'#embed-output','');expect(f.locator('#embed-error')).not_to_be_visible()
+    f.locator('#embed-operation').select_option('encode');value(f,'#embed-input','😀')
+    f.locator('#embed-alphabet').select_option('url');value(f,'#embed-output','8J-YgA')
+    page.wait_for_load_state('networkidle');before=len(requests)
+    f.locator('#embed-input').fill('x'*64001);assert len(f.locator('#embed-input').input_value())==64001
+    value(f,'#embed-output','');expect(f.locator('#embed-error')).to_contain_text('64,000')
+    f.locator('#embed-input').fill('Hello, 世界');page.wait_for_timeout(100)
+    assert len(requests)==before and page.evaluate('receivedMessages.length')==0
 
     # Real, separate-origin frame functionality uses the same core as each main tool.
     f=publisher('px-to-rem');value(f,'#embed-output','1.5rem')
@@ -127,8 +194,8 @@ with sync_playwright() as p:
     for slug in SLUGS:
         page.set_viewport_size({'width':1440,'height':1100});page.goto(SITE+'/'+slug+'/?input=PRIVATE_MARKER#PRIVATE_MARKER')
         expect(page.locator('.share-trigger')).to_be_enabled()
-        main_input='#timestamp-input' if slug=='unix-timestamp-converter' else '#clamp-start' if slug=='css-clamp-generator' else '#rgba-input' if slug=='hex-to-rgba' else '#px-input'
-        page.locator(main_input).fill('#abcdef' if slug=='hex-to-rgba' else '739.123' if slug=='css-clamp-generator' else '739123')
+        main_input=MAIN_INPUTS[slug]
+        page.locator(main_input).fill(PRIVATE_VALUES[slug])
         page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
         expect(page.locator('#share-tab-embed')).to_have_attribute('aria-selected','true')
         expect(page.locator('#share-panel')).not_to_be_visible()
@@ -137,7 +204,7 @@ with sync_playwright() as p:
         assert all(v not in code for v in ['PRIVATE_MARKER','739123','739.123','#abcdef'])
         page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
         expect(preview.locator('#embed-input')).to_be_enabled()
-        value(preview,'#embed-input','#244cda' if slug=='hex-to-rgba' else '1700000000' if slug=='unix-timestamp-converter' else '16' if slug=='css-clamp-generator' else '1.5' if slug=='rem-to-px' else '24')
+        value(preview,'#embed-input',DEFAULT_INPUTS[slug])
         for width in ['responsive','360','600']:
             page.locator('#embed-width').select_option(width)
             for height in ['560','680','800']:
@@ -169,7 +236,7 @@ with sync_playwright() as p:
         expect(page.locator('#share-tab-embed')).to_have_attribute('aria-selected','true')
         expect(page.locator('#embed-preview-slot iframe')).to_have_count(0)
         page.keyboard.press('Escape');expect(page.locator('[data-open-embed]')).to_be_focused()
-    page.goto(SITE+'/base64/');page.locator('.share-trigger').click();expect(page.locator('[role="tablist"]')).to_have_count(1)
+    page.goto(SITE+'/json-compare/');page.locator('.share-trigger').click();expect(page.locator('[role="tablist"]')).to_have_count(1)
     expect(page.locator('#share-tab-embed')).to_have_count(0);expect(page.locator('#share-tab-cite')).to_be_visible()
 
     # Narrow frames and Share/Embed panels remain within the viewport.
