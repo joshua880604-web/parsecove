@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {embedCode} from '../dist/assets/embed-core.js';
+import {embedCode,embedExample} from '../dist/assets/embed-core.js';
 
 const dist=new URL('../dist/',import.meta.url),slugs=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator','unix-timestamp-converter'];
 const text=path=>readFile(new URL(path,dist),'utf8');
@@ -33,6 +33,28 @@ test('invalid routes, origins and dimensions cannot enter generated iframe marku
  const escaped=embedCode({...page,embed:{...page.embed,title:'A "title" <tag> & test'}});
  assert.ok(escaped.code.includes('A &quot;title&quot; &lt;tag&gt; &amp; test'));
  assert.doesNotMatch(escaped.code,/<tag>/);
+});
+test('downloadable HTML keeps the chosen public iframe, noindex and escaped text without host scripts',()=>{
+ for(const page of pages)for(const theme of ['light','dark','auto'])for(const credit of [true,false]){
+  const options={theme,credit,width:'360',height:800};
+  const result=embedExample({...page,currentInput:'PRIVATE_INPUT',currentResult:'PRIVATE_RESULT'},options);
+  assert.equal(result.filename,`parsecove-${page.embed.tool}-embed.html`);
+  assert.equal(result.mime,'text/html;charset=utf-8');
+  assert.ok(result.text.startsWith('<!doctype html>\n'));
+  assert.ok(result.text.includes(embedCode(page,options).code));
+  assert.ok(result.text.includes('<meta name="robots" content="noindex,follow">'));
+  assert.ok(result.text.includes('needs an internet connection'));
+  assert.equal((result.text.match(/<iframe\b/g)||[]).length,1);
+  assert.equal((result.text.match(/<a\b/g)||[]).length,credit?1:0);
+  assert.doesNotMatch(result.text,/<script\b|\bonload\s*=|PRIVATE_|postMessage|localStorage/);
+  assert.equal(embedExample(page,options).text,result.text);
+ }
+ const hostile={...pages[0],embed:{...pages[0].embed,title:'A </title><script>alert(1)</script> & "quoted" title'}};
+ const result=embedExample(hostile);
+ assert.ok(result.text.includes('A &lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;quoted&quot; title'));
+ assert.doesNotMatch(result.text,/<script\b/);
+ assert.throws(()=>embedExample({...pages[0],url:'https://evil.example/px-to-rem/'}));
+ assert.throws(()=>embedExample(pages[0],{theme:'dark" onload="alert(1)'}));
 });
 test('embedded copies are crawlable noindex pages, canonicalized to main tools and absent from Sitemap',async()=>{
  const sitemap=await text('sitemap.xml'),robots=await text('robots.txt'),headers=await text('_headers');

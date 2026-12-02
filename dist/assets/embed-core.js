@@ -12,3 +12,38 @@ export function embedCode(page,{width='responsive',height=680,credit=true,theme=
  const code=frame+(credit?`\n<p><a href="${page.url}" target="_blank" rel="nofollow noopener">${escape(data.title)}</a></p>`:'');
  return {code,path:data.path,src,theme,title:data.title,width:frameWidth,height,style};
 }
+
+export function embedExample(page,options={}){
+ const result=embedCode(page,options),title=escape(result.title);
+ const scheme=result.theme==='auto'?'light dark':result.theme;
+ const text=`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="referrer" content="no-referrer">
+  <title>${title} — Embed example</title>
+  <style>
+    :root { color-scheme: ${scheme}; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: CanvasText; background: Canvas; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 20px; }
+    h1 { font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
+    p { overflow-wrap: anywhere; }
+    iframe { display: block; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>${title}</h1>
+  <p>Serve this example as a web page to preview it. It loads a calculator from ParseCove and needs an internet connection. It starts with public defaults, without your main-tool inputs or results.</p>
+  <!-- Paste the iframe and optional source link below into an existing article or Custom HTML block. -->
+${result.code}
+  <p>This complete example page is marked noindex. Use the iframe snippet in your own article; your editor must allow external iframes. Short frames scroll internally.</p>
+</main>
+</body>
+</html>
+`;
+ return {text,filename:`parsecove-${page.embed.tool}-embed.html`,mime:'text/html;charset=utf-8'};
+}

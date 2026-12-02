@@ -1,5 +1,5 @@
 import {sharePayload,citationPayload,shareDestinations} from './share-core.js';
-import {embedCode} from './embed-core.js';
+import {embedCode,embedExample} from './embed-core.js';
 import {pageExport} from './share-export-core.js';
 
 export function initSharing(){
@@ -37,7 +37,7 @@ export function initSharing(){
  }
  function setBusy(value){
   busy=value;
-  dialog.querySelectorAll('select,input[type="checkbox"],.share-tabs button,#share-native,#share-copy-link,#share-copy-markdown,#embed-copy,#embed-preview,#share-export-download,#share-export-copy').forEach(el=>el.disabled=value);
+  dialog.querySelectorAll('select,input[type="checkbox"],.share-tabs button,#share-native,#share-copy-link,#share-copy-markdown,#embed-copy,#embed-preview,#embed-download,#share-export-download,#share-export-copy').forEach(el=>el.disabled=value);
   dialog.querySelectorAll('[data-share-destination]').forEach(link=>{link.setAttribute('aria-disabled',String(value));link.tabIndex=value?-1:0;});
  }
  function cleanPreview(){
@@ -140,6 +140,17 @@ export function initSharing(){
  if(page.embed){
   for(const id of ['#embed-width','#embed-height','#embed-credit','#embed-theme'])$(id).addEventListener('change',updateEmbed);
   $('#embed-copy').addEventListener('click',event=>copy($('#embed-code'),'Embed code',event.currentTarget));
+  $('#embed-download').addEventListener('click',()=>{
+   if(busy)return;
+   const result=embedExample(page,{width:$('#embed-width').value,height:Number($('#embed-height').value),credit:$('#embed-credit').checked,theme:$('#embed-theme').value});
+   changed();let objectURL,link;
+   try{
+    objectURL=URL.createObjectURL(new Blob([result.text],{type:result.mime}));
+    link=document.createElement('a');link.href=objectURL;link.download=result.filename;link.hidden=true;dialog.append(link);link.click();
+    status.textContent='Download requested: '+result.filename;
+   }catch{status.textContent='Download unavailable. Copy the embed code instead.';}
+   finally{link?.remove();if(objectURL)setTimeout(()=>URL.revokeObjectURL(objectURL),1000);}
+  });
   $('#embed-preview').addEventListener('click',()=>{
    if($('#embed-preview-slot iframe')){cleanPreview();return;}
    const result=updateEmbed(),frame=document.createElement('iframe');
