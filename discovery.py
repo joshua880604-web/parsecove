@@ -6,6 +6,8 @@ ALIASES={
  'json-minify':'json tree folding source pointer path search keys values formatter validator minifier',
  'json-compare':'json diff ignore order fields keyed array matching source paths original values',
  'jsonl-viewer':'jsonl ndjson json lines large file 50 mb indexed records jsonl to csv search source text literal matches',
+ 'url-encode-decode':'urlencode urldecode urlencoded percent encoding decoding spaces plus query parameter component encodeURIComponent decodeURIComponent form value',
+ 'regex-tester':'regex regexp javascript typescript js checker test tester regular expression capture capturing groups named numbered replace replacement substitution',
 }
 def search_attr(tool):
     slug,title,category,description,_=tool

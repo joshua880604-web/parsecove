@@ -22,6 +22,21 @@ NEXT_STEPS={
   ('/json-compare/#topic-tool','Compare two JSON array exports','The comparison tool accepts one JSON document per side, up to 1,000,000 UTF-16 code units and 2 MB per file.'),
   ('/guides/csv-json-jsonl/#conversion-loss','Choose the right export representation','Check which distinctions survive JSONL, JSON arrays and CSV before passing the output to another tool.'),
  ],
+ 'url-encode-decode':[
+  ('/url-parser/#topic-tool','Inspect a complete URL by field','Review repeated query pairs, missing equals signs and malformed escapes without fetching the destination.'),
+  ('/guides/url-encoding-query-parameters/#nested-values','Understand an extra percent layer','Follow the complete inner and outer query example before deciding whether a value should be decoded again.'),
+  ('/html-encode-decode/#topic-tool','Check an HTML character-reference layer','HTML entities and URL percent escapes use different rules. Decode only the layer your input actually contains.'),
+ ],
+ 'regex-tester':[
+  ('/guides/javascript-regex-capture-groups/#regex-substitution','Choose a JavaScript replacement token','Review numbered and named groups, literal dollars and global replacement against complete examples.'),
+  ('/guides/javascript-regex-capture-groups/#regex-captures','Interpret unmatched groups and offsets','Distinguish null from empty captures and UTF-16 positions from character counts before using the report.'),
+  ('/json-unescape/#topic-tool','Decode a known JSON string layer','A pattern stored in a JSON string needs string decoding before testing. Plain pattern text does not need that extra operation.'),
+ ],
+}
+
+NEXT_INTROS={
+ 'url-encode-decode':'Choose whether to inspect URL structure, decode an identified text layer or review query construction. Opening a link does not transfer your current input or result.',
+ 'regex-tester':'Use the pattern, flags, capture values and replacement report to choose the next check. Links contain no current test text, pattern or result.',
 }
 
 ERROR_HELP={
@@ -47,6 +62,14 @@ ERROR_HELP={
   ('jf-error','Check indexed file support and limits','Indexed reading needs module workers and valid UTF-8 within file and record limits. Smaller inputs can use the editable workflow.',[
    ('/guides/csv-json-jsonl/#indexed-jsonl-files','Indexed file and record limits'),('/guides/utf8-bom/#bom-data-formats','Check JSONL encoding and BOM rules')]),
  ],
+ 'url-encode-decode':[
+  ('enc-error','Check the encoded value and its context','Start with the displayed error. Decoding requires complete percent escapes and valid UTF-8 bytes. Form-value mode treats + as a space; component mode retains a literal +.',[
+   ('/guides/url-encoding-query-parameters/#plus-and-space','Review plus, space and percent rules'),('/url-parser/#topic-tool','Inspect the original URL by field')]),
+ ],
+ 'regex-tester':[
+  ('regex-error','Check pattern, flags and browser support','Enter the pattern body without /.../ delimiters. Invalid syntax, unsupported flags and execution deadlines are different failures. Local testing requires worker support.',[
+   ('/guides/javascript-regex-capture-groups/#regex-flags','Choose the JavaScript flags'),('/guides/javascript-regex-capture-groups/#regex-checklist','Review execution and report limits')]),
+ ],
 }
 
 def escaped(value):return html.escape(value,quote=True)
@@ -60,7 +83,8 @@ def enrich_workflow_links(slug,body):
   help='<aside class="workflow-error-help" aria-labelledby="'+heading+'"><h3 id="'+heading+'">'+escaped(title)+'</h3><p>'+escaped(note)+'</p><ul>'+''.join('<li><a href="'+escaped(href)+'">'+escaped(label)+'</a></li>' for href,label in links)+'</ul></aside>'
   body=body[:end]+help+body[end:]
  cards=''.join('<li><a href="'+escaped(href)+'">'+escaped(title)+'</a><p>'+escaped(note)+'</p></li>' for href,title,note in NEXT_STEPS[slug])
- section='<section class="workflow-next" id="workflow-next" aria-labelledby="workflow-next-title"><span class="eyebrow">CONTINUE WITH YOUR RESULT</span><h2 id="workflow-next-title">Choose the next step for your data</h2><p>Copy the result you want to use, open the next tool and paste it there. Worked-case links open public examples you can choose to load.</p><ul>'+cards+'</ul></section>'
+ intro=NEXT_INTROS.get(slug,'Copy the result you want to use, open the next tool and paste it there. Worked-case links open public examples you can choose to load.')
+ section='<section class="workflow-next" id="workflow-next" aria-labelledby="workflow-next-title"><span class="eyebrow">CONTINUE WITH YOUR RESULT</span><h2 id="workflow-next-title">Choose the next step for your data</h2><p>'+escaped(intro)+'</p><ul>'+cards+'</ul></section>'
  marker='<section class="learn">';assert body.count(marker)==1,slug
  return body.replace(marker,section+marker,1)
 
@@ -85,6 +109,14 @@ GUIDE_ENTRIES={
  'guides/fix-invalid-base64':{
   'answer':'An invalid Base64 string can fail because of its wrapper, alphabet, length, padding or unused bits. Check the Base64 bytes first, then UTF-8. This checker accepts valid unpadded input but rejects malformed padding; valid bytes may still represent binary data instead of text.',
   'links':[('/base64/#topic-tool','Open Base64 decoder'),('#base64-error-examples','Try diagnosis examples')],
+ },
+ 'guides/url-encoding-query-parameters':{
+  'answer':'Encode each query parameter value before combining it with a URL. Component encoding turns a space into <code>%20</code> and a literal plus into <code>%2B</code>. Form-value encoding uses <code>+</code> for a space. Full URI mode preserves structural separators and does not replace encoding individual values.',
+  'links':[('/url-encode-decode/#topic-tool','Open URL encode / decode'),('/url-parser/#topic-tool','Inspect URL query pairs')],
+ },
+ 'guides/javascript-regex-capture-groups':{
+  'answer':'Capturing groups retain parts of a match for inspection or replacement. JavaScript replacement templates use <code>$1</code> for a numbered group and <code>$&lt;name&gt;</code> for a named group. Use <code>g</code> to replace every match. Pattern text, a JavaScript string and a JSON string are separate representations.',
+  'links':[('/regex-tester/#topic-tool','Open JavaScript regex tester'),('#regex-substitution','Compare replacement tokens')],
  },
 }
 
