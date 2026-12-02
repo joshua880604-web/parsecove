@@ -102,6 +102,26 @@ NEXT_STEPS={
   ('/jsonl-viewer/#topic-tool','Validate cleaned JSONL records','When every physical line is one JSON value, inspect the complete cleaned text for invalid records. This line tool does not parse or validate JSON.'),
   ('/guides/csv-json-jsonl/#record-lines','Check CSV record boundaries first','Use the original CSV when quoted fields span physical lines. Removing repeated physical lines is not a format-aware CSV record deduplication.'),
  ],
+ 'html-encode-decode':[
+  ('#html-entity-examples','Choose an HTML text or attribute context','Compare complete references and legacy forms without semicolons. Decoding returns text; it does not parse or render a complete HTML document.'),
+  ('/guides/url-encoding-query-parameters/#html-context','Put a URL inside an HTML attribute','Encode the URL values for their URL context, then handle the HTML attribute layer. Percent escapes and HTML character references have different rules.'),
+  ('/json-unescape/#topic-tool','Decode a known JSON string layer','Use the JSON string decoder only when the source is a JSON string representation. HTML entities such as &quot; are different from JSON backslash escapes.'),
+ ],
+ 'url-parser':[
+  ('/guides/url-encoding-query-parameters/#plus-and-space','Choose how the application treats a plus sign','Compare form-value decoding with a literal plus. The URL structure alone does not establish which query-value convention the receiving application expects.'),
+  ('/guides/url-encoding-query-parameters/#nested-values','Inspect a nested URL value deliberately','Review inner and outer query layers before decoding again. Repeatedly decoding the whole URL can change the meaning of its separators.'),
+  ('/html-encode-decode/#topic-tool','Decode an identified HTML attribute layer','If a copied URL contains HTML references such as &amp;, decode that known layer before parsing the URL. A complete HTML tag is not a URL-parser input.'),
+ ],
+ 'hex-to-rgb':[
+  ('/hex-to-rgba/#topic-tool','Keep a separately chosen RGBA opacity','Use HEX to RGBA when a 3- or 6-digit color needs an explicit opacity such as 0.5. Its primary RGBA result keeps that value while showing the nearest HEX alpha byte.'),
+  ('/hex-to-rgba/#hex-alpha','Check alpha-last HEX and byte rounding','CSS 8-digit HEX uses RRGGBBAA. Alpha byte 80 is 128/255, so it is close to, but not exactly, 0.5.'),
+  ('/hex-to-rgba/#alpha-vs-opacity','Compare color alpha with element opacity','Use the rendered examples to see why a translucent background can keep child text opaque while element opacity fades the whole element.'),
+ ],
+ 'hex-to-rgba':[
+  ('/hex-to-rgb/#topic-tool','Convert separate RGB channels back to HEX','Use the RGB input mode with individual numeric channels. That tool keeps its RGBA display aligned with the rounded HEX alpha byte.'),
+  ('#hex-alpha','Review the nearest 8-digit HEX value','Keep a separately entered RGBA opacity distinct from its nearest 8-bit alpha. Read the complete conversion and rounding example before switching representations.'),
+  ('#alpha-vs-opacity','Compare the two CSS applications','With a valid color, inspect the background-color and element-opacity examples. Check which painted content should become translucent in your layout.'),
+ ],
 }
 
 NEXT_INTROS={
@@ -121,6 +141,10 @@ NEXT_INTROS={
  'hex-to-text':'Choose the next check from the known source encoding and receiving format. Links do not transfer HEX input, decoded text or original bytes.',
  'text-to-binary':'Keep the complete result and byte download separate from the bounded previews. Links open explanations and public examples without transferring your input or output.',
  'remove-duplicate-lines':'Review the comparison and newline policy before using the cleaned list as structured data. These links do not transfer your list or removed-line report.',
+ 'html-encode-decode':'Choose the operation for the identified input layer and destination context. Links do not transfer your source or decoded text.',
+ 'url-parser':'Use the encoded and decoded fields to choose the next check. Links do not transfer the inspected URL, query values or exported details.',
+ 'hex-to-rgb':'Use the converted channels with their alpha assumptions stated. Links open tools and examples without transferring your current color or opacity.',
+ 'hex-to-rgba':'Keep the chosen opacity and nearest HEX representation distinct when applying the result. Links do not transfer your current color or CSS.',
 }
 
 NEXT_HEADINGS={
@@ -138,6 +162,10 @@ NEXT_HEADINGS={
  'hex-to-text':'Check what the decoded bytes represent',
  'text-to-binary':'Use the bytes with an explicit encoding',
  'remove-duplicate-lines':'Check the cleaned list in its data format',
+ 'html-encode-decode':'Choose the next text or URL layer',
+ 'url-parser':'Check the query interpretation',
+ 'hex-to-rgb':'Apply the color with explicit alpha rules',
+ 'hex-to-rgba':'Choose how to apply the transparent color',
 }
 
 ERROR_HELP={
@@ -232,6 +260,24 @@ ERROR_HELP={
  'remove-duplicate-lines':[
   ('dedupe-error','Check the source text and processing limits','Use well-formed Unicode with no more than 1,000,000 UTF-16 code units and 100,000 physical lines. Retention, comparison and newline settings describe text-line processing; they do not parse CSV or JSON records.',[
    ('#dedupe-examples','Review retention and comparison examples'),('/guides/csv-json-jsonl/#record-lines','Check physical lines and structured records')]),
+ ],
+ 'html-encode-decode':[
+  ('enc-error','Check the text and selected HTML operation','Start with the displayed error and selected encoding style or decoding context. The input must be well-formed Unicode. Some control characters cannot round-trip through HTML references; unknown reference names normally remain text rather than causing a decoding error.',[
+   ('#html-entity-examples','Compare HTML reference contexts'),('/guides/url-encoding-query-parameters/#html-context','Separate URL encoding from HTML escaping')]),
+ ],
+ 'url-parser':[
+  ('url-parser-error','Check the URL and any explicit base','Use an HTTP or HTTPS address. Relative references need an explicit HTTP/HTTPS base. Check the source’s intended URL spelling; this inspector rejects surrounding whitespace, line breaks and backslashes. Parsing does not fetch the destination.',[
+   ('#url-parser-example','Review complete URL and relative-reference examples'),('/guides/url-encoding-query-parameters/#query-contract','Check URL structure and query construction')]),
+  ('url-parser-query-issues','Keep the encoded fields while checking decoding errors','The URL structure parsed, but one or more query fields failed strict percent or UTF-8 decoding. Failed decoded fields are null in JSON; their encoded text and error remain available. Check the original source rather than replacing unknown bytes or guessing a value.',[
+   ('/guides/url-encoding-query-parameters/#plus-and-space','Review plus, space and percent escapes'),('/url-encode-decode/#topic-tool','Check one complete encoded component')]),
+ ],
+ 'hex-to-rgb':[
+  ('color-error','Check HEX digits or the separate channel fields','Use 3, 4, 6 or 8 HEX digits, optionally prefixed with #. In RGB input mode, use whole channels from 0 to 255 and an optional decimal alpha from 0 to 1. CSS function strings and named colors are outside this input format.',[
+   ('#color-reference','Review short HEX and alpha examples'),('/hex-to-rgba/#hex-alpha','Check 8-digit alpha placement and rounding')]),
+ ],
+ 'hex-to-rgba':[
+  ('rgba-error','Check the HEX color and opacity source','Use 3- or 6-digit HEX with a separate decimal opacity from 0 to 1, or 4- or 8-digit HEX with embedded alpha. Embedded alpha takes precedence and disables the separate opacity control. Paste numeric RGB channels in the reverse converter instead.',[
+   ('#hex-alpha','Review complete HEX and opacity examples'),('/hex-to-rgb/#topic-tool','Use separate RGB input fields')]),
  ],
 }
 
