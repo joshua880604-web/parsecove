@@ -67,6 +67,7 @@ if($('#tool-filter')){
 
 function download(data,name,type='text/plain;charset=utf-8'){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const page=document.body.dataset.page;
+if(page==='home')import('./home-conversion.js').then(({initHomeDemo})=>initHomeDemo()).catch(()=>{const note=$('#quick-note');if(note)note.textContent='Open the full tool to convert your input.';});
 if(['guides/css-clamp-fluid-typography','guides/compare-json-files'].includes(page)){const {initDecisionGuide}=await import('./decision-guides.js');await initDecisionGuide(page);}
 const advancedGuideKinds={'guides/javascript-regex-capture-groups':'regex','guides/utf8-bytes-characters':'bytes'};
 if(advancedGuideKinds[page]){const {initAdvancedGuide}=await import('./advanced-guides.js');await initAdvancedGuide(advancedGuideKinds[page]);}

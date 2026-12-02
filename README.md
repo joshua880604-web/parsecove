@@ -2,6 +2,14 @@
 
 A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## Workbench interface
+
+The interface follows the public [frontend-design skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md): one functional example anchors the home page, with compact grouped tool rows, clear input/result surfaces and readable references. `workspace-design.css` supplies the shared palette, typography and responsive rules after the existing component styles. IBM Plex Sans and Mono are self-hosted WOFF2 files with their original OFL notices under `dist/assets/fonts`; visiting a page does not request fonts from a third-party CDN. Headings remain left aligned, motion respects the browser setting, and existing tool URLs, canonical links and navigation contracts remain intact.
+
+`home_hero.py` publishes a complete static Base64 example and native links. `home-conversion.js` enables Base64 text, JSON formatting and explicit Unix-second conversion with the existing production converters. Snippets are bounded to 8,000 UTF-16 code units, mode inputs stay in memory, and changes invalidate old results and copy controls. JSON loads on demand and retains exact numeric source tokens; a revision guard prevents a delayed parser from restoring a result for an earlier input. No inputs enter URLs or storage. `interface_labels.py` removes repetitive reference labels and uses sentence case while preserving technical abbreviations.
+
+`npm test` includes exact Unicode, large-number and invalid-input cases for quick conversion. `python3 tests/ui_refresh.py` owns a local server, mocks advertising, checks quick conversion and clipboard behavior, delayed loading, filtering, keyboard navigation, no-JavaScript links and 30 responsive layouts. The topic-page suite continues to check all 24 workbenches and the absence of public competitor URLs. These interface checks mock the advertising loader.
+
 ## Indexed JSONL source-text search
 
 The indexed file workflow searches complete original UTF-8 records, rather than the 140-character table or 100,000-character selected-record display. `jsonl-file-search.js` reads bounded chunks against the existing byte index without parsing or retaining the entire source again. Queries are literal, single-line, valid Unicode of 1–256 UTF-16 code units. Case-insensitive mode uses JavaScript lowercase; it does not normalize Unicode, decode JSON escapes or interpret regex. Invalid JSON remains searchable when its source is valid UTF-8; malformed UTF-8 and records above 1 MB are explicitly counted as not searched.

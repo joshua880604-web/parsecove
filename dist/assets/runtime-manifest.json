@@ -1,9 +1,9 @@
 {
-  "current": "bf62ab69481d264a18de",
+  "current": "2a24755ecb177b62c66e",
   "versions": [
-    "2f8c63e25b94c578bd3d",
     "329be1b6e071a79071ab",
-    "bf62ab69481d264a18de"
+    "bf62ab69481d264a18de",
+    "2a24755ecb177b62c66e"
   ],
   "files": [
     "ad-slots.css",
@@ -39,6 +39,7 @@
     "encoding-core.js",
     "encoding-tools.js",
     "format-guides.js",
+    "home-conversion.js",
     "html-entities-core.js",
     "image-examples.js",
     "json-compare-options.js",
@@ -92,6 +93,7 @@
     "vendor/yaml.LICENSE.txt",
     "vendor/yaml.js",
     "workflow-guides.js",
+    "workspace-design.css",
     "workspace-navigation.js",
     "yaml-core.js"
   ]
