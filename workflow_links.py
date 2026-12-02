@@ -1,4 +1,4 @@
-"""Contextual links between existing data tools, worked cases and guide sections."""
+"""Contextual links between existing tools, worked cases and guide sections."""
 import html
 
 NEXT_STEPS={
@@ -32,11 +32,35 @@ NEXT_STEPS={
   ('/guides/javascript-regex-capture-groups/#regex-captures','Interpret unmatched groups and offsets','Distinguish null from empty captures and UTF-16 positions from character counts before using the report.'),
   ('/json-unescape/#topic-tool','Decode a known JSON string layer','A pattern stored in a JSON string needs string decoding before testing. Plain pattern text does not need that extra operation.'),
  ],
+ 'px-to-rem':[
+  ('/rem-to-px/#find-root-size','Check the page’s computed root size','Read the root font size on the page you are building, then use that value for this conversion.'),
+  ('/guides/rem-vs-em/#try-units','Compare rem with inherited em sizes','Change root, parent and child sizes in the guide to see which reference changes the result.'),
+  ('/css-clamp-generator/#topic-tool','Build a fluid size from two endpoints','Use a clamp rule when the size should vary between chosen widths; a fixed PX-to-REM conversion does not interpolate.'),
+ ],
+ 'rem-to-px':[
+  ('#find-root-size','Check the page’s computed root size','Inspect the actual page’s root before interpreting a rem value as CSS pixels.'),
+  ('/guides/rem-vs-em/#comparison','Distinguish rem, em and CSS pixels','Check the declaration’s reference before treating a length as root-relative.'),
+  ('/css-clamp-generator/#topic-tool','Test a fluid font rule','Use explicit width endpoints and preview roots when one fixed-size conversion cannot describe the rule.'),
+ ],
+ 'css-clamp-generator':[
+  ('/guides/css-clamp-fluid-typography/#fluid-root','Check what a different root changes','Follow the same fixed CSS at another root; the rem bounds and intercept change without regenerating the expression.'),
+  ('/guides/css-clamp-fluid-typography/#fluid-zoom','Test resizing in your finished layout','Check browser zoom, enlarged text, wrapping and controls. A scaled preview alone does not establish accessible resizing.'),
+  ('#clamp-token-case','Review the complete container token case','Check named variables, cqw container setup and reference sizes before applying a generated batch.'),
+ ],
 }
 
 NEXT_INTROS={
  'url-encode-decode':'Choose whether to inspect URL structure, decode an identified text layer or review query construction. Opening a link does not transfer your current input or result.',
  'regex-tester':'Use the pattern, flags, capture values and replacement report to choose the next check. Links contain no current test text, pattern or result.',
+ 'px-to-rem':'Check the root and intended sizing behavior before applying the converted value. These links open explanations and tools without carrying your current values.',
+ 'rem-to-px':'The result is a CSS-pixel length at the root you entered. Review the page’s actual references before using it. Links do not transfer your current values.',
+ 'css-clamp-generator':'Keep the generated CSS fixed while checking its assumptions. Review root changes, real resizing or container tokens; links do not transfer your settings or output.',
+}
+
+NEXT_HEADINGS={
+ 'px-to-rem':'Check the converted size in context',
+ 'rem-to-px':'Check the converted size in context',
+ 'css-clamp-generator':'Check the rule before using it',
 }
 
 ERROR_HELP={
@@ -70,6 +94,20 @@ ERROR_HELP={
   ('regex-error','Check pattern, flags and browser support','Enter the pattern body without /.../ delimiters. Invalid syntax, unsupported flags and execution deadlines are different failures. Local testing requires worker support.',[
    ('/guides/javascript-regex-capture-groups/#regex-flags','Choose the JavaScript flags'),('/guides/javascript-regex-capture-groups/#regex-checklist','Review execution and report limits')]),
  ],
+ 'px-to-rem':[
+  ('px-error','Check the root size and number list','Enter plain numbers without px or rem suffixes, with no more than 1,000 values. The root must be greater than zero and no more than 10,000px. This converter does not parse CSS declarations.',[
+   ('/rem-to-px/#find-root-size','Find the computed root font size'),('/guides/rem-vs-em/#comparison','Check which unit reference applies')]),
+ ],
+ 'rem-to-px':[
+  ('px-error','Check the root size and number list','Enter plain numbers without px or rem suffixes, with no more than 1,000 values. The root must be greater than zero and no more than 10,000px. This converter does not parse CSS declarations.',[
+   ('#find-root-size','Find the computed root font size'),('/guides/rem-vs-em/#comparison','Check which unit reference applies')]),
+ ],
+ 'css-clamp-generator':[
+  ('clamp-error','Check the endpoints and reference root','Use the displayed error to locate the invalid setting. Width endpoints must be whole CSS pixels from 100 to 10,000, with the second width greater than the first. Font sizes can increase or decrease across that interval.',[
+   ('/guides/css-clamp-fluid-typography/#fluid-formula','Review the endpoint calculation'),('/guides/css-clamp-fluid-typography/#fluid-troubleshoot','Diagnose a rule that looks wrong')]),
+  ('clamp-tokens-error','Check every row before exporting the batch','Use one name,start,end row per token, with no header or quoted fields. Names must be unique. All rows and shared settings must validate before the complete set is exported.',[
+   ('#clamp-token-case','Review the complete token input and CSS'),('/guides/css-clamp-fluid-typography/#container-token-workflow','Check the container setup')]),
+ ],
 }
 
 def escaped(value):return html.escape(value,quote=True)
@@ -84,7 +122,8 @@ def enrich_workflow_links(slug,body):
   body=body[:end]+help+body[end:]
  cards=''.join('<li><a href="'+escaped(href)+'">'+escaped(title)+'</a><p>'+escaped(note)+'</p></li>' for href,title,note in NEXT_STEPS[slug])
  intro=NEXT_INTROS.get(slug,'Copy the result you want to use, open the next tool and paste it there. Worked-case links open public examples you can choose to load.')
- section='<section class="workflow-next" id="workflow-next" aria-labelledby="workflow-next-title"><span class="eyebrow">CONTINUE WITH YOUR RESULT</span><h2 id="workflow-next-title">Choose the next step for your data</h2><p>'+escaped(intro)+'</p><ul>'+cards+'</ul></section>'
+ title=NEXT_HEADINGS.get(slug,'Choose the next step for your data')
+ section='<section class="workflow-next" id="workflow-next" aria-labelledby="workflow-next-title"><span class="eyebrow">CONTINUE WITH YOUR RESULT</span><h2 id="workflow-next-title">'+escaped(title)+'</h2><p>'+escaped(intro)+'</p><ul>'+cards+'</ul></section>'
  marker='<section class="learn">';assert body.count(marker)==1,slug
  return body.replace(marker,section+marker,1)
 
@@ -93,6 +132,7 @@ GUIDE_TOC={
   ('indexed-jsonl-files','Large JSONL files'),('nested-header-mapping','Nested CSV headers'),('json-export-paths','JSON fields to CSV'),('array-expansion','Array items to rows'),('column-contracts','Column types & empty cells')]),
  'guides/compare-json-files':('#decision-faq',[('explicit-review-rules','Array & ignored-path rules')]),
  'guides/json-parse-errors':('#workflow-faq',[('regex-pattern-escaping','Regex string escaping')]),
+ 'guides/css-clamp-fluid-typography':('#decision-faq',[('container-token-workflow','Container tokens')]),
 }
 
 # These introductions answer the task before the longer technical walkthrough.
@@ -117,6 +157,14 @@ GUIDE_ENTRIES={
  'guides/javascript-regex-capture-groups':{
   'answer':'Capturing groups retain parts of a match for inspection or replacement. JavaScript replacement templates use <code>$1</code> for a numbered group and <code>$&lt;name&gt;</code> for a named group. Use <code>g</code> to replace every match. Pattern text, a JavaScript string and a JSON string are separate representations.',
   'links':[('/regex-tester/#topic-tool','Open JavaScript regex tester'),('#regex-substitution','Compare replacement tokens')],
+ },
+ 'guides/rem-vs-em':{
+  'answer':'For ordinary elements, <code>rem</code> uses the root font size. An <code>em</code> value in <code>font-size</code> uses the inherited font size; in padding it uses the element’s own font size. Thus <code>1.5rem</code> equals <code>24px</code> only at a <code>16px</code> root. These are CSS pixels, not physical screen pixels.',
+  'links':[('#try-units','Try root and parent sizes'),('/px-to-rem/#topic-tool','Convert PX to REM'),('/rem-to-px/#find-root-size','Find your page’s root size')],
+ },
+ 'guides/css-clamp-fluid-typography':{
+  'answer':'A CSS <code>clamp(minimum, preferred, maximum)</code> rule limits a preferred size to chosen bounds. Derive the preferred value from two font sizes and two widths. A rule mixing <code>rem</code> and <code>vw</code> matches those endpoints at the stated reference root; changing the root can move the fluid interval. Test real text resizing in the finished layout.',
+  'links':[('/css-clamp-generator/#topic-tool','Open CSS clamp generator'),('#fluid-lab','Test the fixed example'),('#fluid-zoom','Check real text resizing')],
  },
 }
 

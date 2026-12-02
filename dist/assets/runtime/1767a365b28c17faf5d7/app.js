@@ -67,6 +67,7 @@ if($('#tool-filter')){
 
 function download(data,name,type='text/plain;charset=utf-8'){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const page=document.body.dataset.page;
+if(page==='home')import('./home-conversion.js').then(({initHomeDemo})=>initHomeDemo()).catch(()=>{const note=$('#quick-note');if(note)note.textContent='Open the full tool to convert your input.';});
 if(['guides/css-clamp-fluid-typography','guides/compare-json-files'].includes(page)){const {initDecisionGuide}=await import('./decision-guides.js');await initDecisionGuide(page);}
 const advancedGuideKinds={'guides/javascript-regex-capture-groups':'regex','guides/utf8-bytes-characters':'bytes'};
 if(advancedGuideKinds[page]){const {initAdvancedGuide}=await import('./advanced-guides.js');await initAdvancedGuide(advancedGuideKinds[page]);}
@@ -225,7 +226,7 @@ if(page==='px-to-rem'||page==='rem-to-px'){
  let direction=page==='rem-to-px'?'rem':'px',conversionCSV='';
  function run(){
   showError('#px-error',null);$('#px-output').value='';text('#px-value','');text('#px-equation','');$('#px-preview').style.fontSize='24px';
-  conversionCSV='';$('#px-download').disabled=true;
+  conversionCSV='';$('#px-download').disabled=true;$('[data-copy="px-output"]').disabled=true;
   const table=$('#px-table');let referenceReady=false;
   try{
    const base=$('#px-base').value,precision=+$('#px-precision').value;
@@ -251,7 +252,7 @@ if(page==='px-to-rem'||page==='rem-to-px'){
    text('#px-equation',rows.length===1?`${first.input}${source} ${direction==='px'?'÷':'×'} ${Number(base)} = ${first.output}${unit}`:`${rows.length} values converted · ${precision} decimal places maximum`);
    const size=direction==='px'?first.input:first.value;$('#px-preview').style.fontSize=`${Math.max(8,Math.min(72,Math.abs(size)))}px`;
    conversionCSV=csv([['input','input_unit','root_px','output','output_unit'],...rows.map(r=>[r.input,source,Number(base),r.output,unit])]);
-   $('#px-download').disabled=false;
+   $('#px-download').disabled=false;$('[data-copy="px-output"]').disabled=false;
   }catch(e){
    if(!referenceReady){table.replaceChildren();text('#px-table-base','Set a valid root size');}
    showError('#px-error',e);

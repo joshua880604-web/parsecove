@@ -12,6 +12,7 @@ def css_workbench(direction, icon, copy):
     sample, result = ('1.5', '24px') if rem else ('24', '1.5rem')
     number, unit = ('24', 'px') if rem else ('1.5', 'rem')
     equation = '1.5rem × 16 = 24px' if rem else '24px ÷ 16 = 1.5rem'
+    root_help = '#find-root-size' if rem else '/rem-to-px/#find-root-size'
     modes = ''.join(
         f'<button type="button" data-mode="{value}" aria-pressed="{str(value == direction).lower()}"'
         f' class="{"selected" if value == direction else ""}">{label}</button>'
@@ -25,14 +26,15 @@ def css_workbench(direction, icon, copy):
     return f'''<section class="workbench">
 <div class="bench-toolbar"><div class="segmented" id="px-modes" role="group" aria-label="Conversion mode">{modes}</div><span class="quiet">Instant conversion</span></div>
 <div class="bench-body"><div class="input-panel">
-<div class="field-row"><div><label for="px-base">Root font size (px)</label><input id="px-base" type="number" min="0.01" max="10000" step="any" value="16"></div>
+<div class="field-row"><div><label for="px-base">Root font size (px)</label><input id="px-base" type="number" min="0.01" max="10000" step="any" value="16" aria-describedby="px-root-hint"></div>
 <div><label for="px-precision">Decimal places</label><select id="px-precision"><option>2</option><option selected>4</option><option>6</option><option>8</option><option>0</option></select></div></div>
+<p class="hint" id="px-root-hint">Use your page’s computed <code>&lt;html&gt;</code> font size. The 16px example is not a required setting. <a class="inline-link" href="{root_help}">Find the root size on your page</a>.</p>
 <label id="px-input-label" for="px-input">{source}</label><textarea id="px-input" class="mono large-text" rows="5" spellcheck="false" aria-describedby="px-input-hint">{sample}</textarea>
 <p class="hint" id="px-input-hint">Enter numbers without units. Separate a list with spaces, commas or new lines. Up to 1,000 values.</p>
 <div class="actions"><button class="button" id="px-sample">Try a spacing scale</button><button class="button ghost" id="px-clear">Clear</button></div>
 <div class="quick-values"><span>Try a {'REM' if rem else 'PX'} value:</span>{quick_buttons}</div>
 <p class="error" id="px-error" role="alert" hidden></p></div>
-<div class="result-panel"><div class="result-head"><span class="mono-label">YOUR RESULT</span>{copy('px-output')}</div>
+<div class="result-panel"><div class="result-head"><span class="mono-label">YOUR RESULT</span>{copy('px-output').replace('<button ', '<button disabled ')}</div>
 <div class="result-big px-value" id="px-value">{number}<span>{unit}</span></div><p class="result-sub" id="px-equation">{equation}</p>
 <label for="px-output">Copyable values</label><textarea class="mono" id="px-output" rows="4" readonly>{result}</textarea>
 <div class="actions"><button class="button small" id="px-download" disabled>Download CSV</button></div>

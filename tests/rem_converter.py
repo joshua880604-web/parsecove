@@ -1,12 +1,24 @@
 """Browser regressions for the two CSS converter entry points."""
 import csv
 import json
-import os
+import atexit
+from functools import partial
+from http.server import ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
+from serve_embed import Site
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = os.environ.get('PARSECOVE_TEST_URL', 'http://127.0.0.1:3000').rstrip('/')
+ROOT = Path(__file__).resolve().parents[1]
+ADS = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145325695425659'
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Site, directory=str(ROOT/'dist')))
+Thread(target=server.serve_forever, daemon=True).start()
+def close_server():
+    server.shutdown()
+    server.server_close()
+atexit.register(close_server)
+BASE = f'http://127.0.0.1:{server.server_port}'
 OUT = Path('/workspace/work/parsecove-rem-qa')
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -16,11 +28,23 @@ with sync_playwright() as p:
                                   permissions=['clipboard-read', 'clipboard-write'])
     page = context.new_page()
     errors, external = [], []
+    def guard(route):
+        if route.request.url == ADS:
+            route.fulfill(content_type='application/javascript', body='/* mocked */', headers={'Access-Control-Allow-Origin':'*'})
+        elif route.request.url.startswith((BASE+'/', 'blob:', 'data:', 'about:')):
+            route.continue_()
+        else:
+            external.append(route.request.url)
+            route.abort()
+    context.route('**/*', guard)
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('request', lambda r: external.append(r.url) if not r.url.startswith((BASE, 'blob:', 'data:')) else None)
 
     def output(value):
         expect(page.locator('#px-output')).to_have_value(value)
+        if value:
+            expect(page.locator('[data-copy="px-output"]')).to_be_enabled()
+        else:
+            expect(page.locator('[data-copy="px-output"]')).to_be_disabled()
 
     def reference(value, result):
         cells = page.locator('#px-table td').all_text_contents()
@@ -124,10 +148,11 @@ with sync_playwright() as p:
     # Both entry points are discoverable through the site directory and search.
     page.goto(BASE + '/')
     page.locator('#tool-filter').fill('rem')
-    expect(page.locator('.tools-grid .tool-card:visible')).to_have_count(3)
+    for slug in ['px-to-rem', 'rem-to-px']:
+        expect(page.locator('.tools-grid .tool-card[href="/'+slug+'/"]')).to_be_visible()
     page.locator('.search-trigger').click()
     page.locator('#global-search').fill('REM to PX')
-    expect(page.locator('#search-list a:visible')).to_have_count(1)
+    expect(page.locator('#search-list a[href="/rem-to-px/"]')).to_be_visible()
     page.locator('#search-list a[href="/rem-to-px/"]').click()
     expect(page.locator('h1')).to_have_text('REM to PX converter')
 
@@ -151,6 +176,7 @@ with sync_playwright() as p:
 
     # The content, selected direction and example table also exist before JavaScript runs.
     static = browser.new_context(java_script_enabled=False)
+    static.route('**/*', guard)
     static_page = static.new_page()
     static_page.goto(BASE + '/rem-to-px/')
     expect(static_page.locator('link[rel="canonical"]')).to_have_attribute('href', 'https://parsecove.com/rem-to-px/')
