@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {embedCode} from '../dist/assets/embed-core.js';
 
-const dist=new URL('../dist/',import.meta.url),slugs=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator'];
+const dist=new URL('../dist/',import.meta.url),slugs=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator','unix-timestamp-converter'];
 const text=path=>readFile(new URL(path,dist),'utf8');
 const data=html=>JSON.parse(html.match(/id="share-page-data">([\s\S]*?)<\/script>/)[1]);
 const pages=await Promise.all(slugs.map(async slug=>data(await text(slug+'/index.html'))));
 
-test('four supported calculators expose embed code with allowlisted public appearance settings',()=>{
+test('five supported calculators expose embed code with allowlisted public appearance settings',()=>{
  for(const page of pages)for(const width of ['responsive','360','600'])for(const height of [560,680,800])for(const credit of [true,false])for(const theme of ['light','dark','auto']){
   const result=embedCode({...page,currentInput:'PRIVATE_INPUT',currentResult:'PRIVATE_RESULT'},{width,height,credit,theme});
   assert.equal(result.path,`/embed/${page.embed.tool}/`);

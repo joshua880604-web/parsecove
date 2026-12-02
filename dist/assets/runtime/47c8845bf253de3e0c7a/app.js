@@ -226,7 +226,7 @@ if(page==='px-to-rem'||page==='rem-to-px'){
  let direction=page==='rem-to-px'?'rem':'px',conversionCSV='';
  function run(){
   showError('#px-error',null);$('#px-output').value='';text('#px-value','');text('#px-equation','');$('#px-preview').style.fontSize='24px';
-  conversionCSV='';$('#px-download').disabled=true;
+  conversionCSV='';$('#px-download').disabled=true;$('[data-copy="px-output"]').disabled=true;
   const table=$('#px-table');let referenceReady=false;
   try{
    const base=$('#px-base').value,precision=+$('#px-precision').value;
@@ -252,7 +252,7 @@ if(page==='px-to-rem'||page==='rem-to-px'){
    text('#px-equation',rows.length===1?`${first.input}${source} ${direction==='px'?'÷':'×'} ${Number(base)} = ${first.output}${unit}`:`${rows.length} values converted · ${precision} decimal places maximum`);
    const size=direction==='px'?first.input:first.value;$('#px-preview').style.fontSize=`${Math.max(8,Math.min(72,Math.abs(size)))}px`;
    conversionCSV=csv([['input','input_unit','root_px','output','output_unit'],...rows.map(r=>[r.input,source,Number(base),r.output,unit])]);
-   $('#px-download').disabled=false;
+   $('#px-download').disabled=false;$('[data-copy="px-output"]').disabled=false;
   }catch(e){
    if(!referenceReady){table.replaceChildren();text('#px-table-base','Set a valid root size');}
    showError('#px-error',e);

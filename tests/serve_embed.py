@@ -8,7 +8,7 @@ from threading import Thread, Event
 ROOT=Path(__file__).resolve().parents[1]
 SITE='http://127.0.0.1:3028'
 PUBLISHER='http://127.0.0.1:3029'
-SLUGS=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator']
+SLUGS=['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator','unix-timestamp-converter']
 ADS='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145325695425659'
 
 def guard_context(context):

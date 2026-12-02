@@ -1,5 +1,5 @@
 import {sharePayload} from './share-core.js';
-const TOOLS=new Set(['px-to-rem','rem-to-px','hex-to-rgba']);
+const TOOLS=new Set(['px-to-rem','rem-to-px','hex-to-rgba','css-clamp-generator','unix-timestamp-converter']);
 const escape=value=>String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 export function embedCode(page,{width='responsive',height=680,credit=true,theme='light'}={}){
  sharePayload(page);const data=page.embed;

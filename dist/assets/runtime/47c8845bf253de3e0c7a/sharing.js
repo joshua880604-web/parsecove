@@ -8,7 +8,7 @@ export function initSharing(){
  const page=JSON.parse(document.querySelector('#share-page-data').textContent),$=selector=>dialog.querySelector(selector);
  const choice=$('#share-example'),url=$('#share-url'),citation=$('#share-markdown'),status=$('#share-status'),native=$('#share-native');
  const tabs=[...dialog.querySelectorAll('[role="tab"]')],feedback=new Map();
- let revision=0,busy=false;
+ let revision=0,busy=false,returnFocus=trigger;
  function resetFeedback(){
   for(const [button,timer] of feedback){clearTimeout(timer);button.textContent=button.dataset.copyLabel;delete button.dataset.copied;}
   feedback.clear();
@@ -67,17 +67,22 @@ export function initSharing(){
   if(focus)$('#share-tab-'+name).focus();
  }
  trigger.dataset.sharingReady='true';trigger.disabled=false;
- trigger.addEventListener('click',()=>{
+ function openSharing(name,opener){
+  returnFocus=opener;
   changed();setBusy(false);choice.value='';$('#share-example-field').hidden=!page.examples.length;
   native.hidden=typeof navigator.share!=='function';update();$('#share-cite-format').value='markdown';updateCitation();
   $('#share-export-format').value='markdown';updateExport();
   if(page.embed){$('#embed-width').value='responsive';$('#embed-height').value='680';$('#embed-credit').checked=true;$('#embed-theme').value='light';}
-  selectTab('share');dialog.querySelector('.share-preview').open=false;
-  dialog.showModal();document.body.classList.add('share-open');$('#share-copy-link').focus();
+  selectTab(name);dialog.querySelector('.share-preview').open=false;
+  dialog.showModal();document.body.classList.add('share-open');$(name==='embed'?'#share-tab-embed':'#share-copy-link').focus();
+ }
+ trigger.addEventListener('click',()=>openSharing('share',trigger));
+ if(page.embed)document.querySelectorAll('[data-open-embed]').forEach(button=>{
+  button.disabled=false;button.addEventListener('click',()=>openSharing('embed',button));
  });
  function closed(){
   if(dialog.open||!document.body.classList.contains('share-open'))return;
-  changed();setBusy(false);cleanPreview();document.body.classList.remove('share-open');trigger.focus();
+  changed();setBusy(false);cleanPreview();document.body.classList.remove('share-open');returnFocus.focus();
  }
  function close(){dialog.close();closed();}
  $('#share-close').addEventListener('click',close);

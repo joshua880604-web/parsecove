@@ -44,6 +44,39 @@ with sync_playwright() as p:
     f.locator('#embed-input').fill('');expect(f.locator('#embed-error')).not_to_be_visible()
     assert page.evaluate('receivedMessages.length')==0
 
+    # Explicit epoch units, timezone offsets, subsecond/negative dates and mode drafts.
+    f=publisher('unix-timestamp-converter')
+    value(f,'#embed-output','2023-11-14T22:13:20.000Z')
+    value(f,'#embed-seconds-output','1700000000');value(f,'#embed-ms-output','1700000000000')
+    f.locator('#embed-time-unit').select_option('milliseconds')
+    value(f,'#embed-output','1970-01-20T16:13:20.000Z')
+    f.locator('#embed-input').fill('1700000000123');value(f,'#embed-output','2023-11-14T22:13:20.123Z')
+    copy(f,'embed-output','2023-11-14T22:13:20.123Z')
+    copy(f,'embed-seconds-output','1700000000.123');copy(f,'embed-ms-output','1700000000123')
+    f.locator('#embed-input').fill('-1');value(f,'#embed-output','1969-12-31T23:59:59.999Z')
+    value(f,'#embed-seconds-output','-0.001')
+    f.locator('#embed-input').fill('1.5');value(f,'#embed-output','');value(f,'#embed-ms-output','')
+    expect(f.locator('#embed-error')).to_be_visible()
+    for button in f.locator('[data-embed-copy]').all():expect(button).to_be_disabled()
+    f.locator('#embed-time-mode').select_option('date');value(f,'#embed-input','2023-11-14T22:13:20Z')
+    expect(f.locator('#embed-time-unit')).to_be_disabled();expect(f.locator('#embed-error')).not_to_be_visible()
+    f.locator('#embed-input').fill('2023-11-14T17:13:20.123-05:00')
+    value(f,'#embed-output','2023-11-14T22:13:20.123Z');value(f,'#embed-ms-output','1700000000123')
+    for invalid in ['2023-02-29T12:00:00Z','2023-11-14T17:13:20','2023-11-14T22:13:20.1234Z']:
+        f.locator('#embed-input').fill(invalid);value(f,'#embed-output','');expect(f.locator('#embed-error')).to_be_visible()
+    f.locator('#embed-input').fill('2024-02-29T12:00:00Z');value(f,'#embed-output','2024-02-29T12:00:00.000Z')
+    f.locator('#embed-time-mode').select_option('timestamp');value(f,'#embed-input','1.5')
+    expect(f.locator('#embed-error')).to_be_visible();expect(f.locator('#embed-time-unit')).to_be_enabled()
+    f.locator('#embed-input').fill('8640000000000001');value(f,'#embed-output','');expect(f.locator('#embed-error')).to_contain_text('outside')
+    f.locator('body').evaluate('()=>Date.now=()=>1700000000456')
+    f.locator('#embed-time-now').click();value(f,'#embed-input','1700000000456');value(f,'#embed-output','2023-11-14T22:13:20.456Z')
+    f.locator('#embed-time-unit').select_option('seconds');f.locator('#embed-time-now').click();value(f,'#embed-input','1700000000')
+    f.locator('#embed-time-mode').select_option('date');value(f,'#embed-input','2024-02-29T12:00:00Z')
+    f.locator('#embed-time-now').click();value(f,'#embed-input','2023-11-14T22:13:20.456Z')
+    page.wait_for_load_state('networkidle');before=len(requests)
+    f.locator('#embed-input').fill('1970-01-01T00:00:00Z');page.wait_for_timeout(100)
+    assert len(requests)==before and page.evaluate('receivedMessages.length')==0
+
     # Complete fluid rule, container context, decreasing/fixed slopes and recovery.
     f=publisher('css-clamp-generator')
     default_css='.fluid-text {\n  font-size: clamp(1rem, calc(0.5rem + 2vw), 2rem);\n}'
@@ -94,7 +127,7 @@ with sync_playwright() as p:
     for slug in SLUGS:
         page.set_viewport_size({'width':1440,'height':1100});page.goto(SITE+'/'+slug+'/?input=PRIVATE_MARKER#PRIVATE_MARKER')
         expect(page.locator('.share-trigger')).to_be_enabled()
-        main_input='#clamp-start' if slug=='css-clamp-generator' else '#rgba-input' if slug=='hex-to-rgba' else '#px-input'
+        main_input='#timestamp-input' if slug=='unix-timestamp-converter' else '#clamp-start' if slug=='css-clamp-generator' else '#rgba-input' if slug=='hex-to-rgba' else '#px-input'
         page.locator(main_input).fill('#abcdef' if slug=='hex-to-rgba' else '739.123' if slug=='css-clamp-generator' else '739123')
         page.locator('.share-trigger').click();page.locator('#share-tab-embed').click()
         expect(page.locator('#share-tab-embed')).to_have_attribute('aria-selected','true')
@@ -104,7 +137,7 @@ with sync_playwright() as p:
         assert all(v not in code for v in ['PRIVATE_MARKER','739123','739.123','#abcdef'])
         page.locator('#embed-preview').click();preview=page.frame_locator('#embed-preview-slot iframe')
         expect(preview.locator('#embed-input')).to_be_enabled()
-        value(preview,'#embed-input','#244cda' if slug=='hex-to-rgba' else '16' if slug=='css-clamp-generator' else '1.5' if slug=='rem-to-px' else '24')
+        value(preview,'#embed-input','#244cda' if slug=='hex-to-rgba' else '1700000000' if slug=='unix-timestamp-converter' else '16' if slug=='css-clamp-generator' else '1.5' if slug=='rem-to-px' else '24')
         for width in ['responsive','360','600']:
             page.locator('#embed-width').select_option(width)
             for height in ['560','680','800']:
