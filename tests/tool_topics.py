@@ -3,13 +3,15 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-import html,json,runpy
+import html,json,runpy,os
 from playwright.sync_api import sync_playwright, expect
 from serve_embed import Site
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=Path('/workspace/work/parsecove-topic-pages-qa');OUT.mkdir(exist_ok=True)
 CASES=json.loads((ROOT/'tool-topic-cases.json').read_text())
+SCHEME=os.environ.get('PARSECOVE_COLOR_SCHEME','light')
+assert SCHEME in ['light','dark']
 ADS='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145325695425659'
 # Audit every public page, including JSON sharing/schema payloads, for the
 # competitor URLs formerly rendered by the topic template. Research stays local.
@@ -36,7 +38,7 @@ def guard(route):
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
-        ctx=browser.new_context(viewport={'width':1440,'height':1000},permissions=['clipboard-read','clipboard-write'])
+        ctx=browser.new_context(viewport={'width':1440,'height':1000},color_scheme=SCHEME,permissions=['clipboard-read','clipboard-write'])
         ctx.route('**/*',guard)
         page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
         for slug,c in CASES.items():
@@ -108,7 +110,7 @@ try:
             page.screenshot(path=str(OUT/f'{slug}-{width}.png'),full_page=True)
             page.locator('#topic-compare').screenshot(path=str(OUT/f'{slug}-{width}-scope.png'))
         ctx.close()
-        static=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':900});static.route('**/*',guard)
+        static=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':900},color_scheme=SCHEME);static.route('**/*',guard)
         page=static.new_page()
         for slug in CASES:
             page.goto(base+'/'+slug+'/');expect(page.locator('#topic-case')).to_be_visible()
