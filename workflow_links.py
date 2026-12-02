@@ -71,7 +71,35 @@ GUIDE_TOC={
  'guides/json-parse-errors':('#workflow-faq',[('regex-pattern-escaping','Regex string escaping')]),
 }
 
+# These introductions answer the task before the longer technical walkthrough.
+# Links contain only public routes/fragments and never carry entered values.
+GUIDE_ENTRIES={
+ 'guides/utf8-bom':{
+  'answer':'A UTF-8 BOM is the optional leading byte sequence <code>EF BB BF</code>. UTF-8 with BOM and UTF-8 without BOM use the same payload encoding; the signature adds three bytes. Remove it only when the receiving format requires that policy, preserving the original file and any embedded <code>U+FEFF</code>.',
+  'links':[('/hex-to-text/#topic-tool','Inspect HEX bytes'),('#bom-remove','See BOM removal code'),('#bom-data-formats','Check CSV and JSONL rules')],
+ },
+ 'guides/json-double-encoding':{
+  'answer':'Double-encoded JSON is a JSON string containing another JSON document. One parse returns a string; a second parse is appropriate only when that string is documented to contain JSON. Backslashes alone do not prove double encoding. Inspect the value type and decode one identified layer.',
+  'links':[('/json-unescape/#topic-tool','Open JSON unescape'),('/guides/json-parse-errors/#parse-contract','Check JSON parsing errors')],
+ },
+ 'guides/fix-invalid-base64':{
+  'answer':'An invalid Base64 string can fail because of its wrapper, alphabet, length, padding or unused bits. Check the Base64 bytes first, then UTF-8. This checker accepts valid unpadded input but rejects malformed padding; valid bytes may still represent binary data instead of text.',
+  'links':[('/base64/#topic-tool','Open Base64 decoder'),('#base64-error-examples','Try diagnosis examples')],
+ },
+}
+
+def enrich_guide_entry(slug,body):
+ if slug not in GUIDE_ENTRIES:return body
+ entry=GUIDE_ENTRIES[slug]
+ marker='<p class="guide-deck">';assert body.count(marker)==1,slug
+ start=body.index(marker);end=body.index('</p>',start)+len('</p>')
+ body=body[:start]+marker+entry['answer']+'</p>'+body[end:]
+ actions='<nav class="guide-entry-actions" aria-label="Tools and relevant guide sections">'+''.join('<a'+(' class="button primary"' if i==0 else '')+' href="'+escaped(href)+'">'+escaped(label)+'</a>' for i,(href,label) in enumerate(entry['links']))+'</nav>'
+ marker='<p class="guide-byline">';assert body.count(marker)==1,slug
+ return body.replace(marker,actions+marker,1)
+
 def enrich_guide_navigation(slug,body):
+ body=enrich_guide_entry(slug,body)
  if slug not in GUIDE_TOC:return body
  before,links=GUIDE_TOC[slug];start=body.index('<nav class="guide-toc"');end=body.index('</nav>',start)
  nav=body[start:end]
