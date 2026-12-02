@@ -13,7 +13,7 @@ def base64url_workbench(icon, segmented, copy):
 <div class="quick-values"><span>Try an example:</span><button class="button small" data-url-example="emoji">Emoji</button><button class="button small" data-url-example="json">JSON text</button><button class="button small" data-url-example="binary">Binary bytes</button></div>
 <p class="error" id="url-error" role="alert" hidden></p></div>
 <div class="result-panel"><div class="result-head"><label class="mono-label" id="url-output-label" for="url-output">DECODED TEXT</label>'''+copy('url-output')+'''</div>
-<textarea id="url-output" class="mono result-editor" rows="6" readonly placeholder="Your result will appear here.">Hello, world!</textarea><p class="result-sub" id="url-stats"></p><p class="hint url-note" id="url-note" role="status" hidden></p>
+<textarea id="url-output" class="mono result-editor" rows="6" readonly placeholder="Your result will appear here.">Hello, world!</textarea><p class="result-sub" id="url-stats"></p><p class="notice url-note" id="url-note" role="status" hidden></p>
 <div class="actions"><button class="button small" id="url-download" disabled>Download result</button><button class="button small" id="url-bytes-download" disabled>Download bytes</button></div>
 <div class="url-standard"><div class="result-head"><label for="url-standard" class="mono-label">STANDARD BASE64 · SAME BYTES</label>'''+copy('url-standard','Copy')+'''</div><textarea id="url-standard" class="mono" rows="2" readonly>SGVsbG8sIHdvcmxkIQ==</textarea></div>
 <a class="inline-link" href="/base64/">Have standard Base64 input? Open the Base64 decoder.</a><div class="panel-note">'''+icon('shield')+''' Calculated on your device</div></div></div></section>'''

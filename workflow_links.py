@@ -47,6 +47,26 @@ NEXT_STEPS={
   ('/guides/css-clamp-fluid-typography/#fluid-zoom','Test resizing in your finished layout','Check browser zoom, enlarged text, wrapping and controls. A scaled preview alone does not establish accessible resizing.'),
   ('#clamp-token-case','Review the complete container token case','Check named variables, cqw container setup and reference sizes before applying a generated batch.'),
  ],
+ 'base64':[
+  ('/guides/fix-invalid-base64/#base64-byte-type','Separate Base64 validity from text decoding','Valid encoded bytes may represent binary data. A UTF-8 decoding error does not establish the original file type.'),
+  ('/base64-to-image/#topic-tool','Preview a known image payload','Use complete standard Base64 or a Base64 data URL when the source is an image. The viewer checks its supported formats and browser preview.'),
+  ('/json-minify/#topic-tool','Validate decoded JSON text','If the decoded text is documented to contain JSON, check the complete document separately. Base64 decoding does not validate JSON syntax.'),
+ ],
+ 'base64url-decode':[
+  ('/guides/utf8-bytes-characters/#byte-errors','Check why valid bytes produce no text','Review byte decoding and UTF-8 validation as separate steps. HEX output and the original-byte download remain available for binary input.'),
+  ('/base64-to-image/#topic-tool','Preview known image bytes as standard Base64','Copy the Standard Base64 comparison when the bytes are known to be an image. This image viewer expects the standard alphabet or a Base64 data URL.'),
+  ('/guides/fix-invalid-base64/#base64-padding','Review padding without guessing','A valid unpadded value and malformed explicit padding are different cases. Adding equals signs cannot reliably repair truncated data.'),
+ ],
+ 'base64-to-image':[
+  ('/guides/save-base64-image/#save-steps','Save the original decoded image','Check the detected format and dimensions, then download the original bytes. Decoding does not resize or convert the image format.'),
+  ('/guides/save-base64-image/#image-errors','Diagnose an image that will not preview','Valid Base64 and an image signature do not prove that a complete file is intact. Review wrappers, declared types and supported formats.'),
+  ('/image-to-base64/#topic-tool','Generate Base64 from a local image','Start from a local file when an API or document needs raw Base64, a data URL, an HTML image tag or CSS.'),
+ ],
+ 'image-to-base64':[
+  ('/base64-to-image/#topic-tool','Verify a generated image payload','Choose raw Base64 or Data URL output, then paste the complete value into the viewer. A complete HTML tag or CSS declaration is not its input format.'),
+  ('/guides/save-base64-image/#embed-image','Use a complete HTML image example','Review a complete data URL in an image src attribute. Keep the wrapper required by the receiving HTML, CSS or API context.'),
+  ('/guides/utf8-bytes-characters/#hex-vs-base64','Understand Base64 size overhead','Compare encoded character counts with the original byte count. Base64 changes the representation; it does not compress the image.'),
+ ],
 }
 
 NEXT_INTROS={
@@ -55,12 +75,20 @@ NEXT_INTROS={
  'px-to-rem':'Check the root and intended sizing behavior before applying the converted value. These links open explanations and tools without carrying your current values.',
  'rem-to-px':'The result is a CSS-pixel length at the root you entered. Review the page’s actual references before using it. Links do not transfer your current values.',
  'css-clamp-generator':'Keep the generated CSS fixed while checking its assumptions. Review root changes, real resizing or container tokens; links do not transfer your settings or output.',
+ 'base64':'Choose the next step from the known content type, rather than from the encoded string alone. Links open tools and explanations without transferring your current input or result.',
+ 'base64url-decode':'Use the output representation required by the next step. Links do not transfer encoded values, decoded bytes or text.',
+ 'base64-to-image':'Check the image’s actual format before saving or reusing it. Links contain only public page addresses and section names, without your image or input.',
+ 'image-to-base64':'Match the output wrapper to the receiving application. Links do not carry your file or generated Base64; copy only the representation you intend to use.',
 }
 
 NEXT_HEADINGS={
  'px-to-rem':'Check the converted size in context',
  'rem-to-px':'Check the converted size in context',
  'css-clamp-generator':'Check the rule before using it',
+ 'base64':'Choose the next step for the decoded content',
+ 'base64url-decode':'Choose the next step for the bytes',
+ 'base64-to-image':'Save or reuse the decoded image',
+ 'image-to-base64':'Use or verify the encoded image',
 }
 
 ERROR_HELP={
@@ -108,13 +136,23 @@ ERROR_HELP={
   ('clamp-tokens-error','Check every row before exporting the batch','Use one name,start,end row per token, with no header or quoted fields. Names must be unique. All rows and shared settings must validate before the complete set is exported.',[
    ('#clamp-token-case','Review the complete token input and CSS'),('/guides/css-clamp-fluid-typography/#container-token-workflow','Check the container setup')]),
  ],
+ 'base64':[
+  ('b64-error','Check the encoding before interpreting the content','Start with the displayed error and selected alphabet. A wrapper, invalid character, malformed padding or unused trailing bit can fail Base64 validation. Valid binary bytes can still fail UTF-8 text decoding.',[
+   ('/guides/fix-invalid-base64/#base64-error-examples','Try the complete diagnostic examples'),('/guides/fix-invalid-base64/#base64-byte-type','Distinguish bytes, text and images')]),
+ ],
+ 'base64url-decode':[
+  ('url-error','Check that this is one Base64URL value','Use the URL-safe alphabet with ASCII hyphen and underscore. Standard Base64 symbols, percent escapes, data URL headers and complete dot-separated tokens are different input formats.',[
+   ('#base64url-padding','Review Base64URL validation rules'),('/guides/fix-invalid-base64/#base64-check-order','Check the input layer before decoding')]),
+  ('url-note','Inspect the bytes before choosing text','Base64URL decoding succeeded. Choose Hex bytes to inspect the output or Download bytes to keep the original bytes. Text decoding requires a known character encoding; changing the filename does not identify the content.',[
+   ('/guides/utf8-bytes-characters/#byte-errors','Review valid bytes and invalid UTF-8'),('#base64url-examples','Compare text and binary examples')]),
+ ],
 }
 
 def escaped(value):return html.escape(value,quote=True)
 
 def enrich_workflow_links(slug,body):
  if slug not in NEXT_STEPS:return body
- for identifier,title,note,links in ERROR_HELP[slug]:
+ for identifier,title,note,links in ERROR_HELP.get(slug,[]):
   marker='id="'+identifier+'"';assert body.count(marker)==1,(slug,identifier)
   start=body.index(marker);end=body.index('</p>',start)+len('</p>')
   heading=identifier+'-help-title'
@@ -133,6 +171,7 @@ GUIDE_TOC={
  'guides/compare-json-files':('#decision-faq',[('explicit-review-rules','Array & ignored-path rules')]),
  'guides/json-parse-errors':('#workflow-faq',[('regex-pattern-escaping','Regex string escaping')]),
  'guides/css-clamp-fluid-typography':('#decision-faq',[('container-token-workflow','Container tokens')]),
+ 'guides/save-base64-image':('#image-errors',[('embed-image','Use in HTML')]),
 }
 
 # These introductions answer the task before the longer technical walkthrough.
@@ -165,6 +204,14 @@ GUIDE_ENTRIES={
  'guides/css-clamp-fluid-typography':{
   'answer':'A CSS <code>clamp(minimum, preferred, maximum)</code> rule limits a preferred size to chosen bounds. Derive the preferred value from two font sizes and two widths. A rule mixing <code>rem</code> and <code>vw</code> matches those endpoints at the stated reference root; changing the root can move the fluid interval. Test real text resizing in the finished layout.',
   'links':[('/css-clamp-generator/#topic-tool','Open CSS clamp generator'),('#fluid-lab','Test the fixed example'),('#fluid-zoom','Check real text resizing')],
+ },
+ 'guides/save-base64-image':{
+  'answer':'To save a Base64 image, decode the complete payload, preview the detected image format and download the original file bytes. The viewer accepts raw standard Base64 or a Base64 data URL for PNG, JPEG, GIF and WebP, up to 10 MB. Changing a filename or media-type header does not convert the image format.',
+  'links':[('/base64-to-image/#topic-tool','Open Base64 image viewer'),('#complete-sample','Try the complete PNG example'),('#image-errors','Diagnose a failed preview')],
+ },
+ 'guides/utf8-bytes-characters':{
+  'answer':'UTF-8 represents Unicode text as bytes; ASCII characters use the same single bytes in both encodings. A character count depends on whether you count UTF-16 units, code points or user-perceived characters. HEX and Base64 represent bytes, so valid encoded data may still be invalid UTF-8. Compare exact bytes before interpreting them as text.',
+  'links':[('#advanced-guide-lab','Compare complete byte examples'),('/base64url-decode/#topic-tool','Inspect Base64URL bytes'),('#hex-vs-base64','Compare HEX and Base64 sizes')],
  },
 }
 
