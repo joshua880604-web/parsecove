@@ -77,6 +77,16 @@ NEXT_STEPS={
   ('/unix-timestamp-converter/#topic-tool','Verify extracted Unix milliseconds','For v1, v6 or v7, use the inspector’s unixMilliseconds field and select Milliseconds in the converter. A full UUID or its nanosecond field is not a millisecond timestamp.'),
   ('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-zone','Interpret the extracted time in context','UTC and local calendar displays can differ for the same instant. v4 has no standard timestamp, and an encoded time is not proof of actual creation time.'),
  ],
+ 'json-unescape':[
+  ('/guides/json-double-encoding/#decode-deliberately','Decide whether another layer is intended','Decode again only when the producer’s contract identifies another JSON string layer. Real backslashes, paths and text values may need to remain unchanged.'),
+  ('/json-minify/#topic-tool','Validate known JSON document text','When the decoded text is documented to contain a complete JSON document, validate that document separately. String decoding alone does not establish its shape or meaning.'),
+  ('/guides/json-parse-errors/#parse-contract','Check the response type before parsing','Distinguish raw JSON text from an already parsed value, an empty body or an HTML response before applying another parser.'),
+ ],
+ 'yaml-to-json':[
+  ('/guides/yaml-vs-json/#conversion-loss','Keep the original source when presentation matters','Supported values can convert, while comments, source layout and alias identity do not survive as JSON. A reverse conversion cannot restore discarded presentation.'),
+  ('/json-minify/#topic-tool','Inspect the converted JSON document','Use the JSON formatter and source tree with JSON output. The formatter can inspect generated JSON; it does not recover the original YAML comments or layout.'),
+  ('/json-compare/#topic-tool','Compare two converted JSON documents','Convert each YAML document to JSON first, then choose explicit comparison rules. Paste JSON output into the comparison tool, rather than YAML source.'),
+ ],
 }
 
 NEXT_INTROS={
@@ -91,6 +101,8 @@ NEXT_INTROS={
  'image-to-base64':'Match the output wrapper to the receiving application. Links do not carry your file or generated Base64; copy only the representation you intend to use.',
  'unix-timestamp-converter':'Confirm the source unit and timezone contract before using the result in another application. Links open explanations without carrying your input or converted date.',
  'uuid-generator':'Review the identifier’s documented fields before interpreting a time or using the output. Links do not transfer generated IDs, inspected values or custom time settings.',
+ 'json-unescape':'The result is text from one identified string layer. Choose another operation only when its input contract applies. Links do not carry your source or decoded text.',
+ 'yaml-to-json':'Match the next operation to the current output format. These links do not transfer your source document, file or generated result.',
 }
 
 NEXT_HEADINGS={
@@ -103,6 +115,8 @@ NEXT_HEADINGS={
  'image-to-base64':'Use or verify the encoded image',
  'unix-timestamp-converter':'Check the instant before using the result',
  'uuid-generator':'Validate the identifier and its time fields',
+ 'json-unescape':'Choose the next step for the decoded text',
+ 'yaml-to-json':'Review the values after conversion',
 }
 
 ERROR_HELP={
@@ -169,6 +183,14 @@ ERROR_HELP={
    ('#uuid-test-data','Review generated UUID test data'),('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-zone','Review ISO offsets and Unix units')]),
   ('uuid-inspect-error','Check the UUID input representation','Use canonical 8-4-4-4-12 text, or enable compact/GUID/URN input for those forms. Put each UUID on its own line, up to 1,000 lines. Format validation does not authenticate an identifier.',[
    ('#uuid-inspector','Review inspector inputs and the RFC example'),('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-units','Check an extracted timestamp’s unit')]),
+ ],
+ 'json-unescape':[
+  ('json-error','Check the string layer and input format','Complete string mode needs the outer double quotes; String content mode omits those quotes but still requires JSON escape syntax. A whole object or array belongs in a document validator. Removing all backslashes can change real text.',[
+   ('/guides/json-double-encoding/#four-states','Identify the value and encoding layer'),('/guides/json-parse-errors/#syntax-cases','Review JSON syntax and escaping')]),
+ ],
+ 'yaml-to-json':[
+  ('data-error','Check the conversion direction and supported types','Start with the displayed source error. YAML input uses one YAML 1.2 core document. Duplicate keys, unsafe integers, non-string mapping keys and unsupported aliases or tags need a deliberate source decision. Reverse mode requires strict JSON.',[
+   ('/guides/yaml-vs-json/#type-rules','Review YAML and JSON type rules'),('/guides/yaml-vs-json/#conversion-loss','Check aliases and conversion limits'),('/guides/json-parse-errors/#syntax-cases','Check strict JSON syntax')]),
  ],
 }
 
@@ -240,6 +262,14 @@ GUIDE_ENTRIES={
  'guides/unix-timestamp-seconds-vs-milliseconds':{
   'answer':'Multiply epoch seconds by <code>1,000</code> to obtain epoch milliseconds. For example, <code>1700000000</code> seconds and <code>1700000000000</code> milliseconds describe the same instant. Ten or thirteen digits are clues, not unit definitions. Choose the producer’s documented unit; changing the display timezone changes the calendar representation, not the instant.',
   'links':[('/unix-timestamp-converter/#topic-tool','Open Unix timestamp converter'),('#compare-epoch-units','Compare seconds and milliseconds'),('#timestamp-zone','Check UTC and offsets')],
+ },
+ 'guides/yaml-vs-json':{
+  'answer':'YAML and JSON can represent the same supported data values with different notation. This converter uses YAML 1.2 core rules: <code>true</code> is a boolean, while <code>yes</code> remains a string. JSON has no comments or anchor notation. Conversion preserves supported values, not the original source layout; application-schema validation is a separate check.',
+  'links':[('/yaml-to-json/#topic-tool','Open YAML ↔ JSON converter'),('#format-lab','Try complete type examples'),('#conversion-loss','Review what conversion loses')],
+ },
+ 'guides/json-parse-errors':{
+  'answer':'Before using <code>JSON.parse</code>, confirm that the value is JSON text and has not already been parsed. An empty body, an HTML response and invalid JSON syntax need different fixes. Inspect the original source at the reported location instead of deleting backslashes blindly. Valid JSON can still lose exact large-integer values in a Number-based parser.',
+  'links':[('/json-minify/#topic-tool','Validate JSON source'),('#workflow-lab','Try complete parsing examples'),('#number-precision','Check numeric precision')],
  },
 }
 
