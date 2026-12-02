@@ -131,6 +131,10 @@ ERROR_HELP={
  'csv-to-json':[
   ('data-error','Check the active conversion direction','For CSV input, review column types and empty cells. For JSON input, review selected paths or the array policy.',[
    ('/guides/csv-json-jsonl/#column-contracts','CSV column types and empty cells'),('/guides/csv-json-jsonl/#json-export-paths','JSON field selection'),('/guides/csv-json-jsonl/#array-expansion','Array expansion policies')]),
+  ('csv-columns-error','Check the CSV source before loading column rules','Load columns from the current CSV using its delimiter and header setting. Fix malformed records or header conflicts before choosing per-column types. Rules are tied to the current source positions and exact header names.',[
+   ('/guides/csv-json-jsonl/#column-contracts','Review column types and header contracts'),('/csv-to-json/#csv-column-case','Follow the complete column-rules case')]),
+  ('json-csv-rule-error','Check the JSON source before discovering columns','Column discovery requires a JSON array of object records. It reads the complete source using the selected top-level or flattened layout. Fix source errors before choosing field paths; discovering fields does not apply an export automatically.',[
+   ('/guides/json-parse-errors/#syntax-cases','Check JSON source syntax'),('/guides/csv-json-jsonl/#json-export-paths','Review JSON field selection')]),
  ],
  'jsonl-viewer':[
   ('jsonl-error','Check text size, encoding and input mode','Editable text and indexed files have different limits. Choose the input representation deliberately.',[
@@ -141,6 +145,8 @@ ERROR_HELP={
    ('/guides/csv-json-jsonl/#conversion-loss','Choose an export representation'),('/jsonl-viewer/#jsonl-csv-example','Review the complete CSV export case')]),
   ('jf-error','Check indexed file support and limits','Indexed reading needs module workers and valid UTF-8 within file and record limits. Smaller inputs can use the editable workflow.',[
    ('/guides/csv-json-jsonl/#indexed-jsonl-files','Indexed file and record limits'),('/guides/utf8-bom/#bom-data-formats','Check JSONL encoding and BOM rules')]),
+  ('jf-search-error','Check the source-text search request','Use 1–256 UTF-16 code units of literal, single-line Unicode text. Read the displayed error, then retry or clear text search. Search does not decode JSON escapes or change which records a data export includes.',[
+   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Review source matching and export scope'),('/jsonl-viewer/#jsonl-search-example','Follow the complete source-search case')]),
  ],
  'url-encode-decode':[
   ('enc-error','Check the encoded value and its context','Start with the displayed error. Decoding requires complete percent escapes and valid UTF-8 bytes. Form-value mode treats + as a space; component mode retains a literal +.',[
@@ -270,6 +276,14 @@ GUIDE_ENTRIES={
  'guides/json-parse-errors':{
   'answer':'Before using <code>JSON.parse</code>, confirm that the value is JSON text and has not already been parsed. An empty body, an HTML response and invalid JSON syntax need different fixes. Inspect the original source at the reported location instead of deleting backslashes blindly. Valid JSON can still lose exact large-integer values in a Number-based parser.',
   'links':[('/json-minify/#topic-tool','Validate JSON source'),('#workflow-lab','Try complete parsing examples'),('#number-precision','Check numeric precision')],
+ },
+ 'guides/csv-json-jsonl':{
+  'answer':'Choose CSV cell types before conversion so identifiers such as <code>001</code> remain strings. A JSON array is one document; JSONL puts one complete value on each record line. Quoted CSV fields may contain line breaks, so a physical line is not always a CSV record. Check nulls, missing fields and nested values before assuming a round trip preserves their meaning.',
+  'links':[('/csv-to-json/#topic-tool','Open CSV ↔ JSON converter'),('/jsonl-viewer/#jsonl-file-workflow','Inspect a local JSONL file'),('#conversion-loss','Check round-trip limits')],
+ },
+ 'guides/compare-json-files':{
+  'answer':'Compare JSON values under explicit rules. Whitespace and object-member order can change the source text without changing its values; array order, missing fields and value types can change the result. Choose ordered, unordered or keyed array matching deliberately, and record any ignored paths. Equality under selected rules does not establish that an API change is compatible with its consumers.',
+  'links':[('/json-compare/#topic-tool','Open JSON comparison'),('#comparison-lab','Read a complete comparison report'),('#explicit-review-rules','Choose array and ignored-path rules')],
  },
 }
 
