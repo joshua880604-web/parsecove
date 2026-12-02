@@ -87,6 +87,21 @@ NEXT_STEPS={
   ('/json-minify/#topic-tool','Inspect the converted JSON document','Use the JSON formatter and source tree with JSON output. The formatter can inspect generated JSON; it does not recover the original YAML comments or layout.'),
   ('/json-compare/#topic-tool','Compare two converted JSON documents','Convert each YAML document to JSON first, then choose explicit comparison rules. Paste JSON output into the comparison tool, rather than YAML source.'),
  ],
+ 'hex-to-text':[
+  ('/guides/utf8-bytes-characters/#byte-errors','Separate byte parsing from text decoding','Complete HEX byte pairs can represent binary data or another character encoding. A UTF-8 failure does not make the HEX representation invalid.'),
+  ('/guides/utf8-bytes-characters/#hex-vs-base64','Compare representations of the same bytes','Follow complete HEX, binary and Base64 examples. Changing the notation does not compress, decrypt or identify the original content.'),
+  ('/guides/utf8-bom/#bom-data-formats','Check a leading EF BB BF with the receiver','A leading UTF-8 BOM is a format decision. Keep the original bytes and check the receiving application before removing a prefix.'),
+ ],
+ 'text-to-binary':[
+  ('/guides/utf8-bytes-characters/#byte-contract','Choose the right length unit','UTF-8 bytes, UTF-16 code units, Unicode code points and user-perceived characters are different counts. Review the unit needed by the receiving API or file format.'),
+  ('/guides/utf8-bytes-characters/#byte-roundtrip','Follow a complete byte round trip','Compare the same known bytes in binary, HEX and Base64. The worked examples explain representation changes without guessing a new character encoding.'),
+  ('/guides/utf8-bom/#bom-remove','Review a BOM removal policy','The binary decoder preserves a leading U+FEFF and control bytes. Remove a leading BOM only when the receiving contract requires it, retaining the original file.'),
+ ],
+ 'remove-duplicate-lines':[
+  ('/guides/csv-json-jsonl/#duplicate-text-lines','Review exact text-line cleanup','Compare the complete JSONL text case before relaxing case or whitespace matching. Equal text lines and equal parsed JSON values are different questions.'),
+  ('/jsonl-viewer/#topic-tool','Validate cleaned JSONL records','When every physical line is one JSON value, inspect the complete cleaned text for invalid records. This line tool does not parse or validate JSON.'),
+  ('/guides/csv-json-jsonl/#record-lines','Check CSV record boundaries first','Use the original CSV when quoted fields span physical lines. Removing repeated physical lines is not a format-aware CSV record deduplication.'),
+ ],
 }
 
 NEXT_INTROS={
@@ -103,6 +118,9 @@ NEXT_INTROS={
  'uuid-generator':'Review the identifier’s documented fields before interpreting a time or using the output. Links do not transfer generated IDs, inspected values or custom time settings.',
  'json-unescape':'The result is text from one identified string layer. Choose another operation only when its input contract applies. Links do not carry your source or decoded text.',
  'yaml-to-json':'Match the next operation to the current output format. These links do not transfer your source document, file or generated result.',
+ 'hex-to-text':'Choose the next check from the known source encoding and receiving format. Links do not transfer HEX input, decoded text or original bytes.',
+ 'text-to-binary':'Keep the complete result and byte download separate from the bounded previews. Links open explanations and public examples without transferring your input or output.',
+ 'remove-duplicate-lines':'Review the comparison and newline policy before using the cleaned list as structured data. These links do not transfer your list or removed-line report.',
 }
 
 NEXT_HEADINGS={
@@ -117,6 +135,9 @@ NEXT_HEADINGS={
  'uuid-generator':'Validate the identifier and its time fields',
  'json-unescape':'Choose the next step for the decoded text',
  'yaml-to-json':'Review the values after conversion',
+ 'hex-to-text':'Check what the decoded bytes represent',
+ 'text-to-binary':'Use the bytes with an explicit encoding',
+ 'remove-duplicate-lines':'Check the cleaned list in its data format',
 }
 
 ERROR_HELP={
@@ -197,6 +218,20 @@ ERROR_HELP={
  'yaml-to-json':[
   ('data-error','Check the conversion direction and supported types','Start with the displayed source error. YAML input uses one YAML 1.2 core document. Duplicate keys, unsafe integers, non-string mapping keys and unsupported aliases or tags need a deliberate source decision. Reverse mode requires strict JSON.',[
    ('/guides/yaml-vs-json/#type-rules','Review YAML and JSON type rules'),('/guides/yaml-vs-json/#conversion-loss','Check aliases and conversion limits'),('/guides/json-parse-errors/#syntax-cases','Check strict JSON syntax')]),
+ ],
+ 'hex-to-text':[
+  ('hex-error','Check complete HEX byte groups','Use an even number of HEX digits in each whitespace-separated group, with optional 0x prefixes. Commas, incomplete bytes and invalid characters are rejected. In text-encoding mode, the input must be well-formed Unicode.',[
+   ('#hex-text-reference','Compare complete and incomplete byte examples'),('/guides/utf8-bytes-characters/#byte-errors','Separate byte syntax from text interpretation')]),
+  ('hex-note','Keep valid bytes when text decoding fails','The HEX bytes are valid, but their content is not valid UTF-8 text. Normalized HEX and Download bytes retain the source bytes. Check the original encoding or file type instead of deleting bytes or inserting guessed characters.',[
+   ('/guides/utf8-bytes-characters/#byte-errors','Review invalid UTF-8 byte sequences'),('#hex-text-reference','Compare text and binary examples')]),
+ ],
+ 'text-to-binary':[
+  ('binary-error','Check byte boundaries before choosing a text encoding','Binary input uses 0/1 and ASCII whitespace; every separated segment must contain complete 8-bit bytes. If the byte table remains visible, byte parsing succeeded but UTF-8 text decoding failed; the original-byte download is still available.',[
+   ('#binary-worked-examples','Review complete byte and UTF-8 examples'),('/guides/utf8-bytes-characters/#byte-errors','Check encoding separately from valid byte notation')]),
+ ],
+ 'remove-duplicate-lines':[
+  ('dedupe-error','Check the source text and processing limits','Use well-formed Unicode with no more than 1,000,000 UTF-16 code units and 100,000 physical lines. Retention, comparison and newline settings describe text-line processing; they do not parse CSV or JSON records.',[
+   ('#dedupe-examples','Review retention and comparison examples'),('/guides/csv-json-jsonl/#record-lines','Check physical lines and structured records')]),
  ],
 }
 
