@@ -67,6 +67,16 @@ NEXT_STEPS={
   ('/guides/save-base64-image/#embed-image','Use a complete HTML image example','Review a complete data URL in an image src attribute. Keep the wrapper required by the receiving HTML, CSS or API context.'),
   ('/guides/utf8-bytes-characters/#hex-vs-base64','Understand Base64 size overhead','Compare encoded character counts with the original byte count. Base64 changes the representation; it does not compress the image.'),
  ],
+ 'unix-timestamp-converter':[
+  ('/guides/unix-timestamp-seconds-vs-milliseconds/#compare-epoch-units','Compare both unit interpretations','Use the same integer under explicit seconds and milliseconds assumptions. A plausible date or digit count does not prove the producer’s unit.'),
+  ('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-zone','Check the offset before changing the number','A UTC date and an offset date can describe the same instant. A timezone difference is separate from a unit mismatch.'),
+  ('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-code','Use the right unit in application code','JavaScript Date uses milliseconds, while Python datetime.fromtimestamp uses seconds. Preserve any millisecond remainder deliberately.'),
+ ],
+ 'uuid-generator':[
+  ('#uuid-inspector','Inspect a generated identifier','Use Inspect first generated UUID, or enter a known UUID in the inspector. Format validity does not establish existence, ownership or uniqueness.'),
+  ('/unix-timestamp-converter/#topic-tool','Verify extracted Unix milliseconds','For v1, v6 or v7, use the inspector’s unixMilliseconds field and select Milliseconds in the converter. A full UUID or its nanosecond field is not a millisecond timestamp.'),
+  ('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-zone','Interpret the extracted time in context','UTC and local calendar displays can differ for the same instant. v4 has no standard timestamp, and an encoded time is not proof of actual creation time.'),
+ ],
 }
 
 NEXT_INTROS={
@@ -79,6 +89,8 @@ NEXT_INTROS={
  'base64url-decode':'Use the output representation required by the next step. Links do not transfer encoded values, decoded bytes or text.',
  'base64-to-image':'Check the image’s actual format before saving or reusing it. Links contain only public page addresses and section names, without your image or input.',
  'image-to-base64':'Match the output wrapper to the receiving application. Links do not carry your file or generated Base64; copy only the representation you intend to use.',
+ 'unix-timestamp-converter':'Confirm the source unit and timezone contract before using the result in another application. Links open explanations without carrying your input or converted date.',
+ 'uuid-generator':'Review the identifier’s documented fields before interpreting a time or using the output. Links do not transfer generated IDs, inspected values or custom time settings.',
 }
 
 NEXT_HEADINGS={
@@ -89,6 +101,8 @@ NEXT_HEADINGS={
  'base64url-decode':'Choose the next step for the bytes',
  'base64-to-image':'Save or reuse the decoded image',
  'image-to-base64':'Use or verify the encoded image',
+ 'unix-timestamp-converter':'Check the instant before using the result',
+ 'uuid-generator':'Validate the identifier and its time fields',
 }
 
 ERROR_HELP={
@@ -145,6 +159,16 @@ ERROR_HELP={
    ('#base64url-padding','Review Base64URL validation rules'),('/guides/fix-invalid-base64/#base64-check-order','Check the input layer before decoding')]),
   ('url-note','Inspect the bytes before choosing text','Base64URL decoding succeeded. Choose Hex bytes to inspect the output or Download bytes to keep the original bytes. Text decoding requires a known character encoding; changing the filename does not identify the content.',[
    ('/guides/utf8-bytes-characters/#byte-errors','Review valid bytes and invalid UTF-8'),('#base64url-examples','Compare text and binary examples')]),
+ ],
+ 'unix-timestamp-converter':[
+  ('time-error','Check the active input mode and unit','Numeric modes require whole seconds or whole milliseconds. Date mode requires a real calendar date with Z or a numeric offset, and supports up to three fractional second digits. Batch mode accepts up to 2,000 non-empty lines.',[
+   ('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-mistakes','Check unit and precision mistakes'),('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-zone','Review timezone-explicit date input')]),
+ ],
+ 'uuid-generator':[
+  ('uuid-error','Check the selected generation settings','Start with the displayed error, selected version and batch count. Generation requires browser Web Crypto. Custom time applies to v7 and needs whole supported Unix milliseconds or an ISO date with an explicit timezone.',[
+   ('#uuid-test-data','Review generated UUID test data'),('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-zone','Review ISO offsets and Unix units')]),
+  ('uuid-inspect-error','Check the UUID input representation','Use canonical 8-4-4-4-12 text, or enable compact/GUID/URN input for those forms. Put each UUID on its own line, up to 1,000 lines. Format validation does not authenticate an identifier.',[
+   ('#uuid-inspector','Review inspector inputs and the RFC example'),('/guides/unix-timestamp-seconds-vs-milliseconds/#timestamp-units','Check an extracted timestamp’s unit')]),
  ],
 }
 
@@ -212,6 +236,10 @@ GUIDE_ENTRIES={
  'guides/utf8-bytes-characters':{
   'answer':'UTF-8 represents Unicode text as bytes; ASCII characters use the same single bytes in both encodings. A character count depends on whether you count UTF-16 units, code points or user-perceived characters. HEX and Base64 represent bytes, so valid encoded data may still be invalid UTF-8. Compare exact bytes before interpreting them as text.',
   'links':[('#advanced-guide-lab','Compare complete byte examples'),('/base64url-decode/#topic-tool','Inspect Base64URL bytes'),('#hex-vs-base64','Compare HEX and Base64 sizes')],
+ },
+ 'guides/unix-timestamp-seconds-vs-milliseconds':{
+  'answer':'Multiply epoch seconds by <code>1,000</code> to obtain epoch milliseconds. For example, <code>1700000000</code> seconds and <code>1700000000000</code> milliseconds describe the same instant. Ten or thirteen digits are clues, not unit definitions. Choose the producer’s documented unit; changing the display timezone changes the calendar representation, not the instant.',
+  'links':[('/unix-timestamp-converter/#topic-tool','Open Unix timestamp converter'),('#compare-epoch-units','Compare seconds and milliseconds'),('#timestamp-zone','Check UTC and offsets')],
  },
 }
 

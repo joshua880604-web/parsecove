@@ -20,7 +20,7 @@ try:
         browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
         ctx=browser.new_context(permissions=['clipboard-read','clipboard-write'],viewport={'width':1440,'height':1000});ctx.route('**/*',guard)
         page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append(r.url))
-        page.goto(base+'/uuid-generator/');expect(page.locator('#uuid-status')).to_contain_text('10 UUIDs');page.locator('a[href="#uuid-inspector"]').click();assert page.evaluate('location.hash')=='#uuid-inspector'
+        page.goto(base+'/uuid-generator/');expect(page.locator('#uuid-status')).to_contain_text('10 UUIDs');page.locator('.tool-task-links a[href="#uuid-inspector"]').click();assert page.evaluate('location.hash')=='#uuid-inspector'
         for value,version in [('c232ab00-9414-11ec-b3c8-9f6bdeced846',1),('1ec9414c-232a-6b00-b3c8-9f6bdeced846',6)]:
             page.locator('#uuid-inspect-input').fill(value);page.locator('#uuid-inspect-run').click();report=json.loads(page.locator('#uuid-inspect-output').text_content());assert report['version']==version and report['unixNanoseconds']=='1645557742000000000'
         value='{017F22E2-79B0-7CC3-98C4-DC0C0C07398F}';page.locator('#uuid-inspect-input').fill(value);page.locator('#uuid-inspect-run').click();expect(page.locator('#uuid-inspect-error')).to_be_visible()
