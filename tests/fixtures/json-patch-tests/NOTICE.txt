@@ -1,0 +1,11 @@
+JSON Patch Tests
+Copyright 2014 The Authors
+Licensed under the Apache License, Version 2.0. See LICENSE.txt.
+
+Source: https://github.com/json-patch/json-patch-tests
+tests.json blob: ae1f7f02b66f3f924b21efcd3ce42b28296a024e
+spec_tests.json blob: c160535b340f7c21388a463616ef0bfb4db5f9ca
+Retrieved 2026-12-07. JSON test data is unchanged; trailing file whitespace normalized.
+Original credits: seed tests adapted from Byron Ruth's jsonpatch-js and extended
+by Mike McCabe. Upstream README blob fb9e44784b3e1431e9ce6e74f7b73017911744da
+contains the copyright and Apache-2.0 license declaration.

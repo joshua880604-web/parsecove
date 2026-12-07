@@ -11,14 +11,14 @@ def case_loader(body,section,key,note,label='Load this example in the tool'):
 
 def minify_workspace(body):
     body=navigation(body,'<section class="workbench json-workbench">','JSON document workspace',[
-        ('json-input','input','Input'),('json-output-label','result','Result'),('jm-explorer','tree','Source tree'),('jsonpath','','JSONPath extraction'),('json-tree-case','','Exact-path worked example')])
+        ('json-input','input','Input'),('json-output-label','result','Result'),('jm-explorer','tree','Source tree'),('json-repair','','Repair preview'),('jsonpath','','JSONPath extraction'),('json-tree-case','','Exact-path worked example')])
     body=case_loader(body,'json-tree-case','tree','Replaces the JSON input with this public example and selects its exact source path.','Load and inspect this example')
     body=body.replace('id="json-output-label" for=','id="json-output-label" tabindex="-1" for=',1)
     return body.replace('id="json-error" class=','id="json-error" tabindex="-1" class=',1)
 
 def compare_workspace(body):
     body=navigation(body,'<section class="workbench compare-workbench">','JSON comparison workspace',[
-        ('compare-left','left','Left input'),('compare-right','right','Right input'),('compare-array-mode','rules','Rules'),('diff-title','result','Result'),('compare-explorers','trees','Source trees'),('compare-keyed-case','','Keyed review example')])
+        ('compare-left','left','Left input'),('compare-right','right','Right input'),('compare-array-mode','rules','Rules'),('diff-title','result','Result'),('compare-explorers','trees','Source trees'),('json-patch','','JSON Patch'),('compare-keyed-case','','Keyed review example')])
     marker='<p class="hint">Unordered mode applies to all arrays';assert marker in body
     actions='<div class="workspace-settings-actions"><button type="button" class="button primary" data-workspace-action="compare" disabled>Compare with these rules</button><a href="#compare-left" data-workspace-jump="left">View inputs</a><a href="#diff-title" data-workspace-jump="result">View result</a></div>'
     body=body.replace(marker,actions+marker,1)

@@ -356,7 +356,7 @@ GUIDE_ENTRIES={
  },
  'guides/json-parse-errors':{
   'answer':'Before using <code>JSON.parse</code>, confirm that the value is JSON text and has not already been parsed. An empty body, an HTML response and invalid JSON syntax need different fixes. Inspect the original source at the reported location instead of deleting backslashes blindly. Valid JSON can still lose exact large-integer values in a Number-based parser.',
-  'links':[('/json-minify/#topic-tool','Validate JSON source'),('#workflow-lab','Try complete parsing examples'),('#number-precision','Check numeric precision')],
+  'links':[('/json-minify/#topic-tool','Validate JSON source'),('/json-minify/#json-repair','Preview limited syntax fixes'),('#workflow-lab','Try complete parsing examples'),('#number-precision','Check numeric precision')],
  },
  'guides/csv-json-jsonl':{
   'answer':'Choose CSV cell types before conversion so identifiers such as <code>001</code> remain strings. A JSON array is one document; JSONL puts one complete value on each record line. Quoted CSV fields may contain line breaks, so a physical line is not always a CSV record. Check nulls, missing fields and nested values before assuming a round trip preserves their meaning.',
@@ -364,7 +364,7 @@ GUIDE_ENTRIES={
  },
  'guides/compare-json-files':{
   'answer':'Compare JSON values under explicit rules. Whitespace and object-member order can change the source text without changing its values; array order, missing fields and value types can change the result. Choose ordered, unordered or keyed array matching deliberately, and record any ignored paths. Equality under selected rules does not establish that an API change is compatible with its consumers.',
-  'links':[('/json-compare/#topic-tool','Open JSON comparison'),('#comparison-lab','Read a complete comparison report'),('#explicit-review-rules','Choose array and ignored-path rules')],
+  'links':[('/json-compare/#topic-tool','Open JSON comparison'),('/json-compare/#json-patch','Generate or apply JSON Patch'),('/json-compare/#json-patch-vs-merge-patch','Compare Patch and Merge Patch'),('#comparison-lab','Read a complete comparison report'),('#explicit-review-rules','Choose array and ignored-path rules')],
  },
 }
 
