@@ -2,5 +2,22 @@
   "left": "{\n  \"id\": 9007199254740993,\n  \"active\": true,\n  \"items\": [\"a\", \"c\"]\n}",
   "right": "{\n  \"id\": 9007199254740993,\n  \"active\": false,\n  \"items\": [\"a\", \"b\", \"c\"],\n  \"note\": null\n}",
   "validPatch": "[{\"op\":\"test\",\"path\":\"/id\",\"value\":9007199254740993},{\"op\":\"replace\",\"path\":\"/active\",\"value\":false},{\"op\":\"add\",\"path\":\"/items/1\",\"value\":\"b\"},{\"op\":\"add\",\"path\":\"/note\",\"value\":null}]",
-  "expected": "{\"id\":9007199254740993,\"active\":false,\"items\":[\"a\",\"b\",\"c\"],\"note\":null}"
+  "expected": "{\"id\":9007199254740993,\"active\":false,\"items\":[\"a\",\"b\",\"c\"],\"note\":null}",
+  "expectedReview": {
+    "changedPaths": 3,
+    "paths": [
+      [
+        "/active",
+        "changed"
+      ],
+      [
+        "/items",
+        "arrayChanged"
+      ],
+      [
+        "/note",
+        "added"
+      ]
+    ]
+  }
 }

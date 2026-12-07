@@ -1,6 +1,7 @@
 // RFC 6902 over private token trees: source numbers never use parsed Number values.
 import {createJsonValueContext,JSON_VALUE_LIMITS} from './json-value-model.js';
 import {parsePointer,pointerSegment} from './json-pointer.js';
+import {reviewPatchResult} from './json-patch-review.js';
 
 export const PATCH_LIMITS=Object.freeze({...JSON_VALUE_LIMITS,operations:200,patch:JSON_VALUE_LIMITS.input});
 const context=()=>createJsonValueContext();
@@ -69,13 +70,13 @@ function applyModel(root,patch,c){
  }
  return {root,log};
 }
-function result(c,root,patch,log,extra={}){
+function result(c,root,patch,log,original,extra={}){
  const stats=c.budget(root),output=root?c.render(root):null,patchOutput=c.render(patch);
- return {patch:patchOutput,output,resultExists:!!root,operations:log.length,operationLog:log,...stats,...extra,work:c.work,policy:'RFC 6902 JSON value operations; object order is ignored by test, array order is significant, numbers compare exactly. Output is compact JSON with original scalar tokens. Removing the root leaves no JSON document. Inputs are not modified.'};
+ return {patch:patchOutput,output,resultExists:!!root,operations:log.length,operationLog:log,...stats,...extra,review:reviewPatchResult(original,root),work:c.work,policy:'RFC 6902 JSON value operations; object order is ignored by test, array order is significant, numbers compare exactly. Output is compact JSON with original scalar tokens. Removing the root leaves no JSON document. Inputs are not modified.'};
 }
 export function applyJsonPatch(raw,patchRaw){
  const c=context(),root=c.parse(raw,'Left document'),patch=c.parse(patchRaw,'Patch document');
- const applied=applyModel(root,patch,c);return result(c,applied.root,patch,applied.log);
+ const applied=applyModel(root,patch,c);return result(c,applied.root,patch,applied.log,raw);
 }
 export function generateJsonPatch(leftRaw,rightRaw,{arrayMode='ordered',ignorePaths=[]}={}){
  if(arrayMode!=='ordered'||!Array.isArray(ignorePaths)||ignorePaths.length)throw Error('Patch generation requires ordered arrays and no ignored paths. Choose strict rules explicitly.');
@@ -101,5 +102,5 @@ export function generateJsonPatch(leftRaw,rightRaw,{arrayMode='ordered',ignorePa
  walk(left,right,'');const patch={type:'array',items:operations};c.budget(patch);
  const encoded=c.render(patch);if(encoded.length>PATCH_LIMITS.patch)throw Error('Generated patch exceeds the 1,000,000-character patch input budget.');
  const applied=applyModel(left,patch,c);if(!c.equal(applied.root,right))throw Error('Generated patch verification failed. No result is available.');
- return result(c,applied.root,patch,applied.log,{verified:true,generation:'Strict complete-source comparison; add/remove/replace generation is deterministic, not necessarily a minimal edit sequence. Verification compares JSON values, not source text.'});
+ return result(c,applied.root,patch,applied.log,leftRaw,{verified:true,generation:'Strict complete-source comparison; add/remove/replace generation is deterministic, not necessarily a minimal edit sequence. Verification compares JSON values, not source text.'});
 }

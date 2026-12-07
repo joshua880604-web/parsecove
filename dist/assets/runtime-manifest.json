@@ -1,9 +1,9 @@
 {
-  "current": "8c8c272b23c5cc5272b9",
+  "current": "71e440d2f12459f94bc0",
   "versions": [
-    "11193537846593f63432",
     "4d28b51033e486b72e58",
-    "8c8c272b23c5cc5272b9"
+    "8c8c272b23c5cc5272b9",
+    "71e440d2f12459f94bc0"
   ],
   "files": [
     "ad-slots.css",
@@ -59,6 +59,8 @@
     "json-merge-patch-ui.js",
     "json-patch-case.js",
     "json-patch-core.js",
+    "json-patch-review-ui.js",
+    "json-patch-review.js",
     "json-patch-ui.js",
     "json-pointer.js",
     "json-repair-case.js",

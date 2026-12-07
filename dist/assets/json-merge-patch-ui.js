@@ -1,9 +1,11 @@
+import {createPatchReviewUI,patchReviewMetadata} from './json-patch-review-ui.js';
 import {applyJsonMergePatch,generateJsonMergePatch,MERGE_PATCH_LIMITS} from './json-merge-patch-core.js';
 import {formatPatchForEditing} from './json-value-model.js';
 import {CASE} from './json-merge-patch-case.js';
 
 export function createJsonMergePatchUI({$,text,showError,download,readRules,onStrict,onExample}){
  const input=$('#jmp-input'),patchCopy=$('[data-copy="jmp-validated"]'),resultCopy=$('[data-copy="jmp-result"]');let result=null,mode=null,busy=false;
+ const changeReview=createPatchReviewUI($('#jmp-review'),{input:$('#compare-left'),download,onLocate(range){$('#compare-left-selection-note').hidden=false;text('#compare-left-selection-note',`Selected original value or parent at source line ${range.line}, column ${range.column}.`);}});
  function controls(){
   const rules=readRules(),strict=rules.arrayMode==='ordered'&&!rules.ignorePaths.length;
   input.disabled=busy;$('#jmp-generate').disabled=busy||!strict;$('#jmp-strict').disabled=busy||strict;
@@ -11,6 +13,7 @@ export function createJsonMergePatchUI({$,text,showError,download,readRules,onSt
   text('#jmp-rules',busy?'Wait for the current local file read to finish.':strict?'Generation uses complete left and right values, with ordered arrays and no ignored paths.':'Generation is disabled by the comparison rules. Choose ordered arrays and no ignored paths explicitly. Applying a Merge Patch still uses the literal left document.');
  }
  function invalidate(){
+  changeReview.clear();
   result=null;mode=null;$('#jmp-output').value='';text('#jmp-result','');text('#jmp-validated','');text('#jmp-impact','');text('#jmp-note','');showError('#jmp-error',null);
   for(const element of [patchCopy,resultCopy,$('#jmp-download'),$('#jmp-download-result'),$('#jmp-report')])element.disabled=true;
   text('#jmp-status','Choose Generate or Apply to preview a complete result. Source edits clear validated outputs.');controls();
@@ -20,6 +23,7 @@ export function createJsonMergePatchUI({$,text,showError,download,readRules,onSt
   try{
    result=next==='generate'?generateJsonMergePatch($('#compare-left').value,$('#compare-right').value,readRules()):applyJsonMergePatch($('#compare-left').value,input.value);mode=next;
    if(next==='generate')input.value=formatPatchForEditing(result.patch);
+   changeReview.setReview(result.review,$('#compare-left').value);
    text('#jmp-validated',result.patch);text('#jmp-result',result.output);
    $('#jmp-output').value=result.output.length>MERGE_PATCH_LIMITS.preview?result.output.slice(0,MERGE_PATCH_LIMITS.preview).replace(/[\uD800-\uDBFF]$/,'')+'\n… Display truncated; complete copy/download retains the result.':result.output;
    for(const element of [patchCopy,resultCopy,$('#jmp-download'),$('#jmp-download-result'),$('#jmp-report')])element.disabled=false;
@@ -35,6 +39,6 @@ export function createJsonMergePatchUI({$,text,showError,download,readRules,onSt
  $('#jmp-null-example').onclick=()=>{if(busy)return;onExample(CASE.nullLeft,CASE.nullRight);run('generate');};
  $('#jmp-download').onclick=()=>{if(result)download(result.patch+'\n','parsecove-merge-patch.json','application/merge-patch+json;charset=utf-8');};
  $('#jmp-download-result').onclick=()=>{if(result)download(result.output+'\n','parsecove-merge-patched-result.json','application/json;charset=utf-8');};
- $('#jmp-report').onclick=()=>{if(result){const {patch,output,...report}=result;download(JSON.stringify({mode,...report},null,2)+'\n','parsecove-merge-patch-report.json','application/json;charset=utf-8');}};
+ $('#jmp-report').onclick=()=>{if(result){const {patch,output,review,...report}=result;download(JSON.stringify({mode,...report,changeReview:patchReviewMetadata(review)},null,2)+'\n','parsecove-merge-patch-report.json','application/json;charset=utf-8');}};
  invalidate();return {invalidate,setBusy(state){busy=state;if(state)invalidate();else controls();}};
 }
