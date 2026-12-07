@@ -1,9 +1,9 @@
 {
-  "current": "4d28b51033e486b72e58",
+  "current": "8c8c272b23c5cc5272b9",
   "versions": [
-    "719888d137a0548c9e83",
     "11193537846593f63432",
-    "4d28b51033e486b72e58"
+    "4d28b51033e486b72e58",
+    "8c8c272b23c5cc5272b9"
   ],
   "files": [
     "ad-slots.css",
@@ -54,6 +54,9 @@
     "json-explorer-core.js",
     "json-explorer-ui.js",
     "json-layer.js",
+    "json-merge-patch-case.js",
+    "json-merge-patch-core.js",
+    "json-merge-patch-ui.js",
     "json-patch-case.js",
     "json-patch-core.js",
     "json-patch-ui.js",
@@ -61,6 +64,7 @@
     "json-repair-case.js",
     "json-repair-core.js",
     "json-repair-ui.js",
+    "json-value-model.js",
     "json-workflows.js",
     "jsonl-core.js",
     "jsonl-csv-core.js",

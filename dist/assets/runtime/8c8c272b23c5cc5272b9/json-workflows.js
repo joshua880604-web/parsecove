@@ -3,6 +3,10 @@ import {decodeFile,LIMITS,outputText} from './data-common.js';
 import {DECISION_DATA} from './decision-guide-data.js';
 import {CASES} from './comparison-mapping-cases.js';
 import {createJsonExplorer} from './json-explorer-ui.js';
+import {createJsonPathUI} from './jsonpath-ui.js';
+import {createJsonRepairUI} from './json-repair-ui.js';
+import {createJsonPatchUI} from './json-patch-ui.js';
+import {createJsonMergePatchUI} from './json-merge-patch-ui.js';
 import {JSON_EXPLORER_CASE} from './json-explorer-case.js';
 import {bindWorkspace,revealWorkspace} from './workspace-navigation.js';
 
@@ -19,9 +23,11 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
  function initMinify(){
   let mode='minify',result=null,revision=0;
   const input=$('#json-input'),output=$('#json-output'),copy=$('[data-copy="json-output"]');
+  const pathQuery=createJsonPathUI({$,$$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
+  const repair=createJsonRepairUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');},onAdopt(value){changed();input.value=value;text('#json-file-note','');run();}});
   const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
-  function reset(){explorer.clear();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
-  function changed(){revision++;$('#json-run').disabled=false;reset();}
+  function reset(){explorer.clear();pathQuery.clear();repair.invalidate();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
+  function changed(){revision++;$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);reset();}
   function labels(){text('#json-run',mode==='minify'?'Minify JSON':mode==='format'?'Format JSON':'Validate JSON');text('#json-output-label',mode==='minify'?'MINIFIED JSON':mode==='format'?'FORMATTED JSON':'VALIDATED DOCUMENT');$('#json-indent-wrap').hidden=mode!=='format';}
   function run(){
    reset();
@@ -44,13 +50,13 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   $('#json-explorer-example').onclick=()=>{changed();input.value=JSON_EXPLORER_CASE.input;text('#json-file-note','');run();};
   $('#json-explorer-example').disabled=false;
   $('#json-file').onchange=async()=>{
-   const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;text('#json-file-note','Reading file locally…');
+   const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;pathQuery.setBusy(true);repair.setBusy(true);text('#json-file-note','Reading file locally…');
    try{
     if(file.size>LIMITS.file)throw Error('File exceeds 2 MB (2,000,000 bytes).');
     const value=decodeFile(await file.arrayBuffer());if(ticket!==revision)return;
     input.value=value;text('#json-file-note',`${file.name} · ${file.size.toLocaleString()} bytes · read locally`);run();
    }catch(e){if(ticket===revision){text('#json-file-note','');showError('#json-error',e);text('#json-status','No result. Check the local file.');}}
-   finally{if(ticket===revision)$('#json-run').disabled=false;if($('#json-file').files[0]===file)$('#json-file').value='';}
+   finally{if(ticket===revision){$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);}if($('#json-file').files[0]===file)$('#json-file').value='';}
   };
   bindWorkspace({$$,jumps:{input:()=>input,result:()=>$('#json-output-label'),tree:()=>$('[data-json-explorer="jm"] summary')},examples:{tree:()=>{
    $('#json-explorer-example').click();
@@ -63,11 +69,13 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   let result=null;const tickets={left:0,right:0},pending={left:false,right:false};
   const copy=$('[data-copy="compare-report"]');
   const explorers=Object.fromEntries(['left','right'].map(side=>[side,createJsonExplorer($(`[data-json-explorer="jc-${side}"]`),{input:$(`#compare-${side}`),onLocate(range){$(`#compare-${side}-selection-note`).hidden=false;text(`#compare-${side}-selection-note`,`Selected original ${side} value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}})]));
-  function reset(){for(const side of ['left','right']){explorers[side].clear();$(`#compare-${side}-selection-note`).hidden=true;}result=null;$('#compare-rule-status').classList.remove('has-unmatched');text('#compare-report','');text('#compare-rule-status','Compare to record the current rules and any unmatched ignored paths.');$('#compare-rows').replaceChildren();$('#compare-table-wrap').hidden=true;$('#compare-scroll-hint').hidden=true;$('#compare-limit').hidden=true;copy.disabled=true;$('#compare-download').disabled=true;showError('#compare-error',null);text('#compare-summary','Compare the current documents to see their differences.');}
+  const patch=createJsonPatchUI({$,text,showError,download,readRules:selectedRules,onStrict(){cancelAll();setRules();run();},onExample(left,right){cancelAll();setRules();$('#compare-left').value=left;$('#compare-right').value=right;for(const side of ['left','right'])text('#compare-'+side+'-file-note','');run();}});
+  const mergePatch=createJsonMergePatchUI({$,text,showError,download,readRules:selectedRules,onStrict(){cancelAll();setRules();run();},onExample(left,right){cancelAll();setRules();$('#compare-left').value=left;$('#compare-right').value=right;for(const side of ['left','right'])text('#compare-'+side+'-file-note','');run();}});
+  function reset(){patch.invalidate();mergePatch.invalidate();for(const side of ['left','right']){explorers[side].clear();$(`#compare-${side}-selection-note`).hidden=true;}result=null;$('#compare-rule-status').classList.remove('has-unmatched');text('#compare-report','');text('#compare-rule-status','Compare to record the current rules and any unmatched ignored paths.');$('#compare-rows').replaceChildren();$('#compare-table-wrap').hidden=true;$('#compare-scroll-hint').hidden=true;$('#compare-limit').hidden=true;copy.disabled=true;$('#compare-download').disabled=true;showError('#compare-error',null);text('#compare-summary','Compare the current documents to see their differences.');}
   function ruleLabels(){$('#compare-key-options').hidden=$('#compare-array-mode').value!=='keyed';}
   function setRules(options={}){$('#compare-array-mode').value=options.arrayMode||'ordered';$('#compare-array-path').value=options.arrayPath??'/items';$('#compare-array-key').value=options.arrayKey||'/id';$('#compare-ignore-paths').value=(options.ignorePaths||[]).join('\n');ruleLabels();}
   function selectedRules(){return {arrayMode:$('#compare-array-mode').value,arrayPath:$('#compare-array-path').value,arrayKey:$('#compare-array-key').value,ignorePaths:$('#compare-ignore-paths').value.split(/\r\n|\r|\n/).filter(path=>path.trim()!=='')};}
-  function syncRun(){const disabled=pending.left||pending.right;$('#compare-run').disabled=disabled;$('[data-workspace-action="compare"]').disabled=disabled;}
+  function syncRun(){const disabled=pending.left||pending.right;patch.setBusy(disabled);mergePatch.setBusy(disabled);$('#compare-run').disabled=disabled;$('[data-workspace-action="compare"]').disabled=disabled;}
   function changed(side){tickets[side]++;pending[side]=false;reset();syncRun();}
   function cancelAll(){changed('left');changed('right');}
   function run(){

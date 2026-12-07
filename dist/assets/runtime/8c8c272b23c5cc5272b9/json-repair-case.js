@@ -1,0 +1,1 @@
+export const CASE={"input":"```json\n{\"id\":9007199254740993,\"amount\":1e+500,\"text\":\"keep  two spaces\",}\n```","expected":"{\"id\":9007199254740993,\"amount\":1e+500,\"text\":\"keep  two spaces\"}","edits":3};

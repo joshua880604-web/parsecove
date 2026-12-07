@@ -18,7 +18,7 @@ def minify_workspace(body):
 
 def compare_workspace(body):
     body=navigation(body,'<section class="workbench compare-workbench">','JSON comparison workspace',[
-        ('compare-left','left','Left input'),('compare-right','right','Right input'),('compare-array-mode','rules','Rules'),('diff-title','result','Result'),('compare-explorers','trees','Source trees'),('json-patch','','JSON Patch'),('compare-keyed-case','','Keyed review example')])
+        ('compare-left','left','Left input'),('compare-right','right','Right input'),('compare-array-mode','rules','Rules'),('diff-title','result','Result'),('compare-explorers','trees','Source trees'),('json-patch','','JSON Patch'),('merge-patch','','Merge Patch'),('compare-keyed-case','','Keyed review example')])
     marker='<p class="hint">Unordered mode applies to all arrays';assert marker in body
     actions='<div class="workspace-settings-actions"><button type="button" class="button primary" data-workspace-action="compare" disabled>Compare with these rules</button><a href="#compare-left" data-workspace-jump="left">View inputs</a><a href="#diff-title" data-workspace-jump="result">View result</a></div>'
     body=body.replace(marker,actions+marker,1)

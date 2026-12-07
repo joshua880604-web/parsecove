@@ -1,5 +1,5 @@
 import {applyJsonPatch,generateJsonPatch,PATCH_LIMITS} from './json-patch-core.js';
-import {transformJson} from './json-document.js';
+import {formatPatchForEditing} from './json-value-model.js';
 import {CASE} from './json-patch-case.js';
 
 export function createJsonPatchUI({$,text,showError,download,readRules,onStrict,onExample}){
@@ -19,10 +19,7 @@ export function createJsonPatchUI({$,text,showError,download,readRules,onStrict,
   try{
    const left=$('#compare-left').value;
    value=next==='generate'?generateJsonPatch(left,$('#compare-right').value,readRules()):applyJsonPatch(left,input.value);mode=next;
-   if(next==='generate'){
-    const formatted=transformJson(value.patch,{mode:'format',indent:2}).output;
-    input.value=formatted.length<=PATCH_LIMITS.patch?formatted:value.patch;
-   }
+   if(next==='generate')input.value=formatPatchForEditing(value.patch);
    text('#jpatch-validated',value.patch);patchCopy.disabled=false;$('#jpatch-download').disabled=false;$('#jpatch-report').disabled=false;
    if(value.resultExists){$('#jpatch-output').value=value.output.length>PATCH_LIMITS.preview?value.output.slice(0,PATCH_LIMITS.preview).replace(/[\uD800-\uDBFF]$/,'')+'\n… Display truncated; complete copy/download retains the result.':value.output;text('#jpatch-result',value.output);resultCopy.disabled=false;$('#jpatch-download-result').disabled=false;}
    text('#jpatch-status',`${value.operations} operations ${next==='generate'?'generated, applied and verified against the complete right JSON value':'applied to the complete left document'}.${value.resultExists?'':' The root was removed: no JSON document remains.'}`);

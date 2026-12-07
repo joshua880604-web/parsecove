@@ -80,7 +80,7 @@ try:
     apply(page,[{'op':'test','path':'/fresh','value':True}]);expect(page.locator('#jpatch-error')).to_be_hidden()
     # JSON Patch vs Merge Patch examples remain static, complete and explicit about their formats.
     page.locator('#json-patch-vs-merge-patch summary').click();expect(page.locator('#json-patch-vs-merge-patch')).to_contain_text('{"list":[9]}')
-    expect(page.locator('#json-patch-vs-merge-patch')).to_contain_text('not a Merge Patch execution feature')
+    expect(page.locator('#json-patch-vs-merge-patch')).to_contain_text('separate Merge Patch panel')
     page.goto(base+'/json-minify/#json-repair');expect(page.locator('#jr-example')).to_be_enabled();url=page.url;canonical=page.locator('link[rel=canonical]').get_attribute('href')
     page.locator('#jr-example').click();expect(page.locator('#json-input')).to_have_value(REPAIR['input']);expect(page.locator('#jr-output')).to_have_value(REPAIR['expected']);expect(page.locator('#jr-rows tr')).to_have_count(3)
     assert copy(page,'jr-complete')==REPAIR['expected']

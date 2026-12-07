@@ -4,7 +4,7 @@ import html
 ALIASES={
  'csv-to-json':'order items orders nested arrays array rows expand explode flatten json json to csv csv to json csv to jsonl column selection mapping types empty cells spreadsheet export',
  'json-minify':'json tree folding source pointer path search keys values formatter validator minifier jsonpath query extract filter matched values repair comments trailing commas markdown fence preview',
- 'json-compare':'json diff ignore order fields keyed array matching source paths original values json patch generator apply test rfc6902 merge patch comparison',
+ 'json-compare':'json diff ignore order fields keyed array matching source paths original values json patch generator apply test rfc6902 json merge patch generator apply rfc7396 null arrays',
  'jsonl-viewer':'jsonl ndjson json lines large file 50 mb indexed records jsonl to csv search source text literal matches filtered selection export',
  'url-encode-decode':'urlencode urldecode urlencoded percent encoding decoding spaces plus query parameter component encodeURIComponent decodeURIComponent form value',
  'regex-tester':'regex regexp javascript typescript js checker test tester regular expression capture capturing groups named numbered replace replacement substitution',
