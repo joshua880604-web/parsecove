@@ -3,6 +3,7 @@ import {decodeFile,LIMITS,outputText} from './data-common.js';
 import {DECISION_DATA} from './decision-guide-data.js';
 import {CASES} from './comparison-mapping-cases.js';
 import {createJsonExplorer} from './json-explorer-ui.js';
+import {createJsonPathUI} from './jsonpath-ui.js';
 import {JSON_EXPLORER_CASE} from './json-explorer-case.js';
 import {bindWorkspace,revealWorkspace} from './workspace-navigation.js';
 
@@ -19,9 +20,10 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
  function initMinify(){
   let mode='minify',result=null,revision=0;
   const input=$('#json-input'),output=$('#json-output'),copy=$('[data-copy="json-output"]');
+  const pathQuery=createJsonPathUI({$,$$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
   const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
-  function reset(){explorer.clear();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
-  function changed(){revision++;$('#json-run').disabled=false;reset();}
+  function reset(){explorer.clear();pathQuery.clear();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
+  function changed(){revision++;$('#json-run').disabled=false;pathQuery.setBusy(false);reset();}
   function labels(){text('#json-run',mode==='minify'?'Minify JSON':mode==='format'?'Format JSON':'Validate JSON');text('#json-output-label',mode==='minify'?'MINIFIED JSON':mode==='format'?'FORMATTED JSON':'VALIDATED DOCUMENT');$('#json-indent-wrap').hidden=mode!=='format';}
   function run(){
    reset();
@@ -44,13 +46,13 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   $('#json-explorer-example').onclick=()=>{changed();input.value=JSON_EXPLORER_CASE.input;text('#json-file-note','');run();};
   $('#json-explorer-example').disabled=false;
   $('#json-file').onchange=async()=>{
-   const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;text('#json-file-note','Reading file locally…');
+   const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;pathQuery.setBusy(true);text('#json-file-note','Reading file locally…');
    try{
     if(file.size>LIMITS.file)throw Error('File exceeds 2 MB (2,000,000 bytes).');
     const value=decodeFile(await file.arrayBuffer());if(ticket!==revision)return;
     input.value=value;text('#json-file-note',`${file.name} · ${file.size.toLocaleString()} bytes · read locally`);run();
    }catch(e){if(ticket===revision){text('#json-file-note','');showError('#json-error',e);text('#json-status','No result. Check the local file.');}}
-   finally{if(ticket===revision)$('#json-run').disabled=false;if($('#json-file').files[0]===file)$('#json-file').value='';}
+   finally{if(ticket===revision){$('#json-run').disabled=false;pathQuery.setBusy(false);}if($('#json-file').files[0]===file)$('#json-file').value='';}
   };
   bindWorkspace({$$,jumps:{input:()=>input,result:()=>$('#json-output-label'),tree:()=>$('[data-json-explorer="jm"] summary')},examples:{tree:()=>{
    $('#json-explorer-example').click();

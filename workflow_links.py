@@ -194,7 +194,7 @@ ERROR_HELP={
    ('/guides/csv-json-jsonl/#conversion-loss','Choose an export representation'),('/jsonl-viewer/#jsonl-csv-example','Review the complete CSV export case')]),
   ('jf-error','Check indexed file support and limits','Indexed reading needs module workers and valid UTF-8 within file and record limits. Smaller inputs can use the editable workflow.',[
    ('/guides/csv-json-jsonl/#indexed-jsonl-files','Indexed file and record limits'),('/guides/utf8-bom/#bom-data-formats','Check JSONL encoding and BOM rules')]),
-  ('jf-search-error','Check the source-text search request','Use 1–256 UTF-16 code units of literal, single-line Unicode text. Read the displayed error, then retry or clear text search. Search does not decode JSON escapes or change which records a data export includes.',[
+  ('jf-search-error','Check the source-text search request','Use 1–256 UTF-16 code units of literal, single-line Unicode text. Read the displayed error, then retry or clear text search. Search does not decode JSON escapes. All records is the default export; Current filtered view requires a completed search and explicit scope choice.',[
    ('/guides/csv-json-jsonl/#indexed-jsonl-files','Review source matching and export scope'),('/jsonl-viewer/#jsonl-search-example','Follow the complete source-search case')]),
  ],
  'url-encode-decode':[

@@ -1,10 +1,11 @@
 const $=selector=>document.querySelector(selector),slug=document.body.dataset.embedTool;
-const color=slug==='hex-to-rgba',clamp=slug==='css-clamp-generator',time=slug==='unix-timestamp-converter';
-const core=clamp?await import('./clamp-core.js'):color?await import('./rgba-core.js'):await import('./core.js');
+const color=slug==='hex-to-rgba',clamp=slug==='css-clamp-generator',time=slug==='unix-timestamp-converter',rgb=slug==='hex-to-rgb',base64=slug==='base64',url=slug==='url-encode-decode',codec=base64||url;
+const core=url?await import('./encoding-core.js'):rgb?await import('./conversion-core.js'):clamp?await import('./clamp-core.js'):color?await import('./rgba-core.js'):await import('./core.js');
 const input=$('#embed-input'),output=$('#embed-output'),buttons=[...document.querySelectorAll('[data-embed-copy]')];
-let revision=0,timeMode='timestamp';
+let revision=0,timeMode='timestamp',textMode='encode',rgbResult=null;
 const timeDrafts={timestamp:'1700000000',date:'2023-11-14T22:13:20Z'};
-function clear(){revision++;output.value='';if(time){$('#embed-seconds-output').value='';$('#embed-ms-output').value='';}if(color){$('#embed-alpha-note').textContent='4- and 8-digit HEX supply their own alpha.';$('#embed-hex-output').value='';$('#embed-fill').style.backgroundColor='transparent';}if(clamp){$('#embed-reference').textContent='';$('#embed-container-note').hidden=true;}buttons.forEach(b=>b.disabled=true);$('#embed-error').hidden=true;$('#embed-error').textContent='';$('#embed-status').textContent='';}
+const textDrafts=base64?{encode:'Hello, world!',decode:'SGVsbG8sIHdvcmxkIQ=='}:{encode:'tea & cake + coffee',decode:'tea%20%26%20cake%20%2B%20coffee'};
+function clear(){revision++;output.value='';rgbResult=null;if(time){$('#embed-seconds-output').value='';$('#embed-ms-output').value='';}if(color)$('#embed-alpha-note').textContent='4- and 8-digit HEX supply their own alpha.';if(color||rgb){$('#embed-hex-output').value='';$('#embed-fill').style.backgroundColor='transparent';}if(clamp){$('#embed-reference').textContent='';$('#embed-container-note').hidden=true;}buttons.forEach(b=>b.disabled=true);$('#embed-error').hidden=true;$('#embed-error').textContent='';$('#embed-status').textContent='';}
 function run(){
  clear();if(color)$('#embed-alpha').disabled=false;
  if(time){
@@ -12,9 +13,22 @@ function run(){
   $('#embed-input-label').textContent=date?'ISO date with timezone':'Unix timestamp';input.inputMode=date?'text':'numeric';
   $('#embed-time-input-note').textContent=date?'Use a four-digit year and Z or an explicit offset, for example 2023-11-14T17:13:20-05:00. Up to three fractional second digits are supported.':'Enter whole seconds or milliseconds, including negative values. The selected unit is used without auto-detection.';
  }
- if(!clamp&&!input.value.trim()){ $('#embed-status').textContent='Enter a value to convert.';return; }
+ if(rgb){const reverse=$('#embed-color-mode').value==='rgb';$('#embed-hex-field').hidden=reverse;$('#embed-rgb-fields').hidden=!reverse;}
+ if(codec){
+  const decoding=textMode==='decode';$('#embed-input-label').textContent=decoding?(base64?'Base64 text to decode':'Percent-encoded text'):'Text to encode';$('#embed-output-label').textContent=decoding?'Decoded text':'Encoded text';
+  if(base64){$('#embed-padding-field').hidden=decoding;$('#embed-padding').disabled=decoding;}
+ }
+ if(!clamp&&!codec&&!(rgb&&$('#embed-color-mode').value==='rgb')&&!input.value.trim()){ $('#embed-status').textContent='Enter a value to convert.';return; }
  try{
-  if(time){
+  if(codec){
+   if(input.value.length>64000)throw Error('Use no more than 64,000 UTF-16 code units in this embed.');
+   output.value=url?core.urlTransform(input.value,{operation:textMode,context:$('#embed-context').value}):textMode==='encode'?core.encodeText(input.value,$('#embed-alphabet').value,$('#embed-padding').checked):core.decodeText(input.value,$('#embed-alphabet').value);
+   $('#embed-status').textContent=output.value.length?`${output.value.length.toLocaleString()} UTF-16 code units · ${new TextEncoder().encode(output.value).length.toLocaleString()} UTF-8 bytes · ${textMode==='decode'?'one layer decoded':'encoded'}.`:'Valid empty result.';
+  }else if(rgb){
+   rgbResult=$('#embed-color-mode').value==='hex'?core.hexColor(input.value):core.rgbColor($('#embed-red').value,$('#embed-green').value,$('#embed-blue').value,$('#embed-rgb-alpha').value);
+   output.value=rgbResult.rgb;$('#embed-hex-output').value=rgbResult.hex;$('#embed-fill').style.backgroundColor=rgbResult.rgb;
+   $('#embed-status').textContent=rgbResult.quantized?'Alpha rounded to the nearest byte. RGB output and preview use that value.':rgbResult.hasAlpha?`Alpha byte ${rgbResult.alphaByte}/255. Displayed RGBA is rounded to six decimal places.`:'Opaque RGB color.';
+  }else if(time){
    if(input.value.length>100||(timeMode==='timestamp'&&input.value.trim().length>64))throw Error('Keep date input to 100 characters and timestamp input to 64.');
    const result=timeMode==='date'?core.fromISO(input.value):core.timestamp(input.value,$('#embed-time-unit').value);
    output.value=result.iso;$('#embed-seconds-output').value=result.seconds;$('#embed-ms-output').value=result.ms;
@@ -37,11 +51,16 @@ function run(){
    const result=core.convertUnits(input.value,$('#embed-root').value,direction,$('#embed-precision').value);
    output.value=result.map(row=>row.output+unit).join('\n');$('#embed-status').textContent=`${result.length} ${result.length===1?'value':'values'} · root ${$('#embed-root').value}px.`;
   }
-  buttons.forEach(b=>b.disabled=false);
+  buttons.forEach(b=>b.disabled=codec&&!output.value.length);
  }catch(error){$('#embed-error').textContent=error.message;$('#embed-error').hidden=false;}
 }
-document.querySelectorAll('input:not([readonly]),textarea:not([readonly]),select').forEach(el=>{el.disabled=false;el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+document.querySelectorAll('input:not([readonly]),textarea:not([readonly]),select').forEach(el=>{el.disabled=false;el.addEventListener(el.matches('select,input[type=checkbox]')?'change':'input',()=>{
  if(time&&el.id==='embed-time-mode'){timeDrafts[timeMode]=input.value;timeMode=el.value;input.value=timeDrafts[timeMode];}
+ if(codec&&el.id==='embed-operation'){textDrafts[textMode]=input.value;textMode=el.value;input.value=textDrafts[textMode];}
+ if(rgb&&el.id==='embed-color-mode'&&rgbResult){
+  if(el.value==='hex')input.value=rgbResult.hex;
+  else{for(const [field,key] of [['red','r'],['green','g'],['blue','b']])$('#embed-'+field).value=rgbResult[key];$('#embed-rgb-alpha').value=rgbResult.hasAlpha?rgbResult.alpha:'';}
+ }
  run();
 });});
 if(time){$('#embed-time-now').disabled=false;$('#embed-time-now').addEventListener('click',()=>{

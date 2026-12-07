@@ -3,9 +3,9 @@ import html
 
 ALIASES={
  'csv-to-json':'order items orders nested arrays array rows expand explode flatten json json to csv csv to json csv to jsonl column selection mapping types empty cells spreadsheet export',
- 'json-minify':'json tree folding source pointer path search keys values formatter validator minifier',
+ 'json-minify':'json tree folding source pointer path search keys values formatter validator minifier jsonpath query extract filter matched values',
  'json-compare':'json diff ignore order fields keyed array matching source paths original values',
- 'jsonl-viewer':'jsonl ndjson json lines large file 50 mb indexed records jsonl to csv search source text literal matches',
+ 'jsonl-viewer':'jsonl ndjson json lines large file 50 mb indexed records jsonl to csv search source text literal matches filtered selection export',
  'url-encode-decode':'urlencode urldecode urlencoded percent encoding decoding spaces plus query parameter component encodeURIComponent decodeURIComponent form value',
  'regex-tester':'regex regexp javascript typescript js checker test tester regular expression capture capturing groups named numbered replace replacement substitution',
 }
