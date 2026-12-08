@@ -356,7 +356,7 @@ GUIDE_ENTRIES={
  },
  'guides/json-parse-errors':{
   'answer':'Before using <code>JSON.parse</code>, confirm that the value is JSON text and has not already been parsed. An empty body, an HTML response and invalid JSON syntax need different fixes. Inspect the original source at the reported location instead of deleting backslashes blindly. Valid JSON can still lose exact large-integer values in a Number-based parser.',
-  'links':[('/json-minify/#topic-tool','Validate JSON source'),('/json-minify/#json-repair','Preview limited syntax fixes'),('#workflow-lab','Try complete parsing examples'),('#number-precision','Check numeric precision')],
+  'links':[('/json-minify/#topic-tool','Validate JSON source'),('/json-minify/#json-schema','Check a JSON data contract'),('/json-minify/#json-repair','Preview limited syntax fixes'),('#workflow-lab','Try complete parsing examples'),('#number-precision','Check numeric precision')],
  },
  'guides/csv-json-jsonl':{
   'answer':'Choose CSV cell types before conversion so identifiers such as <code>001</code> remain strings. A JSON array is one document; JSONL puts one complete value on each record line. Quoted CSV fields may contain line breaks, so a physical line is not always a CSV record. Check nulls, missing fields and nested values before assuming a round trip preserves their meaning.',

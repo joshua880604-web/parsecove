@@ -41,6 +41,7 @@ from jsonl_scope_sections import scope_guide
 from jsonpath_sections import write_jsonpath_case
 from json_patch_repair_sections import write_patch_repair_cases
 from json_merge_patch_sections import write_merge_patch_case
+from json_schema_sections import write_json_schema_case
 from json_explorer_sections import write_json_explorer_case
 from csv_column_sections import write_csv_column_case
 from json_csv_sections import write_json_csv_case
@@ -207,6 +208,7 @@ write_jsonl_search_case(D)
 write_jsonpath_case(D)
 write_patch_repair_cases(D)
 write_merge_patch_case(D)
+write_json_schema_case(D)
 write_json_explorer_case(D)
 write_csv_column_case(D)
 write_json_csv_case(D)

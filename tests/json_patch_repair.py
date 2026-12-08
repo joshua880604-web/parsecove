@@ -15,6 +15,10 @@ ADS='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pu
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Site,directory=str(ROOT/'dist')))
 Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
 errors=[];external=[];mutations=[];layouts=[];contrasts=[]
+def activate(page,task):
+    if page.locator('#compare-tasks').count():page.locator('[data-compare-task="'+task+'"]').click()
+def open_rules(page):
+    if not page.locator('.compare-rule-options').is_visible():page.locator('#compare-shared-rules > summary').click()
 def guard(route):
     url=route.request.url
     if url==ADS:route.fulfill(content_type='application/javascript',body='/* Advertising mocked for patch/repair QA. */')
@@ -27,7 +31,7 @@ def download(page,button,name):
 def patch_inputs(page,left,right='{}'):
     page.locator('#compare-left').fill(left);page.locator('#compare-right').fill(right)
 def apply(page,operations):
-    page.locator('#jpatch-input').fill(json.dumps(operations));page.locator('#jpatch-apply').click()
+    activate(page,'patch');page.locator('#jpatch-input').fill(json.dumps(operations));activate(page,'patch');page.locator('#jpatch-apply').click()
 def copy(page,identifier):
     page.locator('[data-copy="'+identifier+'"]').click();return page.evaluate('navigator.clipboard.readText()')
 try:
@@ -37,7 +41,7 @@ try:
     ctx.route('**/*',guard);ctx.on('page',lambda page:page.on('pageerror',lambda e:errors.append(str(e))))
     ctx.on('request',lambda r:mutations.append(r.url) if r.method not in ['GET','HEAD'] else None)
     page=ctx.new_page();page.set_default_timeout(15000);page.goto(base+'/json-compare/#json-patch')
-    expect(page.locator('#jpatch-example')).to_be_enabled();page.locator('#jpatch-example').click()
+    expect(page.locator('#jpatch-example')).to_be_enabled();activate(page,'patch');page.locator('#jpatch-example').click()
     expect(page.locator('#jpatch-status')).to_contain_text('verified against the complete right JSON value')
     expect(page.locator('#compare-left')).to_have_value(PATCH['left']);expect(page.locator('#compare-right')).to_have_value(PATCH['right'])
     assert copy(page,'jpatch-result')==PATCH['expected']
@@ -62,16 +66,16 @@ try:
     apply(page,[{'op':'replace','path':'','value':None}]);assert copy(page,'jpatch-result')=='null'
     # Complete sources, rather than 500-character review previews, produce the patch.
     token='Q'*25000
-    patch_inputs(page,'{"s":"old"}',json.dumps({'s':token},separators=(',',':')));page.locator('#jpatch-generate').click()
+    patch_inputs(page,'{"s":"old"}',json.dumps({'s':token},separators=(',',':')));activate(page,'patch');page.locator('#jpatch-generate').click()
     expect(page.locator('#jpatch-note')).to_contain_text('Display is truncated')
     assert len(page.locator('#jpatch-output').input_value())<20200
     full=download(page,'#jpatch-download-result','complete-result.json').read_text();assert json.loads(full)=={'s':token}
     assert json.loads(download(page,'#jpatch-download','complete-patch.json').read_text())[0]['value']==token
-    page.locator('#compare-array-mode').select_option('unordered');expect(page.locator('#jpatch-generate')).to_be_disabled();expect(page.locator('#jpatch-download')).to_be_disabled();expect(page.locator('#jpatch-apply')).to_be_enabled()
-    page.locator('#jpatch-strict').click();expect(page.locator('#compare-array-mode')).to_have_value('ordered');expect(page.locator('#compare-ignore-paths')).to_have_value('');expect(page.locator('#jpatch-generate')).to_be_enabled()
-    page.locator('#compare-ignore-paths').fill('/s');expect(page.locator('#jpatch-generate')).to_be_disabled();page.locator('#jpatch-strict').click()
-    page.locator('#jpatch-generate').click();page.locator('#jpatch-input').fill('[]');expect(page.locator('#jpatch-download')).to_be_disabled()
-    page.locator('#jpatch-apply').click();page.locator('#compare-right').fill('{}');expect(page.locator('#jpatch-download')).to_be_disabled()
+    open_rules(page);page.locator('#compare-array-mode').select_option('unordered');expect(page.locator('#jpatch-generate')).to_be_disabled();expect(page.locator('#jpatch-download')).to_be_disabled();expect(page.locator('#jpatch-apply')).to_be_enabled()
+    activate(page,'patch');page.locator('#jpatch-strict').click();expect(page.locator('#compare-array-mode')).to_have_value('ordered');expect(page.locator('#compare-ignore-paths')).to_have_value('');expect(page.locator('#jpatch-generate')).to_be_enabled()
+    open_rules(page);page.locator('#compare-ignore-paths').fill('/s');expect(page.locator('#jpatch-generate')).to_be_disabled();activate(page,'patch');page.locator('#jpatch-strict').click()
+    activate(page,'patch');page.locator('#jpatch-generate').click();activate(page,'patch');page.locator('#jpatch-input').fill('[]');expect(page.locator('#jpatch-download')).to_be_disabled()
+    activate(page,'patch');page.locator('#jpatch-apply').click();page.locator('#compare-right').fill('{}');expect(page.locator('#jpatch-download')).to_be_disabled()
     # A slow file read blocks actions. New text cancels it and cannot be overwritten later.
     page.evaluate("""()=>{const native=File.prototype.arrayBuffer;File.prototype.arrayBuffer=async function(){if(this.name==='slow.json')await new Promise(r=>window.releaseFileRead=r);const value=await native.call(this);window.fileReadReleased=true;return value}}""")
     page.locator('#compare-left-file').set_input_files({'name':'slow.json','mimeType':'application/json','buffer':b'{"stale":true}'})
@@ -109,7 +113,7 @@ try:
     for route,section,loader in [('/json-compare/','#json-patch','#jpatch-example'),('/json-minify/','#json-repair','#jr-example')]:
       for theme in ['light','dark']:
        for width in [320,390,768,1440]:
-        page.set_viewport_size({'width':width,'height':1000});page.goto(base+route);page.locator('#site-theme').select_option(theme);page.locator(loader).click()
+        page.set_viewport_size({'width':width,'height':1000});page.goto(base+route);page.locator('#site-theme').select_option(theme);activate(page,'patch' if loader.startswith('#jpatch') else 'merge');page.locator(loader).click()
         page.locator(section+' details').evaluate_all('elements=>elements.forEach(el=>el.open=true)')
         page.locator(section).scroll_into_view_if_needed();page.evaluate('document.fonts.ready')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(route,theme,width)

@@ -14,6 +14,10 @@ SCAN=(ROOT/'tests/theme_contrast.js').read_text();ADS='https://pagead2.googlesyn
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Site,directory=str(ROOT/'dist')))
 Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
 errors=[];external=[];mutations=[];layouts=[];contrasts=[]
+def activate(page,task):
+    if page.locator('#compare-tasks').count():page.locator('[data-compare-task="'+task+'"]').click()
+def open_rules(page):
+    if not page.locator('.compare-rule-options').is_visible():page.locator('#compare-shared-rules > summary').click()
 def guard(route):
     url=route.request.url
     if url==ADS:route.fulfill(content_type='application/javascript',body='/* Ad loader mocked in patch value review QA. */')
@@ -22,6 +26,7 @@ def guard(route):
 def inputs(page,left,right='{}'):
     page.locator('#compare-left').fill(left);page.locator('#compare-right').fill(right)
 def apply(page,prefix,patch):
+    activate(page,'patch' if prefix=='jpatch' else 'merge')
     page.locator('#'+prefix+'-input').fill(patch);page.locator('#'+prefix+'-apply').click()
 def section(page,prefix):return page.locator('#'+prefix+'-review')
 def row(page,prefix,path):
@@ -38,7 +43,7 @@ try:
     ctx.route('**/*',guard);ctx.on('page',lambda page:page.on('pageerror',lambda e:errors.append(str(e))))
     ctx.on('request',lambda r:mutations.append(r.url) if r.method not in ['GET','HEAD'] else None)
     page=ctx.new_page();page.set_default_timeout(15000);page.goto(base+'/json-compare/#json-patch');expect(page.locator('#jpatch-example')).to_be_enabled()
-    page.locator('#jpatch-example').click();review=section(page,'jpatch');expect(review.locator('[data-pr=status]')).to_contain_text('3 changed paths; 3 listed')
+    activate(page,'patch');page.locator('#jpatch-example').click();review=section(page,'jpatch');expect(review.locator('[data-pr=status]')).to_contain_text('3 changed paths; 3 listed')
     expect(review.locator('tbody tr')).to_have_count(3);expect(row(page,'jpatch','/items')).to_contain_text('Array value changed')
     expect(row(page,'jpatch','/note')).to_contain_text('Missing member');expect(row(page,'jpatch','/note')).to_contain_text('null')
     page.locator('#json-patch a[href="#jpatch-review"]').click();assert page.locator('#jpatch-review-title').bounding_box()['y']>=page.locator('.topbar').bounding_box()['height'];url=page.url;left=page.locator('#compare-left').input_value();right=page.locator('#compare-right').input_value();main_report=page.locator('#compare-report').inner_text()
@@ -50,7 +55,7 @@ try:
     assert [[r['path'],r['kind']] for r in report['rows']]==PATCH['expectedReview']['paths']
     # The original action report keeps metadata while row previews require an explicit separate download.
     action=download(page,page.locator('#jpatch-report'),'patch-action.json').read_text();assert 'rows' not in json.loads(action)['changeReview']
-    page.locator('#jmp-example').click();review=section(page,'jmp');expect(review.locator('[data-pr=status]')).to_contain_text('3 changed paths; 3 listed')
+    activate(page,'merge');page.locator('#jmp-example').click();review=section(page,'jmp');expect(review.locator('[data-pr=status]')).to_contain_text('3 changed paths; 3 listed')
     row(page,'jmp','/profile/region').locator('[data-pr-locate]').click();assert selection(page)=='{"name": "Ada", "legacy": true}'
     row(page,'jmp','/profile/legacy').locator('[data-pr-locate]').click();assert selection(page)=='true'
     expect(page.locator('#compare-left')).to_have_value(MERGE['left'])
@@ -93,10 +98,10 @@ try:
     row(page,'jmp','/'+marker).locator('td:nth-child(2) button').click();page.locator('#compare-left').fill('{"new":true}');page.evaluate('window.releaseClipboard()')
     expect(section(page,'jmp').locator('[data-pr=selection]')).to_have_text('');expect(section(page,'jmp').locator('[data-pr=download]')).to_be_disabled();page.evaluate('delete navigator.clipboard.writeText')
     # Rule/patch/file changes and failed operations invalidate both rows and their source actions.
-    page.locator('#jpatch-example').click();page.locator('#compare-ignore-paths').fill('/id');expect(section(page,'jpatch').locator('[data-pr=download]')).to_be_disabled();expect(section(page,'jpatch').locator('[data-pr=table]')).to_be_hidden()
-    page.locator('#jmp-example').click();page.locator('#jmp-input').fill('{}');expect(section(page,'jmp').locator('[data-pr=download]')).to_be_disabled()
-    page.locator('#jpatch-example').click();apply(page,'jpatch','[{"op":"replace","path":"/active","value":false},{"op":"test","path":"/active","value":true}]');expect(page.locator('#jpatch-error')).to_be_visible();expect(section(page,'jpatch').locator('[data-pr=table]')).to_be_hidden();expect(section(page,'jpatch').locator('[data-pr=download]')).to_be_disabled()
-    page.locator('#jmp-example').click();page.evaluate("""()=>{const native=File.prototype.arrayBuffer;File.prototype.arrayBuffer=async function(){if(this.name==='slow.json')await new Promise(resolve=>window.releaseRead=resolve);const result=await native.call(this);window.readDone=true;return result}}""")
+    activate(page,'patch');page.locator('#jpatch-example').click();open_rules(page);page.locator('#compare-ignore-paths').fill('/id');expect(section(page,'jpatch').locator('[data-pr=download]')).to_be_disabled();expect(section(page,'jpatch').locator('[data-pr=table]')).to_be_hidden()
+    activate(page,'merge');page.locator('#jmp-example').click();activate(page,'merge');page.locator('#jmp-input').fill('{}');expect(section(page,'jmp').locator('[data-pr=download]')).to_be_disabled()
+    activate(page,'patch');page.locator('#jpatch-example').click();apply(page,'jpatch','[{"op":"replace","path":"/active","value":false},{"op":"test","path":"/active","value":true}]');expect(page.locator('#jpatch-error')).to_be_visible();expect(section(page,'jpatch').locator('[data-pr=table]')).to_be_hidden();expect(section(page,'jpatch').locator('[data-pr=download]')).to_be_disabled()
+    activate(page,'merge');page.locator('#jmp-example').click();page.evaluate("""()=>{const native=File.prototype.arrayBuffer;File.prototype.arrayBuffer=async function(){if(this.name==='slow.json')await new Promise(resolve=>window.releaseRead=resolve);const result=await native.call(this);window.readDone=true;return result}}""")
     page.locator('#compare-left-file').set_input_files({'name':'slow.json','mimeType':'application/json','buffer':b'{"stale":true}'})
     expect(section(page,'jmp').locator('[data-pr=download]')).to_be_disabled();expect(section(page,'jmp').locator('[data-pr-locate]')).to_have_count(0)
     page.locator('#compare-left').fill('{"fresh":true}');page.evaluate('window.releaseRead()');page.wait_for_function('window.readDone');expect(page.locator('#compare-left')).to_have_value('{"fresh":true}')
@@ -104,7 +109,7 @@ try:
     for prefix,loader in [('jpatch','#jpatch-example'),('jmp','#jmp-example')]:
      for theme in ['light','dark']:
       for width in [320,390,768,1440]:
-       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/');page.locator('#site-theme').select_option(theme);page.locator(loader).click();review=section(page,prefix)
+       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/');page.locator('#site-theme').select_option(theme);activate(page,'patch' if loader.startswith('#jpatch') else 'merge');page.locator(loader).click();review=section(page,prefix)
        review.scroll_into_view_if_needed();expect(review.get_by_role('table')).to_have_count(1);expect(review.get_by_role('columnheader',name='Before preview')).to_have_count(1);page.evaluate('document.fonts.ready');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(prefix,theme,width)
        result=page.evaluate(SCAN);assert not result['failures'],(prefix,theme,width,result['failures']);contrasts.append(result['checks']);layouts.append([prefix,theme,width])
        if width in [390,1440]:review.screenshot(path=str(OUT/f'{prefix}-review-{theme}-{width}.png'))

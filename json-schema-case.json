@@ -1,0 +1,12 @@
+{
+  "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"type\": \"object\",\n  \"required\": [\n    \"orderId\",\n    \"customer\",\n    \"items\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"orderId\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    },\n    \"customer\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"email\"\n      ],\n      \"additionalProperties\": false,\n      \"properties\": {\n        \"email\": {\n          \"type\": \"string\",\n          \"format\": \"email\"\n        }\n      }\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"items\": {\n        \"$ref\": \"#/$defs/line\"\n      }\n    }\n  },\n  \"$defs\": {\n    \"line\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"sku\",\n        \"quantity\",\n        \"price\"\n      ],\n      \"additionalProperties\": false,\n      \"properties\": {\n        \"sku\": {\n          \"type\": \"string\"\n        },\n        \"quantity\": {\n          \"type\": \"integer\",\n          \"minimum\": 1\n        },\n        \"price\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"multipleOf\": 0.1\n        }\n      }\n    }\n  }\n}",
+  "valid": "{\n  \"orderId\": \"0007\",\n  \"customer\": {\n    \"email\": \"ada@example.org\"\n  },\n  \"items\": [\n    {\n      \"sku\": \"A-1\",\n      \"quantity\": 2,\n      \"price\": 0.3\n    }\n  ]\n}",
+  "invalid": "{\n  \"orderId\": \"0007\",\n  \"customer\": {\n    \"email\": \"ada@example.org\"\n  },\n  \"items\": [\n    {\n      \"sku\": \"A-1\",\n      \"quantity\": 0,\n      \"price\": 0.3\n    }\n  ]\n}",
+  "expected": {
+    "valid": true,
+    "invalid": false,
+    "instancePath": "/items/0/quantity",
+    "schemaPath": "#/$defs/line/properties/quantity/minimum",
+    "keyword": "minimum"
+  }
+}

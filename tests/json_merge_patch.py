@@ -14,6 +14,10 @@ ADS='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pu
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Site,directory=str(ROOT/'dist')))
 Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
 errors=[];external=[];mutations=[];layouts=[];contrasts=[]
+def activate(page,task):
+    if page.locator('#compare-tasks').count():page.locator('[data-compare-task="'+task+'"]').click()
+def open_rules(page):
+    if not page.locator('.compare-rule-options').is_visible():page.locator('#compare-shared-rules > summary').click()
 def guard(route):
     url=route.request.url
     if url==ADS:route.fulfill(content_type='application/javascript',body='/* Advertising mocked for Merge Patch QA. */')
@@ -25,7 +29,7 @@ def download(page,button,name):
 def inputs(page,left,right='{}'):
     page.locator('#compare-left').fill(left);page.locator('#compare-right').fill(right)
 def apply(page,raw):
-    page.locator('#jmp-input').fill(raw);page.locator('#jmp-apply').click()
+    activate(page,'merge');page.locator('#jmp-input').fill(raw);activate(page,'merge');page.locator('#jmp-apply').click()
 def copy(page,identifier):
     page.locator('[data-copy="'+identifier+'"]').click();return page.evaluate('navigator.clipboard.readText()')
 try:
@@ -37,7 +41,7 @@ try:
     page=ctx.new_page();page.set_default_timeout(15000)
     page.add_init_script("""(()=>{const create=URL.createObjectURL;window.qaBlobTypes=[];URL.createObjectURL=function(blob){window.qaBlobTypes.push(blob.type);return create.call(this,blob)}})()""")
     page.goto(base+'/json-compare/#merge-patch');expect(page.locator('#jmp-example')).to_be_enabled()
-    canonical=page.locator('link[rel=canonical]').get_attribute('href');page.locator('#jmp-example').click()
+    canonical=page.locator('link[rel=canonical]').get_attribute('href');activate(page,'merge');page.locator('#jmp-example').click()
     expect(page.locator('#jmp-status')).to_contain_text('verified against the complete right JSON value')
     expect(page.locator('#compare-left')).to_have_value(CASE['left']);expect(page.locator('#compare-right')).to_have_value(CASE['right'])
     assert copy(page,'jmp-result')==CASE['expected'] and copy(page,'jmp-validated')==CASE['patch']
@@ -57,25 +61,25 @@ try:
     # The same operations-looking array intentionally means different things in the two explicit formats.
     inputs(page,'{"a":1}');operations='[{"op":"remove","path":"/a"}]';apply(page,operations)
     assert copy(page,'jmp-result')==operations
-    page.locator('#jpatch-input').fill(operations);page.locator('#jpatch-apply').click();assert copy(page,'jpatch-result')=='{}'
+    activate(page,'patch');page.locator('#jpatch-input').fill(operations);activate(page,'patch');page.locator('#jpatch-apply').click();assert copy(page,'jpatch-result')=='{}'
     expect(page.locator('#jmp-output')).to_have_value(operations)
     # Invalid merge text clears only its own artifacts. Editing a source invalidates both formats.
     apply(page,'{"a":null,"a":1}');expect(page.locator('#jmp-error')).to_contain_text('Duplicate JSON key')
     for selector in ['#jmp-download','#jmp-download-result','#jmp-report','[data-copy="jmp-result"]']:expect(page.locator(selector)).to_be_disabled()
     expect(page.locator('#jpatch-download')).to_be_enabled();page.locator('#compare-left').fill('{}');expect(page.locator('#jpatch-download')).to_be_disabled()
     # A nonrepresentable object null update points to the existing exact-operation workflow.
-    page.locator('#jmp-null-example').click();expect(page.locator('#jmp-error')).to_contain_text('/status');expect(page.locator('#jmp-error')).to_contain_text('Use JSON Patch instead')
+    activate(page,'merge');page.locator('#jmp-null-example').click();expect(page.locator('#jmp-error')).to_contain_text('/status');expect(page.locator('#jmp-error')).to_contain_text('Use JSON Patch instead')
     expect(page.locator('#jmp-download')).to_be_disabled();expect(page.locator('#compare-left')).to_have_value(CASE['nullLeft']);expect(page.locator('#compare-right')).to_have_value(CASE['nullRight'])
-    page.locator('#merge-patch a[href="#json-patch"]').click();page.locator('#jpatch-generate').click();assert copy(page,'jpatch-result')==CASE['nullRight']
+    page.locator('#merge-patch a[href="#json-patch"]').click();activate(page,'patch');page.locator('#jpatch-generate').click();assert copy(page,'jpatch-result')==CASE['nullRight']
     expect(page.locator('#jmp-download')).to_be_disabled()
     # No silent ignoring of selected comparison rules.
-    page.locator('#jmp-example').click();page.locator('#compare-array-mode').select_option('unordered');expect(page.locator('#jmp-generate')).to_be_disabled();expect(page.locator('#jmp-download')).to_be_disabled();expect(page.locator('#jmp-apply')).to_be_enabled()
-    page.locator('#jmp-strict').click();expect(page.locator('#compare-array-mode')).to_have_value('ordered');expect(page.locator('#jmp-generate')).to_be_enabled()
-    page.locator('#compare-ignore-paths').fill('/profile');expect(page.locator('#jmp-generate')).to_be_disabled();page.locator('#jmp-strict').click();expect(page.locator('#compare-ignore-paths')).to_have_value('')
-    page.locator('#jmp-generate').click();page.locator('#jmp-input').fill('{}');expect(page.locator('#jmp-download')).to_be_disabled()
+    activate(page,'merge');page.locator('#jmp-example').click();open_rules(page);page.locator('#compare-array-mode').select_option('unordered');expect(page.locator('#jmp-generate')).to_be_disabled();expect(page.locator('#jmp-download')).to_be_disabled();expect(page.locator('#jmp-apply')).to_be_enabled()
+    activate(page,'merge');page.locator('#jmp-strict').click();expect(page.locator('#compare-array-mode')).to_have_value('ordered');expect(page.locator('#jmp-generate')).to_be_enabled()
+    open_rules(page);page.locator('#compare-ignore-paths').fill('/profile');expect(page.locator('#jmp-generate')).to_be_disabled();activate(page,'merge');page.locator('#jmp-strict').click();expect(page.locator('#compare-ignore-paths')).to_have_value('')
+    activate(page,'merge');page.locator('#jmp-generate').click();activate(page,'merge');page.locator('#jmp-input').fill('{}');expect(page.locator('#jmp-download')).to_be_disabled()
     # Long display previews never truncate the complete patch or result artifact.
     token='PRIVATE_MERGE_RESULT_'+'x'*25000;right='{"id":9007199254740993,"value":"'+token+'"}'
-    inputs(page,'{}',right);page.locator('#jmp-generate').click();expect(page.locator('#jmp-note')).to_contain_text('Display is truncated')
+    inputs(page,'{}',right);activate(page,'merge');page.locator('#jmp-generate').click();expect(page.locator('#jmp-note')).to_contain_text('Display is truncated')
     assert len(page.locator('#jmp-output').input_value())<20200
     assert download(page,'#jmp-download-result','complete-result.json').read_text()==right+'\n'
     assert download(page,'#jmp-download','complete-patch.json').read_text()==right+'\n'
@@ -87,12 +91,12 @@ try:
     expect(page.locator('#jmp-apply')).to_be_disabled();expect(page.locator('#jmp-input')).to_be_disabled();expect(page.locator('#jmp-download')).to_be_disabled()
     page.locator('#compare-right').fill('{"fresh":true}');expect(page.locator('#jmp-generate')).to_be_disabled()
     page.locator('#compare-left').fill('{"fresh":false}');expect(page.locator('#jmp-generate')).to_be_enabled();page.evaluate('window.releaseFileRead()');page.wait_for_function('window.fileReadReleased')
-    expect(page.locator('#compare-left')).to_have_value('{"fresh":false}');page.locator('#jmp-generate').click();assert copy(page,'jmp-result')=='{"fresh":true}'
+    expect(page.locator('#compare-left')).to_have_value('{"fresh":false}');activate(page,'merge');page.locator('#jmp-generate').click();assert copy(page,'jmp-result')=='{"fresh":true}'
     assert set(page.evaluate('Object.keys(localStorage)')) <= {'parsecove.theme.v1'}
     for theme in ['light','dark']:
      for width in [320,390,768,1440]:
       for boundary in [False,True]:
-       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/#merge-patch');page.locator('#site-theme').select_option(theme);page.locator('#jmp-null-example' if boundary else '#jmp-example').click()
+       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/#merge-patch');page.locator('#site-theme').select_option(theme);activate(page,'merge');page.locator('#jmp-null-example' if boundary else '#jmp-example').click()
        page.locator('#merge-patch details').evaluate_all('elements=>elements.forEach(el=>el.open=true)');page.locator('#merge-patch').scroll_into_view_if_needed();page.evaluate('document.fonts.ready')
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(theme,width,boundary)
        contrast=page.evaluate(SCAN);assert not contrast['failures'],(theme,width,boundary,contrast['failures']);contrasts.append(contrast['checks']);layouts.append([theme,width,boundary])

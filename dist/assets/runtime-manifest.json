@@ -1,9 +1,9 @@
 {
-  "current": "71e440d2f12459f94bc0",
+  "current": "e10b3bd2cd23e4c3c3b6",
   "versions": [
-    "4d28b51033e486b72e58",
     "8c8c272b23c5cc5272b9",
-    "71e440d2f12459f94bc0"
+    "71e440d2f12459f94bc0",
+    "e10b3bd2cd23e4c3c3b6"
   ],
   "files": [
     "ad-slots.css",
@@ -43,6 +43,7 @@
     "html-entities-core.js",
     "image-examples.js",
     "json-compare-options.js",
+    "json-compare-tasks.js",
     "json-csv-case.js",
     "json-csv-core.js",
     "json-csv-expand-case.js",
@@ -66,6 +67,11 @@
     "json-repair-case.js",
     "json-repair-core.js",
     "json-repair-ui.js",
+    "json-schema-case.js",
+    "json-schema-core.js",
+    "json-schema-limits.js",
+    "json-schema-ui.js",
+    "json-schema-worker.js",
     "json-value-model.js",
     "json-workflows.js",
     "jsonl-core.js",
@@ -104,6 +110,8 @@
     "uuid-inspect-core.js",
     "vendor/entities.LICENSE.txt",
     "vendor/entities.js",
+    "vendor/json-schema.LICENSE.txt",
+    "vendor/json-schema.js",
     "vendor/jsonc-parser.LICENSE.txt",
     "vendor/jsonc-parser.js",
     "vendor/papaparse.LICENSE.txt",

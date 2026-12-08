@@ -1,6 +1,7 @@
 // Navigation changes only focus/scroll. Public examples have explicit, named handlers.
 export function revealWorkspace(element){
  if(!element)return;
+ document.dispatchEvent(new CustomEvent('parsecove:reveal',{detail:{element}}));
  for(let parent=element.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
  element.focus({preventScroll:true});element.scrollIntoView({block:'start',behavior:'auto'});
 }

@@ -1,3 +1,5 @@
+import {createJsonSchemaUI} from './json-schema-ui.js';
+import {initCompareTasks} from './json-compare-tasks.js';
 import {transformJson,compareJson} from './json-document.js';
 import {decodeFile,LIMITS,outputText} from './data-common.js';
 import {DECISION_DATA} from './decision-guide-data.js';
@@ -25,9 +27,10 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   const input=$('#json-input'),output=$('#json-output'),copy=$('[data-copy="json-output"]');
   const pathQuery=createJsonPathUI({$,$$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
   const repair=createJsonRepairUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');},onAdopt(value){changed();input.value=value;text('#json-file-note','');run();}});
+  const schemaValidator=createJsonSchemaUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
   const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
-  function reset(){explorer.clear();pathQuery.clear();repair.invalidate();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
-  function changed(){revision++;$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);reset();}
+  function reset(){schemaValidator.invalidate();explorer.clear();pathQuery.clear();repair.invalidate();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
+  function changed(){revision++;$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);schemaValidator.setBusy(false);reset();}
   function labels(){text('#json-run',mode==='minify'?'Minify JSON':mode==='format'?'Format JSON':'Validate JSON');text('#json-output-label',mode==='minify'?'MINIFIED JSON':mode==='format'?'FORMATTED JSON':'VALIDATED DOCUMENT');$('#json-indent-wrap').hidden=mode!=='format';}
   function run(){
    reset();
@@ -50,13 +53,13 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   $('#json-explorer-example').onclick=()=>{changed();input.value=JSON_EXPLORER_CASE.input;text('#json-file-note','');run();};
   $('#json-explorer-example').disabled=false;
   $('#json-file').onchange=async()=>{
-   const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;pathQuery.setBusy(true);repair.setBusy(true);text('#json-file-note','Reading file locally…');
+   const file=$('#json-file').files[0];if(!file)return;changed();const ticket=revision;$('#json-run').disabled=true;pathQuery.setBusy(true);repair.setBusy(true);schemaValidator.setBusy(true);text('#json-file-note','Reading file locally…');
    try{
     if(file.size>LIMITS.file)throw Error('File exceeds 2 MB (2,000,000 bytes).');
     const value=decodeFile(await file.arrayBuffer());if(ticket!==revision)return;
     input.value=value;text('#json-file-note',`${file.name} · ${file.size.toLocaleString()} bytes · read locally`);run();
    }catch(e){if(ticket===revision){text('#json-file-note','');showError('#json-error',e);text('#json-status','No result. Check the local file.');}}
-   finally{if(ticket===revision){$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);}if($('#json-file').files[0]===file)$('#json-file').value='';}
+   finally{if(ticket===revision){$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);schemaValidator.setBusy(false);}if($('#json-file').files[0]===file)$('#json-file').value='';}
   };
   bindWorkspace({$$,jumps:{input:()=>input,result:()=>$('#json-output-label'),tree:()=>$('[data-json-explorer="jm"] summary')},examples:{tree:()=>{
    $('#json-explorer-example').click();
@@ -132,6 +135,6 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   const publicCase=DECISION_DATA.compare.find(c=>'guide-'+c.id===new URLSearchParams(location.search).get('example'));
   if(publicCase){$('#compare-left').value=publicCase.left;$('#compare-right').value=publicCase.right;}
   bindWorkspace({$$,jumps:{left:()=>$('#compare-left'),right:()=>$('#compare-right'),rules:()=>$('#compare-array-mode'),result:()=>$('#diff-title'),trees:()=>$('[data-json-explorer="jc-left"] summary')},examples:{keyed:()=>{$('#compare-keyed-example').click();revealWorkspace(result?$('#diff-title'):$('#compare-error'));}},actions:{compare:()=>{$('#compare-run').click();revealWorkspace(result?$('#diff-title'):$('#compare-error'));}}});
-  $('.compare-rule-options').disabled=false;$('#compare-keyed-example').disabled=false;$('#compare-unordered-example').disabled=false;ruleLabels();syncRun();run();
+  initCompareTasks({$,$$});$('.compare-rule-options').disabled=false;$('#compare-keyed-example').disabled=false;$('#compare-unordered-example').disabled=false;ruleLabels();syncRun();run();
  }
 }
