@@ -1,5 +1,5 @@
 () => {
- const excluded='.sr-only,[aria-hidden=true],.image-preview,.rgba-preview,.rgba-comparison-surface,.rgba-comparison-content,.color-swatch,.save-sample-grid,.sample-image,.clamp-stage iframe';
+ const excluded='.sr-only,[aria-hidden=true],.image-preview img,.rgba-preview,.rgba-comparison-surface,.rgba-comparison-content,.color-swatch,.save-sample-grid,.sample-image img,.clamp-stage iframe';
  const rgb=value=>{const m=value.match(/^rgba?\(([^)]+)\)$/);if(!m)return null;const a=m[1].split(',').map(Number);return [a[0],a[1],a[2],a[3]??1]};
  const blend=(fg,bg)=>[...fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3])),1];
  const luminance=c=>c.slice(0,3).map(v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0);

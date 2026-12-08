@@ -26,10 +26,12 @@ def image_workbench(initial_mode, icon, segmented):
 <button type="button" class="button" id="image-text-copy" data-copy="image-text" disabled>{icon('copy')} Copy output</button>
 <button type="button" class="button primary" id="image-text-download" disabled>Download output</button>
 </div></div>'''
-    preview = f'''<div class="image-preview" id="image-preview"><div id="image-empty">{image_icon}
+    preview = f'''<div class="image-preview" id="image-preview" data-image-background="checker"><div id="image-empty">{image_icon}
 <strong>{'Start with an image.' if encoding else 'A little less mystery.'}</strong>
 <span>{'Choose a file or load an example to create Base64.' if encoding else 'Your decoded image will appear here.'}</span></div>
-<img id="image-output" alt="Preview of your converted image" hidden></div>'''
+<img id="image-output" alt="Preview of your converted image" hidden></div>
+<div class="image-preview-options" id="image-preview-options" hidden><span class="hint" id="image-background-label">Preview background</span><div class="image-preview-controls" role="group" aria-labelledby="image-background-label">
+<button type="button" class="button small image-preview-choice" data-image-background-choice="checker" aria-pressed="true" disabled>Checkerboard</button><button type="button" class="button small image-preview-choice" data-image-background-choice="white" aria-pressed="false" disabled>White</button><button type="button" class="button small image-preview-choice" data-image-background-choice="dark" aria-pressed="false" disabled>Dark</button></div><p class="hint" id="image-background-note" role="status">Checkerboard preview. Original bytes and downloads stay unchanged.</p></div>'''
     result = (text_output + preview) if encoding else (preview + text_output)
     other_link = ('<a class="inline-link" href="/base64-to-image/">Open the Base64 to image converter</a>' if encoding else
                   '<a class="inline-link" href="/image-to-base64/">Open the dedicated image to Base64 converter</a>')

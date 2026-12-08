@@ -4,10 +4,12 @@ import {jsonDocument} from './json-document.js';
 import {createJsonExplorerModel} from './json-explorer-core.js';
 import {decodeFile} from './data-common.js';
 import {schemaIssueView,filteredSchemaIssueReport} from './json-schema-issues.js';
+import {createSchemaExamplesUI} from './json-schema-examples-ui.js';
 
 export function createJsonSchemaUI({$,text,showError,download,input,onExample,isAvailable=()=>true}){
  const schema=$('#jschema-input'),copy=$('[data-copy="jschema-report"]');
  let revision=0,job=null,result=null,snapshot=null,sourceBusy=false,fileBusy=false,fileTicket=0,page=0,models={};
+ const examples=createSchemaExamplesUI({$,text,onLoad:loadExample});
  const size=10;
  function filters(){return {query:$('#jschema-search').value,keyword:$('#jschema-keyword').value,page};}
  function clearIssueView(){
@@ -17,6 +19,7 @@ export function createJsonSchemaUI({$,text,showError,download,input,onExample,is
  function controls(){
   $('#jschema-run').disabled=sourceBusy||fileBusy||!!job||!isAvailable();$('#jschema-cancel').disabled=!job;
   for(const id of ['valid','invalid'])$('#jschema-example-'+id).disabled=sourceBusy||fileBusy;
+  examples.setBusy(sourceBusy||fileBusy);
  }
  function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();job=null;}}
  function invalidate(){
@@ -80,9 +83,11 @@ export function createJsonSchemaUI({$,text,showError,download,input,onExample,is
  schema.oninput=()=>{fileTicket++;fileBusy=false;text('#jschema-file-note','');invalidate();};
  for(const id of ['dialect','formats'])$('#jschema-'+id).onchange=invalidate;
  $('#jschema-run').onclick=run;$('#jschema-cancel').onclick=()=>{invalidate();text('#jschema-status','Check cancelled. No validity verdict is available.');};
- for(const name of ['valid','invalid'])$('#jschema-example-'+name).onclick=()=>{
-  fileTicket++;fileBusy=false;onExample(CASE[name]);schema.value=CASE.schema;$('#jschema-dialect').value='auto';$('#jschema-formats').checked=false;text('#jschema-file-note','');run();
- };
+ function loadExample(value,exampleSchema,{dialect='auto',formats=false}={}){
+  if(sourceBusy||fileBusy)return false;
+  fileTicket++;fileBusy=false;onExample(value);schema.value=exampleSchema;$('#jschema-dialect').value=dialect;$('#jschema-formats').checked=formats;text('#jschema-file-note','');run();return true;
+ }
+ for(const name of ['valid','invalid'])$('#jschema-example-'+name).onclick=()=>loadExample(CASE[name],CASE.schema);
  $('#jschema-file').onchange=async()=>{
   const file=$('#jschema-file').files[0];if(!file)return;invalidate();const ticket=++fileTicket;fileBusy=true;controls();text('#jschema-file-note','Reading schema locally…');
   try{if(file.size>512000)throw Error('Schema file exceeds 512,000 bytes.');const raw=decodeFile(await file.arrayBuffer());if(ticket!==fileTicket)return;if(raw.length>SCHEMA_LIMITS.schema)throw Error('Schema exceeds 128,000 UTF-16 code units.');schema.value=raw;text('#jschema-file-note',`${file.name} · ${file.size.toLocaleString()} bytes · read locally`);}

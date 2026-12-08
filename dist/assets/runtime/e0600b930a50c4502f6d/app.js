@@ -353,7 +353,13 @@ if(page==='base64url-decode'){
 }
 
 if(page==='base64-to-image'||page==='image-to-base64'){
- let mode=page==='image-to-base64'?'encode':'decode',url='',bytes=null,type=null,task=0;
+ let mode=page==='image-to-base64'?'encode':'decode',url='',bytes=null,type=null,task=0,previewBackground='checker';
+ function setPreviewBackground(next){
+  const labels={checker:'Checkerboard',white:'White',dark:'Dark'};if(!Object.hasOwn(labels,next))return;
+  previewBackground=next;$('#image-preview').dataset.imageBackground=next;
+  $$('[data-image-background-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.imageBackgroundChoice===next)));
+  text('#image-background-note',`${labels[next]} preview. Original bytes and downloads stay unchanged. Background choice is independent of the site theme.`);
+ }
  function syncMode(){
   $('#image-decode-input').hidden=mode!=='decode';
   $('#image-encode-input').hidden=mode!=='encode';
@@ -368,6 +374,7 @@ if(page==='base64-to-image'||page==='image-to-base64'){
   if(url)URL.revokeObjectURL(url);
   url='';bytes=null;type=null;
   $('#image-output').hidden=true;$('#image-output').removeAttribute('src');
+  $('#image-preview-options').hidden=true;$$('[data-image-background-choice]').forEach(button=>button.disabled=true);
   $('#image-empty').hidden=false;$('#image-meta').hidden=true;
   $('#image-download').hidden=true;$('#image-download').removeAttribute('href');
   $('#image-text-wrap').hidden=mode!=='encode';$('#image-text').value='';
@@ -397,6 +404,7 @@ if(page==='base64-to-image'||page==='image-to-base64'){
   if(ticket!==task){URL.revokeObjectURL(candidate);return;}
   url=candidate;bytes=info.bytes;type=info;
   $('#image-output').src=url;$('#image-output').hidden=false;$('#image-empty').hidden=true;
+  $('#image-preview-options').hidden=false;$$('[data-image-background-choice]').forEach(button=>button.disabled=false);setPreviewBackground(previewBackground);
   $('#image-meta').hidden=false;$('#image-download').href=url;
   $('#image-download').download=`parsecove-image.${info.ext}`;$('#image-download').hidden=false;
   text('#image-status','Ready');text('#image-mime',info.mime);
@@ -451,7 +459,8 @@ if(page==='base64-to-image'||page==='image-to-base64'){
   const name=format==='html'?'parsecove-image.html':format==='css'?'parsecove-image.css':format==='raw'?'parsecove-image-base64.txt':'parsecove-image-data-url.txt';
   download(value,name);
  };
- $('#image-clear').onclick=()=>{reset();$('#image-input').value='';$('#image-file').value='';};
+ $$('[data-image-background-choice]').forEach(button=>button.onclick=()=>{if(bytes)setPreviewBackground(button.dataset.imageBackgroundChoice);});
+ $('#image-clear').onclick=()=>{reset();$('#image-input').value='';$('#image-file').value='';setPreviewBackground('checker');};
  const drop=$('#image-drop');
  ['dragenter','dragover'].forEach(name=>drop.addEventListener(name,event=>{event.preventDefault();drop.classList.add('dragging');}));
  ['dragleave','drop'].forEach(name=>drop.addEventListener(name,event=>{event.preventDefault();drop.classList.remove('dragging');}));
