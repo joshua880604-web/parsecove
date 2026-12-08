@@ -8,7 +8,7 @@ import json, xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright, expect
 from serve_embed import ROOT, Site, ADS
 
-OUT = Path('/workspace/work/parsecove-feedback-email-qa-2026-12-08')
+OUT = Path('/workspace/work/parsecove-feedback-copy-qa-2026-12-08')
 OUT.mkdir(exist_ok=True)
 EMAIL = 'joshua880604@gmail.com'
 PRIVATE = 'PRIVATE_FEEDBACK_7291'
@@ -54,7 +54,7 @@ def open_feedback(page, selector='.feedback-header'):
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path='/usr/bin/chromium', headless=True, args=['--no-sandbox'])
-        ctx = setup(browser.new_context(viewport={'width':1440,'height':1000}, reduced_motion='reduce'))
+        ctx = setup(browser.new_context(viewport={'width':1440,'height':1000}, reduced_motion='reduce', permissions=['clipboard-read','clipboard-write']))
         page = ctx.new_page()
         for path in pages:
             page.goto(base+path+'?input='+PRIVATE+'#'+PRIVATE)
@@ -64,7 +64,10 @@ try:
             expect(page.locator('#feedback-notice')).to_contain_text('email draft')
             expect(page.locator('.feedback-recipient')).to_contain_text(EMAIL)
             assert 'GitHub' not in page.locator('#feedback-dialog').text_content()
-            assert page.locator('#feedback-dialog input,#feedback-dialog textarea,#feedback-dialog form').count() == 0
+            assert page.locator('#feedback-dialog input,#feedback-dialog textarea:not([readonly]),#feedback-dialog form').count() == 0
+            template = page.locator('#feedback-template').input_value()
+            assert 'To: '+EMAIL in template and public in template and PRIVATE not in template
+            expect(page.locator('#feedback-copy-email')).to_be_enabled()
             for kind in ['bug', 'feature']:
                 link = page.locator('[data-feedback-kind="'+kind+'"]')
                 url = urlsplit(link.get_attribute('href'));query = parse_qs(url.query)
@@ -96,6 +99,16 @@ try:
         before, original_url = state(page), page.url
         open_feedback(page)
         assert PRIVATE not in page.locator('#feedback-dialog').inner_html()
+        page.locator('#feedback-copy-email').click()
+        expect(page.locator('#feedback-copy-status')).to_have_text('Email address copied.')
+        assert page.evaluate('navigator.clipboard.readText()') == EMAIL
+        page.locator('#feedback-copy-details summary').click()
+        page.locator('#feedback-copy-template').click()
+        expect(page.locator('#feedback-copy-status')).to_contain_text('Feedback template copied.')
+        copied = page.evaluate('navigator.clipboard.readText()')
+        assert copied == page.locator('#feedback-template').input_value()
+        assert EMAIL in copied and 'https://parsecove.com/base64/' in copied and PRIVATE not in copied
+        page.locator('#feedback-copy-details summary').click()
         # Exercise draft links without opening a mail client or sending a message.
         page.evaluate('''window.feedbackDrafts=[];document.querySelectorAll('[data-feedback-kind],.feedback-gmail').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.feedbackDrafts.push(a.href)}));''')
         for selector in ['[data-feedback-kind="bug"]','[data-feedback-kind="feature"]','.feedback-gmail']:
@@ -105,7 +118,7 @@ try:
             page.keyboard.press('Tab')
             assert page.evaluate('!!document.activeElement.closest("#feedback-dialog")')
         page.locator('#feedback-close').focus();page.keyboard.press('Shift+Tab')
-        expect(page.locator('.feedback-gmail')).to_be_focused()
+        expect(page.locator('#feedback-copy-details summary')).to_be_focused()
         page.locator('#feedback-close').click()
         assert state(page) == before and page.url == original_url
         page.locator('.feedback-footer').scroll_into_view_if_needed()
@@ -141,13 +154,15 @@ try:
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (width,theme,path,'page')
                     assert page.locator('.feedback-header').bounding_box()['width'] >= 40
                     open_feedback(page)
-                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (width,theme,path,'modal')
-                    assert page.locator('#feedback-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1'), (width,theme,path)
-                    contrast = page.evaluate(SCAN)
-                    assert not contrast['failures'], (width,theme,path,contrast['failures'])
-                    layouts.append([width,theme,path]);contrasts.append(contrast['checks'])
-                    if width in [390,1440] and path == '/json-compare/':
-                        page.screenshot(path=str(OUT/f'feedback-{theme}-{width}.png'))
+                    for expanded in [False,True]:
+                        if expanded:page.locator('#feedback-copy-details summary').click()
+                        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (width,theme,path,'modal')
+                        assert page.locator('#feedback-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1'), (width,theme,path)
+                        contrast = page.evaluate(SCAN)
+                        assert not contrast['failures'], (width,theme,path,expanded,contrast['failures'])
+                        layouts.append([width,theme,path,expanded]);contrasts.append(contrast['checks'])
+                        if width in [390,1440] and path == '/json-compare/':
+                            page.screenshot(path=str(OUT/f'feedback-{theme}-{width}-{expanded}.png'))
                     page.keyboard.press('Escape')
         page.set_viewport_size({'width':568,'height':320})
         open_feedback(page)
@@ -157,6 +172,37 @@ try:
         assert set(page.evaluate('Object.keys(localStorage)')) <= {'parsecove.theme.v1'}
         assert page.evaluate('Object.keys(sessionStorage)') == []
         ctx.close()
+
+        # Clipboard failures offer manual copying and never claim success.
+        for unavailable in ['denied','missing']:
+            failed = setup(browser.new_context())
+            stub = '{writeText:async()=>{throw new DOMException("Denied","NotAllowedError")}}' if unavailable=='denied' else 'undefined'
+            failed.add_init_script('Object.defineProperty(navigator,"clipboard",{value:'+stub+'});')
+            test = failed.new_page();test.goto(base+'/base64/')
+            open_feedback(test)
+            test.locator('#feedback-copy-email').click()
+            expect(test.locator('#feedback-copy-status')).to_contain_text('Clipboard unavailable.')
+            expect(test.locator('#feedback-copy-email')).to_be_enabled()
+            test.locator('#feedback-copy-details summary').click()
+            test.locator('#feedback-copy-template').click()
+            expect(test.locator('#feedback-copy-status')).to_contain_text('copy it manually.')
+            expect(test.locator('#feedback-template')).to_be_focused()
+            assert test.locator('#feedback-template').evaluate('el=>el.selectionStart===0&&el.selectionEnd===el.value.length')
+            assert 'copied.' not in test.locator('#feedback-copy-status').text_content()
+            failed.close()
+
+        # A pending write from a closed dialog cannot report success in a new session.
+        delayed = setup(browser.new_context())
+        delayed.add_init_script('Object.defineProperty(navigator,"clipboard",{value:{writeText:text=>new Promise(resolve=>{window.resolveFeedbackCopy=resolve;window.pendingFeedbackText=text})}});')
+        test = delayed.new_page();test.goto(base+'/base64/')
+        open_feedback(test);test.locator('#feedback-copy-email').click()
+        expect(test.locator('#feedback-copy-email')).to_be_disabled()
+        test.keyboard.press('Escape');open_feedback(test)
+        expect(test.locator('#feedback-copy-email')).to_be_enabled()
+        assert test.evaluate('window.pendingFeedbackText') == EMAIL
+        test.evaluate('window.resolveFeedbackCopy()')
+        expect(test.locator('#feedback-copy-status')).to_have_text('')
+        delayed.close()
 
         # The static link remains usable without JavaScript or if the enhancement fails to load.
         for mode in ['no-js','missing-module']:
@@ -182,6 +228,6 @@ finally:
     server.shutdown();server.server_close()
 
 assert not errors and not external and not uploads, (errors,external,uploads)
-result = {'pages_with_feedback':len(pages),'email_drafts_checked':drafts,'recipient':EMAIL,'responsive_theme_layouts':len(layouts),'contrast_checks':sum(contrasts),'input_and_file_state_preserved':True,'keyboard_and_focus_restoration':True,'no_js_and_failed_module_fallback':True,'independent_of_converter_module':True,'no_email_sent':True,'page_errors':errors,'external_requests':external,'uploads':uploads}
+result = {'pages_with_feedback':len(pages),'email_drafts_checked':drafts,'recipient':EMAIL,'responsive_theme_layouts':len(layouts),'contrast_checks':sum(contrasts),'actual_clipboard_payloads_verified':True,'missing_and_denied_clipboard_fallback':True,'stale_copy_completion_ignored':True,'input_and_file_state_preserved':True,'keyboard_and_focus_restoration':True,'no_js_and_failed_module_fallback':True,'independent_of_converter_module':True,'no_email_sent':True,'page_errors':errors,'external_requests':external,'uploads':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))

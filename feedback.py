@@ -44,16 +44,20 @@ def gmail_draft(title, url):
 
 
 def feedback_dialog(title, url):
+    subject, body = feedback_message('general', title, url)
+    template = html.escape('To: ' + EMAIL + '\r\nSubject: ' + subject + '\r\n\r\n' + body)
     def choice(kind, label, note):
         href = html.escape(feedback_draft(kind, title, url), quote=True)
         return '<a class="feedback-choice" data-feedback-kind="' + kind + '" href="' + href + '"><span class="feedback-choice-label">' + label + '</span><span>' + note + '</span><span class="sr-only">Opens a draft in your email app.</span></a>'
     return '''<dialog id="feedback-dialog" class="feedback-dialog" aria-labelledby="feedback-heading" aria-describedby="feedback-notice">
 <div class="feedback-head"><div><h2 id="feedback-heading">Help improve ParseCove</h2><p>Found a problem or missing a feature?</p></div><button type="button" id="feedback-close" class="icon-button" aria-label="Close feedback">×</button></div>
 <p id="feedback-notice">Choose a topic to open an email draft. Review and send it in your email app.</p>
-<p class="feedback-recipient">To: <a href="''' + EMAIL_LINK + '''">''' + EMAIL + '''</a></p>
+<div class="feedback-recipient"><span>To: <a id="feedback-email" href="''' + EMAIL_LINK + '''">''' + EMAIL + '''</a></span><button type="button" class="button small feedback-copy" id="feedback-copy-email" hidden>Copy email</button></div>
 <div class="feedback-context"><span>ABOUT THIS PAGE</span><strong>''' + html.escape(title) + '''</strong><code>''' + html.escape(url) + '''</code></div>
 <div class="feedback-choices">''' + choice('bug', 'Report a problem', 'Describe what happened and what you expected.') + choice('feature', 'Suggest a feature', 'Tell us about the task you want to complete.') + '''</div>
 <p class="feedback-privacy">Only the public page name and URL are prefilled. Tool inputs, results and files are not included. You choose what to add.</p>
 <p class="feedback-fallback">No email app? Use Gmail below, or copy the email address above.</p>
 <a class="feedback-gmail" href="''' + html.escape(gmail_draft(title, url), quote=True) + '''" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open a Gmail draft ''' + EXTERNAL_ICON + '''<span class="sr-only"> (opens a new tab)</span></a>
+<details class="feedback-copy-details" id="feedback-copy-details"><summary>Copy a feedback template</summary><p>Paste this template into your email app, then add your feedback and send it there.</p><label class="sr-only" for="feedback-template">Feedback email template</label><textarea id="feedback-template" class="mono" rows="6" readonly spellcheck="false">''' + template + '''</textarea><button type="button" class="button small feedback-copy" id="feedback-copy-template" hidden>Copy template</button></details>
+<p id="feedback-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
 </dialog>'''
