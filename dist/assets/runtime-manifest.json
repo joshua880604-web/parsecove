@@ -1,9 +1,9 @@
 {
-  "current": "b34b66e583edf183385f",
+  "current": "8cda065475856f453f10",
   "versions": [
-    "6c91bf7e431048964e98",
     "e0600b930a50c4502f6d",
-    "b34b66e583edf183385f"
+    "b34b66e583edf183385f",
+    "8cda065475856f453f10"
   ],
   "files": [
     "ad-slots.css",
@@ -41,6 +41,8 @@
     "embed.css",
     "encoding-core.js",
     "encoding-tools.js",
+    "feedback.css",
+    "feedback.js",
     "format-guides.js",
     "home-conversion.js",
     "html-entities-core.js",
