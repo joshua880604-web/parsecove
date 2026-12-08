@@ -1,9 +1,9 @@
 {
-  "current": "e10b3bd2cd23e4c3c3b6",
+  "current": "1c672e0c1d02609e8d19",
   "versions": [
-    "8c8c272b23c5cc5272b9",
     "71e440d2f12459f94bc0",
-    "e10b3bd2cd23e4c3c3b6"
+    "e10b3bd2cd23e4c3c3b6",
+    "1c672e0c1d02609e8d19"
   ],
   "files": [
     "ad-slots.css",
@@ -67,6 +67,7 @@
     "json-repair-case.js",
     "json-repair-core.js",
     "json-repair-ui.js",
+    "json-result-schema-ui.js",
     "json-schema-case.js",
     "json-schema-core.js",
     "json-schema-limits.js",

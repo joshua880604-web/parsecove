@@ -1,6 +1,7 @@
 // RFC 7396: object members merge recursively; every other patch replaces a value.
 import {createJsonValueContext,JSON_VALUE_LIMITS} from './json-value-model.js';
 import {pointerSegment} from './json-pointer.js';
+import {reviewPatchResult} from './json-patch-review.js';
 
 export const MERGE_PATCH_LIMITS=JSON_VALUE_LIMITS;
 const emptyObject=()=>({type:'object',members:new Map()});
@@ -26,13 +27,13 @@ function merge(target,patch,c,counts){
  }
  return result;
 }
-function completed(c,root,patch,counts,extra={}){
+function completed(c,root,patch,counts,original,extra={}){
  const stats=c.budget(root);
- return {format:'RFC 7396 JSON Merge Patch',patch:c.render(patch),output:c.render(root),summary:counts,...stats,...extra,work:c.work,policy:'Object null members request deletion; absent members remain untouched. Arrays and all non-object patches replace complete values. Root null is a JSON value. Exact scalar tokens are retained; equality checks JSON values, not source layout. Inputs remain unchanged.'};
+ return {format:'RFC 7396 JSON Merge Patch',patch:c.render(patch),output:c.render(root),summary:counts,...stats,...extra,review:reviewPatchResult(original,root),work:c.work,policy:'Object null members request deletion; absent members remain untouched. Arrays and all non-object patches replace complete values. Root null is a JSON value. Exact scalar tokens are retained; equality checks JSON values, not source layout. Inputs remain unchanged.'};
 }
 export function applyJsonMergePatch(leftRaw,patchRaw){
  const c=createJsonValueContext('JSON Merge Patch'),left=c.parse(leftRaw,'Left document'),patch=c.parse(patchRaw,'Merge Patch document'),counts=summary();
- const output=merge(left,patch,c,counts);return completed(c,output,patch,counts);
+ const output=merge(left,patch,c,counts);return completed(c,output,patch,counts,leftRaw);
 }
 export function generateJsonMergePatch(leftRaw,rightRaw,{arrayMode='ordered',ignorePaths=[]}={}){
  if(arrayMode!=='ordered'||!Array.isArray(ignorePaths)||ignorePaths.length)throw Error('Merge Patch generation requires ordered arrays and no ignored paths. Choose strict rules explicitly.');
@@ -59,5 +60,5 @@ export function generateJsonMergePatch(leftRaw,rightRaw,{arrayMode='ordered',ign
  if(encoded.length>MERGE_PATCH_LIMITS.input)throw Error('Generated Merge Patch exceeds the 1,000,000-code-unit patch input budget. No partial patch is available.');
  const counts=summary(),output=merge(left,patch,c,counts);
  if(!c.equal(output,right))throw Error('Generated Merge Patch verification failed. No result is available.');
- return completed(c,output,patch,counts,{verified:true,generation:'Complete-source JSON value comparison under strict rules. Applies and verifies the generated Merge Patch. Unchanged existing null members can be omitted; creating or changing an object member to null is not representable. Arrays replace in full. No minimal-size or identical-layout claim.'});
+ return completed(c,output,patch,counts,leftRaw,{verified:true,generation:'Complete-source JSON value comparison under strict rules. Applies and verifies the generated Merge Patch. Unchanged existing null members can be omitted; creating or changing an object member to null is not representable. Arrays replace in full. No minimal-size or identical-layout claim.'});
 }

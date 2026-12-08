@@ -1,0 +1,2 @@
+export const SCHEMA_LIMITS=Object.freeze({input:1000000,schema:128000,schemaNodes:5000,schemaDepth:40,branches:128,branchItems:32,issues:100,issueCharacters:100000,path:4096,workerMilliseconds:3000});
+export const SCHEMA_STRING_FORMATS=Object.freeze(['date','time','date-time','duration','uri','uri-reference','uri-template','email','hostname','ipv4','ipv6','regex','uuid','json-pointer','relative-json-pointer']);

@@ -4,12 +4,12 @@ import {jsonDocument} from './json-document.js';
 import {createJsonExplorerModel} from './json-explorer-core.js';
 import {decodeFile} from './data-common.js';
 
-export function createJsonSchemaUI({$,text,showError,download,input,onExample}){
+export function createJsonSchemaUI({$,text,showError,download,input,onExample,isAvailable=()=>true}){
  const schema=$('#jschema-input'),copy=$('[data-copy="jschema-report"]');
  let revision=0,job=null,result=null,snapshot=null,sourceBusy=false,fileBusy=false,fileTicket=0,page=0,models={};
  const size=10;
  function controls(){
-  $('#jschema-run').disabled=sourceBusy||fileBusy||!!job;$('#jschema-cancel').disabled=!job;
+  $('#jschema-run').disabled=sourceBusy||fileBusy||!!job||!isAvailable();$('#jschema-cancel').disabled=!job;
   for(const id of ['valid','invalid'])$('#jschema-example-'+id).disabled=sourceBusy||fileBusy;
  }
  function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();job=null;}}
@@ -46,7 +46,7 @@ export function createJsonSchemaUI({$,text,showError,download,input,onExample}){
  }
  function fail(message){stop();result=null;snapshot=null;copy.disabled=true;$('#jschema-download').disabled=true;text('#jschema-report','');$('#jschema-issues').replaceChildren();$('#jschema-pager').hidden=true;showError('#jschema-error',Error(message));text('#jschema-status','No validity verdict was issued. Edit the sources or retry.');controls();}
  function run(){
-  if(sourceBusy||fileBusy)return;invalidate();
+  if(sourceBusy||fileBusy){text('#jschema-status','Wait for the current local file read, then choose Check against schema.');return;}if(!isAvailable())return;invalidate();
   const id=revision,source={instance:input.value,schema:schema.value},options={dialect:$('#jschema-dialect').value,formats:$('#jschema-formats').checked};
   if(source.schema.length>SCHEMA_LIMITS.schema){fail('Schema exceeds 128,000 UTF-16 code units.');return;}
   if(source.instance.length>SCHEMA_LIMITS.input){fail('JSON instance exceeds 1,000,000 UTF-16 code units.');return;}
@@ -77,5 +77,5 @@ export function createJsonSchemaUI({$,text,showError,download,input,onExample}){
  };
  $('#jschema-prev').onclick=()=>{if(current()&&page>0){page--;renderIssues();}};$('#jschema-next').onclick=()=>{if(current()&&(page+1)*size<result.issues.length){page++;renderIssues();}};
  $('#jschema-download').onclick=()=>{if(current()&&result)download($('#jschema-report').textContent,'parsecove-schema-validation.json','application/json;charset=utf-8');};
- invalidate();return {invalidate,setBusy(state){sourceBusy=state;if(state){invalidate();text('#jschema-status','Waiting for the current JSON file read to finish.');}controls();}};
+ invalidate();return {invalidate,check:run,setBusy(state){sourceBusy=state;if(state){invalidate();text('#jschema-status','Waiting for the current JSON file read to finish.');}controls();}};
 }
