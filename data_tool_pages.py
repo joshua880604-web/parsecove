@@ -1,5 +1,6 @@
 """Static entry points and documented data semantics for local format conversion."""
 import html
+from bom_links import bom_file_link
 from comparison_mapping_sections import csv_controls,csv_case
 from csv_column_sections import csv_column_controls,csv_column_case
 from json_csv_sections import json_csv_controls,json_csv_case
@@ -18,7 +19,7 @@ def workbench(kind, segmented, copy):
     yaml = kind == 'yaml'
     first = 'YAML' if yaml else 'CSV'
     sample = YAML_SAMPLE if yaml else CSV_SAMPLE
-    bom_hint = '' if yaml else '<p class="hint" id="csv-bom-help">One leading UTF-8 BOM is accepted on input; generated CSV has no added BOM. <a href="/guides/utf8-bom/#bom-data-formats">Compare CSV and JSONL BOM handling</a> for the receiving application.</p>'
+    bom_hint = '' if yaml else '<p class="hint" id="csv-bom-help">One leading UTF-8 BOM is accepted on input; generated CSV has no added BOM. '+bom_file_link()+' if the receiving application needs a separate copy. <a href="/guides/utf8-bom/#bom-data-formats">Compare CSV and JSONL BOM handling</a>.</p>'
     format_hint = '<p class="hint" id="yaml-value-hint">YAML input uses the 1.2 core schema. Keep exact string IDs quoted; unsafe integers are rejected. Comments and source layout are not retained. <a class="inline-link" href="/guides/yaml-vs-json/#type-rules">Review types and conversion rules</a>.</p>' if yaml else ''
     body = '<section class="workbench data-workbench"><div class="bench-toolbar">' + segmented([('forward', first+' to JSON'), ('reverse', 'JSON to '+first)], 'data-modes') + '<span class="quiet">Local files & pasted text</span></div><div class="data-options">'
     body += '<div><label for="data-indent" id="data-indent-label">JSON indentation</label><select id="data-indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="0">Compact</option></select></div>'

@@ -1,4 +1,5 @@
 """Contextual links between existing tools, worked cases and guide sections."""
+from bom_links import BOM_FILE_URL,bom_file_link
 import html
 
 NEXT_STEPS={
@@ -90,7 +91,7 @@ NEXT_STEPS={
  'hex-to-text':[
   ('/guides/utf8-bytes-characters/#byte-errors','Separate byte parsing from text decoding','Complete HEX byte pairs can represent binary data or another character encoding. A UTF-8 failure does not make the HEX representation invalid.'),
   ('/guides/utf8-bytes-characters/#hex-vs-base64','Compare representations of the same bytes','Follow complete HEX, binary and Base64 examples. Changing the notation does not compress, decrypt or identify the original content.'),
-  ('/guides/utf8-bom/#bom-data-formats','Check a leading EF BB BF with the receiver','A leading UTF-8 BOM is a format decision. Keep the original bytes and check the receiving application before removing a prefix.'),
+  (BOM_FILE_URL,'Check an original file for a BOM','Open the local byte checker in a new tab. Download a separate copy only when the file begins with a UTF-8 BOM and passes the byte check; the original file stays unchanged.'),
  ],
  'text-to-binary':[
   ('/guides/utf8-bytes-characters/#byte-contract','Choose the right length unit','UTF-8 bytes, UTF-16 code units, Unicode code points and user-perceived characters are different counts. Review the unit needed by the receiving API or file format.'),
@@ -187,13 +188,13 @@ ERROR_HELP={
  ],
  'jsonl-viewer':[
   ('jsonl-error','Check text size, encoding and input mode','Editable text and indexed files have different limits. Choose the input representation deliberately.',[
-   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Editable and indexed file limits'),('/guides/utf8-bom/#bom-data-formats','Check a leading UTF-8 BOM')]),
+   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Editable and indexed file limits'),(BOM_FILE_URL,'Check a BOM at the start of the original file')]),
   ('jsonl-diagnostics','Locate the original invalid record','All records must validate before a data export. Status filters only change browsing.',[
-   ('/guides/csv-json-jsonl/#locate-error','Locate a bad source line'),('/jsonl-viewer/#jsonl-file-example','Review the indexed error case')]),
+   ('/guides/csv-json-jsonl/#locate-error','Locate a bad source line'),('/jsonl-viewer/#jsonl-file-example','Review the indexed error case'),(BOM_FILE_URL,'Check only a file-start BOM')]),
   ('jsonl-export-error','Review the export format and budgets','CSV exports require object records. A JSON array export must also fit the single-document limits.',[
    ('/guides/csv-json-jsonl/#conversion-loss','Choose an export representation'),('/jsonl-viewer/#jsonl-csv-example','Review the complete CSV export case')]),
   ('jf-error','Check indexed file support and limits','Indexed reading needs module workers and valid UTF-8 within file and record limits. Smaller inputs can use the editable workflow.',[
-   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Indexed file and record limits'),('/guides/utf8-bom/#bom-data-formats','Check JSONL encoding and BOM rules')]),
+   ('/guides/csv-json-jsonl/#indexed-jsonl-files','Indexed file and record limits'),(BOM_FILE_URL,'Check the original file’s leading signature')]),
   ('jf-search-error','Check the source-text search request','Use 1–256 UTF-16 code units of literal, single-line Unicode text. Read the displayed error, then retry or clear text search. Search does not decode JSON escapes. All records is the default export; Current filtered view requires a completed search and explicit scope choice.',[
    ('/guides/csv-json-jsonl/#indexed-jsonl-files','Review source matching and export scope'),('/jsonl-viewer/#jsonl-search-example','Follow the complete source-search case')]),
  ],
@@ -283,15 +284,18 @@ ERROR_HELP={
 
 def escaped(value):return html.escape(value,quote=True)
 
+def workflow_anchor(href,label):
+ return bom_file_link(label) if href==BOM_FILE_URL else '<a href="'+escaped(href)+'">'+escaped(label)+'</a>'
+
 def enrich_workflow_links(slug,body):
  if slug not in NEXT_STEPS:return body
  for identifier,title,note,links in ERROR_HELP.get(slug,[]):
   marker='id="'+identifier+'"';assert body.count(marker)==1,(slug,identifier)
   start=body.index(marker);end=body.index('</p>',start)+len('</p>')
   heading=identifier+'-help-title'
-  help='<aside class="workflow-error-help" aria-labelledby="'+heading+'"><h3 id="'+heading+'">'+escaped(title)+'</h3><p>'+escaped(note)+'</p><ul>'+''.join('<li><a href="'+escaped(href)+'">'+escaped(label)+'</a></li>' for href,label in links)+'</ul></aside>'
+  help='<aside class="workflow-error-help" aria-labelledby="'+heading+'"><h3 id="'+heading+'">'+escaped(title)+'</h3><p>'+escaped(note)+'</p><ul>'+''.join('<li>'+workflow_anchor(href,label)+'</li>' for href,label in links)+'</ul></aside>'
   body=body[:end]+help+body[end:]
- cards=''.join('<li><a href="'+escaped(href)+'">'+escaped(title)+'</a><p>'+escaped(note)+'</p></li>' for href,title,note in NEXT_STEPS[slug])
+ cards=''.join('<li>'+workflow_anchor(href,title)+'<p>'+escaped(note)+'</p></li>' for href,title,note in NEXT_STEPS[slug])
  intro=NEXT_INTROS.get(slug,'Copy the result you want to use, open the next tool and paste it there. Worked-case links open public examples you can choose to load.')
  title=NEXT_HEADINGS.get(slug,'Choose the next step for your data')
  section='<section class="workflow-next" id="workflow-next" aria-labelledby="workflow-next-title"><span class="eyebrow">CONTINUE WITH YOUR RESULT</span><h2 id="workflow-next-title">'+escaped(title)+'</h2><p>'+escaped(intro)+'</p><ul>'+cards+'</ul></section>'
@@ -312,7 +316,7 @@ GUIDE_TOC={
 GUIDE_ENTRIES={
  'guides/utf8-bom':{
   'answer':'A UTF-8 BOM is the optional leading byte sequence <code>EF BB BF</code>. UTF-8 with BOM and UTF-8 without BOM use the same payload encoding; the signature adds three bytes. Remove it only when the receiving format requires that policy, preserving the original file and any embedded <code>U+FEFF</code>.',
-  'links':[('/hex-to-text/#topic-tool','Inspect HEX bytes'),('#bom-remove','See BOM removal code'),('#bom-data-formats','Check CSV and JSONL rules')],
+  'links':[('#bom-file-checker','Check a file for a BOM'),('/hex-to-text/#topic-tool','Inspect HEX bytes'),('#bom-remove','See BOM removal code'),('#bom-data-formats','Check CSV and JSONL rules')],
  },
  'guides/json-double-encoding':{
   'answer':'Double-encoded JSON is a JSON string containing another JSON document. One parse returns a string; a second parse is appropriate only when that string is documented to contain JSON. Backslashes alone do not prove double encoding. Inspect the value type and decode one identified layer.',
