@@ -115,7 +115,7 @@ try:
      for width in [320,390,768,1440]:
       page.set_viewport_size({'width':width,'height':1000})
       for theme in ['light','dark']:
-       page.locator('#site-theme').select_option(theme)
+       page.locator(f'[data-site-theme="{theme}"]').click()
        if route.startswith('/json-minify'):
         page.locator('#jp-example').click();expect(page.locator('#jp-status')).to_contain_text('2 matches')
        else:

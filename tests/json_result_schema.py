@@ -139,7 +139,7 @@ try:
         scan=(ROOT/'tests/theme_contrast.js').read_text()
         for width in [320,390,768,1440]:
             for theme in ['light','dark']:
-                page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/#merge-patch');expect(page.locator('#jmp-apply')).to_be_enabled();page.locator('#site-theme').select_option(theme)
+                page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/#merge-patch');expect(page.locator('#jmp-apply')).to_be_enabled();page.locator(f'[data-site-theme="{theme}"]').click()
                 page.locator('#jmp-input').fill('null');page.locator('#jmp-apply').click();page.locator('#jmp-schema').click();page.locator('#jschema-input').fill('{"type":"object"}');check(page,False)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,theme)
                 contrast=page.evaluate(scan);assert not contrast['failures'],(width,theme,contrast['failures']);contrasts.append(contrast['checks']);layouts.append([width,theme])

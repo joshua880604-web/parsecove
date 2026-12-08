@@ -57,7 +57,7 @@ try:
   for width in [320,390,768,1440]:
    for theme in ['light','dark']:
     for example in ['valid','invalid']:
-     page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-minify/#json-schema');expect(page.locator('#jschema-run')).to_be_enabled();page.locator('#site-theme').select_option(theme);page.locator('#jschema-example-'+example).click();expect(page.locator('#jschema-cancel')).to_be_disabled();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,theme,example)
+     page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-minify/#json-schema');expect(page.locator('#jschema-run')).to_be_enabled();page.locator(f'[data-site-theme="{theme}"]').click();page.locator('#jschema-example-'+example).click();expect(page.locator('#jschema-cancel')).to_be_disabled();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,theme,example)
      contrast=page.evaluate(SCAN);assert not contrast['failures'],(width,theme,example,contrast['failures']);contrasts.append(contrast['checks']);layouts.append([width,theme,example])
      if width in [390,1440] and example=='invalid':page.locator('#json-schema').screenshot(path=str(OUT/f'schema-{theme}-{width}.png'))
   ctx.close();nojs=browser.new_context(java_script_enabled=False,reduced_motion='reduce');nojs.route('**/*',guard);static=nojs.new_page();static.goto(base+'/json-minify/#json-schema');expect(static.locator('#jschema-run')).to_be_disabled();expect(static.locator('#json-schema')).to_contain_text('/items/0/quantity');nojs.close();browser.close()

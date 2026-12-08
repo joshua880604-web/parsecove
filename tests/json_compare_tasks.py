@@ -37,7 +37,7 @@ try:
   for width in [320,390,768,1440]:
    for theme in ['light','dark']:
     for task in ['compare','patch','merge']:
-     page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/');page.locator('#site-theme').select_option(theme);tab(page,task).click();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+     page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/');page.locator(f'[data-site-theme="{theme}"]').click();tab(page,task).click();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
      result=page.evaluate(SCAN);assert not result['failures'],(width,theme,task,result['failures']);contrasts.append(result['checks']);layouts.append([width,theme,task])
   assert set(page.evaluate('Object.keys(localStorage)'))<= {'parsecove.theme.v1'}
   ctx.close();nojs=browser.new_context(java_script_enabled=False,reduced_motion='reduce');nojs.route('**/*',guard);static=nojs.new_page();static.goto(base+'/json-compare/')

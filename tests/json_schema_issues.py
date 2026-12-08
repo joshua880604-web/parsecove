@@ -93,7 +93,7 @@ try:
         for width in [320,390,768,1440]:
             for theme in ['light','dark']:
                 for empty in [False,True]:
-                    page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-minify/#json-schema');expect(page.locator('#jschema-run')).to_be_enabled();page.locator('#site-theme').select_option(theme);page.locator('#json-input').fill('123');page.locator('#jschema-input').fill(schema);check(page)
+                    page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-minify/#json-schema');expect(page.locator('#jschema-run')).to_be_enabled();page.locator(f'[data-site-theme="{theme}"]').click();page.locator('#json-input').fill('123');page.locator('#jschema-input').fill(schema);check(page)
                     page.locator('#jschema-keyword').select_option('type');page.locator('#jschema-search').fill('no match' if empty else 'string')
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,theme,empty)
                     contrast=page.evaluate(scan);assert not contrast['failures'],(width,theme,empty,contrast['failures']);contrasts.append(contrast['checks']);layouts.append([width,theme,empty])

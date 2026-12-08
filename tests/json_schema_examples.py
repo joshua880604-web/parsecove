@@ -80,7 +80,7 @@ try:
         for width in [320,390,768,1440]:
             for theme in ['light','dark']:
                 for route in ['json-minify','json-compare']:
-                    page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/'+route+'/#jschema-case-array-ref');expect(page.locator('#jschema-case-select')).to_be_enabled();page.locator('#site-theme').select_option(theme);open_examples(page);page.locator('#jschema-case-select').select_option('array-ref');page.locator('#jschema-case-invalid').click();assert report(page)['valid'] is False
+                    page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/'+route+'/#jschema-case-array-ref');expect(page.locator('#jschema-case-select')).to_be_enabled();page.locator(f'[data-site-theme="{theme}"]').click();open_examples(page);page.locator('#jschema-case-select').select_option('array-ref');page.locator('#jschema-case-invalid').click();assert report(page)['valid'] is False
                     page.locator('[data-schema-example-panel="array-ref"] .schema-example-sources>summary').click()
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,theme,route)
                     contrast=page.evaluate(scan);assert not contrast['failures'],(width,theme,route,contrast['failures']);contrasts.append(contrast['checks']);layouts.append([width,theme,route])

@@ -96,7 +96,7 @@ try:
     for theme in ['light','dark']:
      for width in [320,390,768,1440]:
       for boundary in [False,True]:
-       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/#merge-patch');page.locator('#site-theme').select_option(theme);activate(page,'merge');page.locator('#jmp-null-example' if boundary else '#jmp-example').click()
+       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/#merge-patch');page.locator(f'[data-site-theme="{theme}"]').click();activate(page,'merge');page.locator('#jmp-null-example' if boundary else '#jmp-example').click()
        page.locator('#merge-patch details').evaluate_all('elements=>elements.forEach(el=>el.open=true)');page.locator('#merge-patch').scroll_into_view_if_needed();page.evaluate('document.fonts.ready')
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(theme,width,boundary)
        contrast=page.evaluate(SCAN);assert not contrast['failures'],(theme,width,boundary,contrast['failures']);contrasts.append(contrast['checks']);layouts.append([theme,width,boundary])

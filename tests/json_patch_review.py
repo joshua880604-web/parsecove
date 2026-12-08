@@ -109,7 +109,7 @@ try:
     for prefix,loader in [('jpatch','#jpatch-example'),('jmp','#jmp-example')]:
      for theme in ['light','dark']:
       for width in [320,390,768,1440]:
-       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/');page.locator('#site-theme').select_option(theme);activate(page,'patch' if loader.startswith('#jpatch') else 'merge');page.locator(loader).click();review=section(page,prefix)
+       page.set_viewport_size({'width':width,'height':1000});page.goto(base+'/json-compare/');page.locator(f'[data-site-theme="{theme}"]').click();activate(page,'patch' if loader.startswith('#jpatch') else 'merge');page.locator(loader).click();review=section(page,prefix)
        review.scroll_into_view_if_needed();expect(review.get_by_role('table')).to_have_count(1);expect(review.get_by_role('columnheader',name='Before preview')).to_have_count(1);page.evaluate('document.fonts.ready');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(prefix,theme,width)
        result=page.evaluate(SCAN);assert not result['failures'],(prefix,theme,width,result['failures']);contrasts.append(result['checks']);layouts.append([prefix,theme,width])
        if width in [390,1440]:review.screenshot(path=str(OUT/f'{prefix}-review-{theme}-{width}.png'))

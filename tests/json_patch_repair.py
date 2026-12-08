@@ -113,7 +113,7 @@ try:
     for route,section,loader in [('/json-compare/','#json-patch','#jpatch-example'),('/json-minify/','#json-repair','#jr-example')]:
       for theme in ['light','dark']:
        for width in [320,390,768,1440]:
-        page.set_viewport_size({'width':width,'height':1000});page.goto(base+route);page.locator('#site-theme').select_option(theme);activate(page,'patch' if loader.startswith('#jpatch') else 'merge');page.locator(loader).click()
+        page.set_viewport_size({'width':width,'height':1000});page.goto(base+route);page.locator(f'[data-site-theme="{theme}"]').click();activate(page,'patch' if loader.startswith('#jpatch') else 'merge');page.locator(loader).click()
         page.locator(section+' details').evaluate_all('elements=>elements.forEach(el=>el.open=true)')
         page.locator(section).scroll_into_view_if_needed();page.evaluate('document.fonts.ready')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(route,theme,width)
