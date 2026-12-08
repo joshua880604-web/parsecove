@@ -1,9 +1,9 @@
 {
-  "current": "e0600b930a50c4502f6d",
+  "current": "b34b66e583edf183385f",
   "versions": [
-    "25fb26911469602a52a3",
     "6c91bf7e431048964e98",
-    "e0600b930a50c4502f6d"
+    "e0600b930a50c4502f6d",
+    "b34b66e583edf183385f"
   ],
   "files": [
     "ad-slots.css",
@@ -11,6 +11,9 @@
     "app.js",
     "binary-core.js",
     "binary-tool.js",
+    "bom-file-core.js",
+    "bom-file-ui.js",
+    "bom-file-worker.js",
     "clamp-core.js",
     "clamp-token-cases.js",
     "clamp-tokens-core.js",

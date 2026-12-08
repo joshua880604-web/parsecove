@@ -4,6 +4,7 @@ import html
 import json
 from advanced_guides import header
 from workflow_guides import sample, ending
+from bom_file_section import bom_file_section
 
 FIXTURES = json.loads(Path(__file__).with_name('bom-guide-fixtures.json').read_text())
 
@@ -38,11 +39,13 @@ console.log(consume.length, preserve.length); // 3 4'''
 def bom_guide(code_example, faq, copy):
     f = FIXTURES
     body = header(2, [
+        ('bom-file-checker', 'Check your local file'),
         ('bom-definition', 'What a BOM means'), ('bom-inspect', 'Inspect complete bytes'),
         ('bom-remove', 'Remove one prefix'), ('bom-cases', 'Check boundary cases'),
         ('bom-decoder', 'TextDecoder behavior'), ('bom-data-formats', 'CSV and JSONL'),
         ('bom-mojibake', 'Unexpected characters'), ('workflow-faq', 'FAQ'),
     ])
+    body += bom_file_section(f)
     body += '''<section class="guide-section" id="bom-definition"><h2>What is a byte order mark?</h2><p>A byte order mark, or BOM, is a signature at the beginning of a text byte stream. The Unicode code point U+FEFF has the UTF-8 bytes EF BB BF. In UTF-8, this prefix can identify the encoding; UTF-8 has no big-endian or little-endian byte order to choose.</p><p>UTF-8 with BOM and UTF-8 without BOM encode the payload with the same UTF-8 rules. The former adds three signature bytes before the payload. Their files differ byte for byte, so hashes, byte counts and signatures over the whole file can differ even when a receiver presents the same text.</p><div class="table-wrap advanced-guide-table"><table><caption>Common leading signatures; confirm the producer's encoding contract</caption><thead><tr><th>Encoding</th><th>Signature bytes</th><th>What to check</th></tr></thead><tbody><tr><td>UTF-8</td><td><code>EF BB BF</code></td><td>Optional signature; no byte-order selection</td></tr><tr><td>UTF-16LE</td><td><code>FF FE</code></td><td>Little-endian UTF-16 code units</td></tr><tr><td>UTF-16BE</td><td><code>FE FF</code></td><td>Big-endian UTF-16 code units</td></tr><tr><td>UTF-32LE</td><td><code>FF FE 00 00</code></td><td>Check this longer signature before interpreting only FF FE</td></tr><tr><td>UTF-32BE</td><td><code>00 00 FE FF</code></td><td>Big-endian UTF-32 code units</td></tr></tbody></table></div><p>A prefix check alone does not validate all the bytes or establish the encoding of an arbitrary file. No recognized prefix also does not prove ASCII or UTF-8. Use file metadata, the producer's contract and a strict decoder. The <a href="/guides/utf8-bytes-characters/">UTF-8 vs ASCII guide</a> explains payload characters, byte counts and other byte representations.</p><p class="guide-source">Reference: <a href="https://unicode.org/faq/utf_bom.html">Unicode: UTF-8, UTF-16, UTF-32 and BOM</a>.</p></section>'''
     body += '''<section class="guide-section" id="bom-inspect"><h2>Inspect the original bytes before changing text</h2><p>The complete CSV below contains one header and one record: id is the string 001 and name is 中. CRLF ends each line. Its UTF-8 payload is 18 bytes; adding a BOM makes 21 bytes. The HEX representations preserve the exact line endings and make the otherwise invisible prefix visible.</p><div class="workflow-output-grid">'''
     body += sample('Complete CSV bytes with one leading BOM', 'bom-csv-original', f['csv']['original_hex'], copy, 5)
