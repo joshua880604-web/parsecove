@@ -1,4 +1,5 @@
 import {createJsonSchemaUI} from './json-schema-ui.js';
+import {createResultSchemaUI} from './json-result-schema-ui.js';
 import {initCompareTasks} from './json-compare-tasks.js';
 import {transformJson,compareJson} from './json-document.js';
 import {decodeFile,LIMITS,outputText} from './data-common.js';
@@ -26,9 +27,10 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
   let mode='minify',result=null,revision=0;
   const input=$('#json-input'),output=$('#json-output'),copy=$('[data-copy="json-output"]');
   const pathQuery=createJsonPathUI({$,$$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
-  const repair=createJsonRepairUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');},onAdopt(value){changed();input.value=value;text('#json-file-note','');run();}});
+  const repair=createJsonRepairUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');},onAdopt(value){adopt(value);},onCheckSchema(value){adopt(value);revealWorkspace($('#jschema-input'));schemaValidator.check();}});
   const schemaValidator=createJsonSchemaUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
   const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
+  function adopt(value){changed();input.value=value;text('#json-file-note','');run();}
   function reset(){schemaValidator.invalidate();explorer.clear();pathQuery.clear();repair.invalidate();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
   function changed(){revision++;$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);schemaValidator.setBusy(false);reset();}
   function labels(){text('#json-run',mode==='minify'?'Minify JSON':mode==='format'?'Format JSON':'Validate JSON');text('#json-output-label',mode==='minify'?'MINIFIED JSON':mode==='format'?'FORMATTED JSON':'VALIDATED DOCUMENT');$('#json-indent-wrap').hidden=mode!=='format';}
@@ -71,9 +73,10 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
  function initCompare(){
   let result=null;const tickets={left:0,right:0},pending={left:false,right:false};
   const copy=$('[data-copy="compare-report"]');
+  const resultSchema=createResultSchemaUI({$,text,showError,download});
   const explorers=Object.fromEntries(['left','right'].map(side=>[side,createJsonExplorer($(`[data-json-explorer="jc-${side}"]`),{input:$(`#compare-${side}`),onLocate(range){$(`#compare-${side}-selection-note`).hidden=false;text(`#compare-${side}-selection-note`,`Selected original ${side} value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}})]));
-  const patch=createJsonPatchUI({$,text,showError,download,readRules:selectedRules,onStrict(){cancelAll();setRules();run();},onExample(left,right){cancelAll();setRules();$('#compare-left').value=left;$('#compare-right').value=right;for(const side of ['left','right'])text('#compare-'+side+'-file-note','');run();}});
-  const mergePatch=createJsonMergePatchUI({$,text,showError,download,readRules:selectedRules,onStrict(){cancelAll();setRules();run();},onExample(left,right){cancelAll();setRules();$('#compare-left').value=left;$('#compare-right').value=right;for(const side of ['left','right'])text('#compare-'+side+'-file-note','');run();}});
+  const patch=createJsonPatchUI({$,text,showError,download,readRules:selectedRules,onSchema(value){resultSchema.stage(value,'patch');},onInvalidate(){resultSchema.invalidate('patch');},onStrict(){cancelAll();setRules();run();},onExample(left,right){cancelAll();setRules();$('#compare-left').value=left;$('#compare-right').value=right;for(const side of ['left','right'])text('#compare-'+side+'-file-note','');run();}});
+  const mergePatch=createJsonMergePatchUI({$,text,showError,download,readRules:selectedRules,onSchema(value){resultSchema.stage(value,'merge');},onInvalidate(){resultSchema.invalidate('merge');},onStrict(){cancelAll();setRules();run();},onExample(left,right){cancelAll();setRules();$('#compare-left').value=left;$('#compare-right').value=right;for(const side of ['left','right'])text('#compare-'+side+'-file-note','');run();}});
   function reset(){patch.invalidate();mergePatch.invalidate();for(const side of ['left','right']){explorers[side].clear();$(`#compare-${side}-selection-note`).hidden=true;}result=null;$('#compare-rule-status').classList.remove('has-unmatched');text('#compare-report','');text('#compare-rule-status','Compare to record the current rules and any unmatched ignored paths.');$('#compare-rows').replaceChildren();$('#compare-table-wrap').hidden=true;$('#compare-scroll-hint').hidden=true;$('#compare-limit').hidden=true;copy.disabled=true;$('#compare-download').disabled=true;showError('#compare-error',null);text('#compare-summary','Compare the current documents to see their differences.');}
   function ruleLabels(){$('#compare-key-options').hidden=$('#compare-array-mode').value!=='keyed';}
   function setRules(options={}){$('#compare-array-mode').value=options.arrayMode||'ordered';$('#compare-array-path').value=options.arrayPath??'/items';$('#compare-array-key').value=options.arrayKey||'/id';$('#compare-ignore-paths').value=(options.ignorePaths||[]).join('\n');ruleLabels();}
