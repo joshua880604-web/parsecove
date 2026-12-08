@@ -10,7 +10,7 @@ if(dialog&&typeof dialog.showModal==='function'){
    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    try{
     dialog.showModal();
-   }catch{return;} // Keep the ordinary GitHub link usable if the dialog cannot open.
+   }catch{return;} // Keep the ordinary email link usable if the dialog cannot open.
    event.preventDefault();
    opener=trigger;
    document.body.classList.add('feedback-open');

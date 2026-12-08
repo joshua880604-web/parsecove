@@ -8,8 +8,10 @@ dialog.feedback-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100dvh
 .feedback-head p{margin:7px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
 #feedback-close{width:44px;height:44px;flex-shrink:0;border-radius:8px;font-size:28px;line-height:1}
 #feedback-close:hover{background:var(--site-raised);color:var(--ink)}
-#feedback-notice,.feedback-privacy{font-size:14px;line-height:1.75;color:var(--muted)}
-#feedback-notice{margin:18px 0}
+#feedback-notice,.feedback-privacy,.feedback-fallback{font-size:14px;line-height:1.75;color:var(--muted)}
+#feedback-notice{margin:18px 0 8px}
+.feedback-recipient{margin:0 0 18px;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.feedback-recipient a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .feedback-context{display:grid;gap:6px;margin-bottom:18px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--site-soft);overflow-wrap:anywhere}
 .feedback-context>span{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:1px;line-height:1.6}
 .feedback-context strong{font-size:15px;line-height:1.6}
@@ -21,7 +23,8 @@ dialog.feedback-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100dvh
 .feedback-choice>span:not(.feedback-choice-label):not(.sr-only){font-size:14px;color:var(--muted)}
 .feedback-choice:hover{background:var(--blue-soft);border-color:var(--blue)}
 .feedback-privacy{margin:18px 0 10px}
-.feedback-existing{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.feedback-fallback{margin:10px 0 0}
+.feedback-gmail{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .feedback-trigger:focus-visible,.feedback-dialog a:focus-visible,.feedback-dialog button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media(max-width:700px){.feedback-header{width:40px;padding:8px;min-height:44px}.feedback-header>span{display:none}}
 @media(max-width:420px){dialog.feedback-dialog{padding:20px}.feedback-head{gap:8px}.feedback-head h2{font-size:22px}.feedback-head p{font-size:14px}.feedback-context{padding:12px}.feedback-choice{padding:12px}}
