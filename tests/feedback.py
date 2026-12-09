@@ -8,7 +8,7 @@ import json, xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright, expect
 from serve_embed import ROOT, Site, ADS
 
-OUT = Path('/workspace/work/parsecove-feedback-copy-qa-2026-12-08')
+OUT = Path('/workspace/work/parsecove-feedback-types-qa-2026-12-09')
 OUT.mkdir(exist_ok=True)
 EMAIL = 'joshua880604@gmail.com'
 PRIVATE = 'PRIVATE_FEEDBACK_7291'
@@ -40,7 +40,7 @@ def setup(context):
 
 
 def state(page):
-    return page.locator('textarea,input,select').evaluate_all('els=>els.map(el=>({id:el.id,value:el.value,checked:el.checked,files:el.files?[...el.files].map(f=>[f.name,f.size]):null}))')
+    return page.locator('textarea,input,select').evaluate_all('els=>els.filter(el=>!el.closest("#feedback-dialog")).map(el=>({id:el.id,value:el.value,checked:el.checked,files:el.files?[...el.files].map(f=>[f.name,f.size]):null}))')
 
 
 def open_feedback(page, selector='.feedback-header'):
@@ -49,6 +49,13 @@ def open_feedback(page, selector='.feedback-header'):
     link.click()
     expect(page.locator('#feedback-dialog')).to_be_visible()
     expect(page.locator('[data-feedback-kind="bug"]')).to_be_focused()
+    expect(page.locator('[data-feedback-kind="bug"]')).to_have_attribute('aria-pressed','true')
+
+
+def choose_type(page, kind):
+    page.locator('[data-feedback-kind="'+kind+'"]').click()
+    expect(page.locator('[data-feedback-kind="'+kind+'"]').first).to_have_attribute('aria-pressed','true')
+    expect(page.locator('[data-feedback-kind="'+('feature' if kind=='bug' else 'bug')+'"]').first).to_have_attribute('aria-pressed','false')
 
 
 try:
@@ -69,7 +76,8 @@ try:
             assert 'To: '+EMAIL in template and public in template and PRIVATE not in template
             expect(page.locator('#feedback-copy-email')).to_be_enabled()
             for kind in ['bug', 'feature']:
-                link = page.locator('[data-feedback-kind="'+kind+'"]')
+                choose_type(page,kind)
+                link = page.locator('#feedback-email-draft')
                 url = urlsplit(link.get_attribute('href'));query = parse_qs(url.query)
                 assert url.scheme == 'mailto' and url.path == EMAIL
                 assert set(query) == {'subject','body'}
@@ -78,13 +86,19 @@ try:
                 assert '\r\n' in query['body'][0] and '%20' in url.query and '+' not in url.query
                 assert link.get_attribute('target') is None
                 drafts += 1
-            gmail = page.locator('.feedback-gmail');url = urlsplit(gmail.get_attribute('href'));query = parse_qs(url.query)
-            assert url.scheme == 'https' and url.netloc == 'mail.google.com' and url.path == '/mail/'
-            assert query['view'] == ['cm'] and query['fs'] == ['1'] and query['to'] == [EMAIL]
-            assert public in query['body'][0] and PRIVATE not in str(query)
-            assert gmail.get_attribute('target') == '_blank' and gmail.get_attribute('rel') == 'noopener noreferrer'
-            assert gmail.get_attribute('referrerpolicy') == 'no-referrer'
-            drafts += 1
+                mail = query
+                gmail = page.locator('.feedback-gmail');url = urlsplit(gmail.get_attribute('href'));query = parse_qs(url.query)
+                assert url.scheme == 'https' and url.netloc == 'mail.google.com' and url.path == '/mail/'
+                assert query['view'] == ['cm'] and query['fs'] == ['1'] and query['to'] == [EMAIL]
+                assert query['su'] == mail['subject'] and query['body'] == mail['body']
+                assert public in query['body'][0] and PRIVATE not in str(query)
+                assert gmail.get_attribute('target') == '_blank' and gmail.get_attribute('rel') == 'noopener noreferrer'
+                assert gmail.get_attribute('referrerpolicy') == 'no-referrer'
+                copied = page.locator('#feedback-template').input_value()
+                assert copied == 'To: '+EMAIL+'\nSubject: '+mail['subject'][0]+'\n\n'+mail['body'][0].replace('\r\n','\n')
+                assert ('Steps to reproduce:' in copied) == (kind=='bug')
+                assert ('What would help?' in copied) == (kind=='feature')
+                drafts += 1
             page.keyboard.press('Escape')
             expect(page.locator('#feedback-dialog')).not_to_be_visible()
             expect(page.locator('.feedback-header')).to_be_focused()
@@ -102,18 +116,23 @@ try:
         page.locator('#feedback-copy-email').click()
         expect(page.locator('#feedback-copy-status')).to_have_text('Email address copied.')
         assert page.evaluate('navigator.clipboard.readText()') == EMAIL
+        page.locator('[data-feedback-kind="feature"]').focus();page.keyboard.press('Space')
+        expect(page.locator('[data-feedback-kind="feature"]')).to_have_attribute('aria-pressed','true')
+        expect(page.locator('#feedback-copy-status')).to_have_text('')
         page.locator('#feedback-copy-details summary').click()
         page.locator('#feedback-copy-template').click()
         expect(page.locator('#feedback-copy-status')).to_contain_text('Feedback template copied.')
         copied = page.evaluate('navigator.clipboard.readText()')
         assert copied == page.locator('#feedback-template').input_value()
         assert EMAIL in copied and 'https://parsecove.com/base64/' in copied and PRIVATE not in copied
+        assert '[ParseCove suggestion]' in copied and 'What would help?' in copied
         page.locator('#feedback-copy-details summary').click()
         # Exercise draft links without opening a mail client or sending a message.
-        page.evaluate('''window.feedbackDrafts=[];document.querySelectorAll('[data-feedback-kind],.feedback-gmail').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.feedbackDrafts.push(a.href)}));''')
-        for selector in ['[data-feedback-kind="bug"]','[data-feedback-kind="feature"]','.feedback-gmail']:
-            page.locator(selector).click()
-        assert len(page.evaluate('window.feedbackDrafts')) == 3 and page.url == original_url
+        page.evaluate('''window.feedbackDrafts=[];document.querySelectorAll('#feedback-email-draft,.feedback-gmail').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.feedbackDrafts.push(a.href)}));''')
+        for kind in ['bug','feature']:
+            choose_type(page,kind)
+            for selector in ['#feedback-email-draft','.feedback-gmail']:page.locator(selector).click()
+        assert len(page.evaluate('window.feedbackDrafts')) == 4 and page.url == original_url
         for _ in range(12):
             page.keyboard.press('Tab')
             assert page.evaluate('!!document.activeElement.closest("#feedback-dialog")')
@@ -154,15 +173,18 @@ try:
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (width,theme,path,'page')
                     assert page.locator('.feedback-header').bounding_box()['width'] >= 40
                     open_feedback(page)
-                    for expanded in [False,True]:
-                        if expanded:page.locator('#feedback-copy-details summary').click()
-                        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (width,theme,path,'modal')
-                        assert page.locator('#feedback-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1'), (width,theme,path)
-                        contrast = page.evaluate(SCAN)
-                        assert not contrast['failures'], (width,theme,path,expanded,contrast['failures'])
-                        layouts.append([width,theme,path,expanded]);contrasts.append(contrast['checks'])
-                        if width in [390,1440] and path == '/json-compare/':
-                            page.screenshot(path=str(OUT/f'feedback-{theme}-{width}-{expanded}.png'))
+                    for kind in ['bug','feature']:
+                        choose_type(page,kind)
+                        if page.locator('#feedback-copy-details').get_attribute('open') is not None:page.locator('#feedback-copy-details summary').click()
+                        for expanded in [False,True]:
+                            if expanded:page.locator('#feedback-copy-details summary').click()
+                            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (width,theme,path,'modal')
+                            assert page.locator('#feedback-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1'), (width,theme,path)
+                            contrast = page.evaluate(SCAN)
+                            assert not contrast['failures'], (width,theme,path,kind,expanded,contrast['failures'])
+                            layouts.append([width,theme,path,kind,expanded]);contrasts.append(contrast['checks'])
+                            if width in [390,1440] and path == '/json-compare/':
+                                page.screenshot(path=str(OUT/f'feedback-{theme}-{width}-{kind}-{expanded}.png'))
                     page.keyboard.press('Escape')
         page.set_viewport_size({'width':568,'height':320})
         open_feedback(page)
@@ -197,6 +219,13 @@ try:
         test = delayed.new_page();test.goto(base+'/base64/')
         open_feedback(test);test.locator('#feedback-copy-email').click()
         expect(test.locator('#feedback-copy-email')).to_be_disabled()
+        choose_type(test,'feature')
+        expect(test.locator('#feedback-copy-email')).to_be_enabled()
+        test.evaluate('window.resolveFeedbackCopy()')
+        expect(test.locator('#feedback-copy-status')).to_have_text('')
+        assert '[ParseCove suggestion]' in test.locator('#feedback-template').input_value()
+        test.locator('#feedback-copy-email').click()
+        expect(test.locator('#feedback-copy-email')).to_be_disabled()
         test.keyboard.press('Escape');open_feedback(test)
         expect(test.locator('#feedback-copy-email')).to_be_enabled()
         assert test.evaluate('window.pendingFeedbackText') == EMAIL
@@ -228,6 +257,6 @@ finally:
     server.shutdown();server.server_close()
 
 assert not errors and not external and not uploads, (errors,external,uploads)
-result = {'pages_with_feedback':len(pages),'email_drafts_checked':drafts,'recipient':EMAIL,'responsive_theme_layouts':len(layouts),'contrast_checks':sum(contrasts),'actual_clipboard_payloads_verified':True,'missing_and_denied_clipboard_fallback':True,'stale_copy_completion_ignored':True,'input_and_file_state_preserved':True,'keyboard_and_focus_restoration':True,'no_js_and_failed_module_fallback':True,'independent_of_converter_module':True,'no_email_sent':True,'page_errors':errors,'external_requests':external,'uploads':uploads}
+result = {'pages_with_feedback':len(pages),'email_drafts_checked':drafts,'recipient':EMAIL,'responsive_theme_layouts':len(layouts),'contrast_checks':sum(contrasts),'selected_type_matches_mail_gmail_and_clipboard':True,'actual_clipboard_payloads_verified':True,'missing_and_denied_clipboard_fallback':True,'stale_copy_completion_ignored_after_type_change_or_close':True,'input_and_file_state_preserved':True,'keyboard_and_focus_restoration':True,'no_js_and_failed_module_fallback':True,'independent_of_converter_module':True,'no_email_sent':True,'page_errors':errors,'external_requests':external,'uploads':uploads}
 (OUT/'browser-report.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))
