@@ -1,9 +1,9 @@
 {
-  "current": "2f8a503cd20e6d166eb9",
+  "current": "171433712a0122e4015c",
   "versions": [
-    "52f932fbe066d568345d",
     "47068b050b4c6784efc1",
-    "2f8a503cd20e6d166eb9"
+    "2f8a503cd20e6d166eb9",
+    "171433712a0122e4015c"
   ],
   "files": [
     "ad-slots.css",
@@ -84,6 +84,9 @@
     "json-schema-generator.js",
     "json-schema-issues.js",
     "json-schema-limits.js",
+    "json-schema-review-core.js",
+    "json-schema-review-ui.js",
+    "json-schema-samples.js",
     "json-schema-ui.js",
     "json-schema-worker.js",
     "json-value-model.js",

@@ -2,6 +2,12 @@
 
 A browser-local developer toolbox with 25 tools, 14 guides and 3 task collections across 46 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## Review generated schema drafts without losing authored rules
+
+`/json-to-json-schema/` keeps the verified generated result read-only and provides an explicit Edit a copy action. The separate editable draft supports known business assertions and an explicit string-format check setting. Current source JSON/JSONL samples can be checked against the complete edited root schema; root local refs are not moved under a wrapper. The sample report distinguishes pass/fail counts from unsupported, syntax, precision, timeout and cancellation states, with at most three issue previews per record and an 80K serialized issue budget. New-document checks explicitly select either the generated schema or edited draft, and exported check reports name the selected source.
+
+Source edits, file reads, new generation and cancelled/timed-out checks invalidate verdicts while retaining authored draft text. Reset edited copy and Clear all are explicit replacement actions. Edited-draft copies/downloads contain the current text and make no pass claim; sample-check reports are invalidated after source/schema/format changes. Drafts stay in page memory, outside URLs, storage, uploads and sharing metadata. Separate workers bound sample review to five seconds after loading. `tests/json-schema-review.test.mjs` checks constraints, root refs/dialects, formats/null/presence, 100 physical samples, precision and bounded reports. `python3 tests/json_schema_review.py` checks real workers, retention and selection, exports, cancellation/timeouts, stale file/worker guards, privacy and eight theme/layout combinations with advertising mocked.
+
 ## JSONPath task discovery and source-tree paths
 
 Search for JSONPath to reach `/json-minify/#jsonpath` directly; the data/text collection and the JSON document workspace also link to this task. Public deep links focus the query without executing it or transferring input. Source trees on both document routes offer separate Copy JSON Pointer and Copy JSONPath actions. Object keys use JSON-quoted bracket selectors, array positions use numeric indexes, and root expressions use `$`. Generated addresses respect the current query and source-location budgets; unavailable addresses disable their actions while complete source copying remains available.
