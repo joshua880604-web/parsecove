@@ -2,6 +2,12 @@
 
 A browser-local developer toolbox with 25 tools, 14 guides and 3 task collections across 46 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## Locate validation issues in source samples and schema rules
+
+The schema generator’s batch review and separate-document checks now list issue cards with explicit source-value/parent and schema-rule actions. JSONL sample locations retain original physical line identity and UTF-16 positions, accounting for CRLF and preceding Unicode. Missing fields select their existing parent, and local refs locate the actual schema rule. The original generated schema and edited copy remain separate navigation destinations. Selection opens the relevant section and does not change either source.
+
+Batch issue previews retain independent exact targets within the existing 80K serialized issue budget. Display-path clipping never creates navigation pointers; missing/oversized/omitted targets disable their actions. Ten retained issue previews are shown per page, with counts and validity unchanged. Source/schema/format changes invalidate locations, while snapshot guards also reject programmatic stale text without input events. Reports retain exact targets only when budget permits, without full documents. `tests/json-schema-locations.test.mjs` checks physical offsets, BOM/CRLF/Unicode, roots, refs, missing/additional properties and a clipped-path lookalike. `python3 tests/json_schema_locations.py` checks real selection ranges, the manual fix/recheck loop, generated/edited rule selection, pagination, keyboard focus, stale snapshots, safe rendering, privacy and eight theme/layout combinations with advertising mocked.
+
 ## Review generated schema drafts without losing authored rules
 
 `/json-to-json-schema/` keeps the verified generated result read-only and provides an explicit Edit a copy action. The separate editable draft supports known business assertions and an explicit string-format check setting. Current source JSON/JSONL samples can be checked against the complete edited root schema; root local refs are not moved under a wrapper. The sample report distinguishes pass/fail counts from unsupported, syntax, precision, timeout and cancellation states, with at most three issue previews per record and an 80K serialized issue budget. New-document checks explicitly select either the generated schema or edited draft, and exported check reports name the selected source.
