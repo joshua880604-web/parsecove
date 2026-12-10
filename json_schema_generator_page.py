@@ -28,6 +28,7 @@ REVIEW_SCHEMA='''{
 }'''
 
 def schema_generator_page(tool_head,copy,docs,extra_section,ad_slot,related):
+    """Render generation, editable-copy review and independent document checks together."""
     body=tool_head('json-to-json-schema','DATA FORMATS','JSON to JSON Schema generator','Turn JSON examples into a schema draft you can review. Inspect every array element, merge explicit JSONL samples, and verify all observed values before downloading. Your samples stay in this browser.')
     body+='''<nav class="topic-nav" aria-label="On this tool page"><strong>On this page</strong><a href="#schema-generator">Generate schema</a><a href="#sg-worked-case">Worked case</a><a href="#sg-review">Edit a copy</a><a href="#sg-test">Test another document</a><a href="#sg-scope">Features &amp; scope</a><a href="#sg-tutorial">Tutorial &amp; FAQ</a></nav>
 <section class="workbench schema-generator" id="schema-generator" aria-labelledby="sg-heading"><div id="sg-bench" aria-busy="false"><div class="bench-toolbar"><h2 id="sg-heading">Infer a schema from samples</h2><span class="quiet">Local · Draft 7 / 2020-12</span></div>
