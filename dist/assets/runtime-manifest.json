@@ -1,9 +1,9 @@
 {
-  "current": "47068b050b4c6784efc1",
+  "current": "2f8a503cd20e6d166eb9",
   "versions": [
-    "7332ef0c98539dab86e5",
     "52f932fbe066d568345d",
-    "47068b050b4c6784efc1"
+    "47068b050b4c6784efc1",
+    "2f8a503cd20e6d166eb9"
   ],
   "files": [
     "ad-slots.css",
@@ -101,6 +101,7 @@
     "jsonl-tool.js",
     "jsonpath-case.js",
     "jsonpath-core.js",
+    "jsonpath-limits.js",
     "jsonpath-ui.js",
     "new-tools.js",
     "regex-core.js",

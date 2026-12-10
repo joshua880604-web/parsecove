@@ -84,6 +84,7 @@ if(['html-encode-decode','url-encode-decode','uuid-generator'].includes(page)){c
 if(page==='css-clamp-generator'){const {initClampTool}=await import('./clamp-tool.js');initClampTool({$,text,showError,download});}
 if(['data-format-tools','css-tools','encoding-tools'].includes(page)){const {initCollection}=await import('./collections.js');initCollection();}
 if(['json-minify','json-compare'].includes(page)){const {initJsonWorkflow}=await import('./json-workflows.js');initJsonWorkflow(page,{$,$$,text,showError,modes,download});}
+if(page==='json-to-json-schema'){const {initSchemaGenerator}=await import('./json-schema-generator.js');initSchemaGenerator({$,text,showError,download});}
 if(page==='hex-to-rgba'){const {initRgbaTool}=await import('./rgba-tool.js');initRgbaTool({$,text,showError});}
 if(['guides/yaml-vs-json','guides/json-double-encoding'].includes(page)){const {initFormatGuide}=await import('./format-guides.js');await initFormatGuide(page,{$,text,showError});}
 const workflowGuideKinds={'guides/json-parse-errors':'parse','guides/csv-json-jsonl':'records','guides/url-encoding-query-parameters':'url'};

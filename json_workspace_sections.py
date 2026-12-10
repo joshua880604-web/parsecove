@@ -11,7 +11,7 @@ def case_loader(body,section,key,note,label='Load this example in the tool'):
 
 def minify_workspace(body):
     body=navigation(body,'<section class="workbench json-workbench">','JSON document workspace',[
-        ('json-input','input','Input'),('json-output-label','result','Result'),('jm-explorer','tree','Source tree'),('json-schema','','Schema validation'),('json-repair','','Repair preview'),('jsonpath','','JSONPath extraction'),('json-tree-case','','Exact-path worked example')])
+        ('json-input','input','Input'),('jsonpath','jsonpath','Query &amp; extract (JSONPath)'),('json-output-label','result','Result'),('jm-explorer','tree','Source tree'),('json-schema','','Schema validation'),('json-repair','','Repair preview'),('json-tree-case','','Exact-path worked example')])
     body=case_loader(body,'json-tree-case','tree','Replaces the JSON input with this public example and selects its exact source path.','Load and inspect this example')
     body=body.replace('id="json-output-label" for=','id="json-output-label" tabindex="-1" for=',1)
     return body.replace('id="json-error" class=','id="json-error" tabindex="-1" class=',1)

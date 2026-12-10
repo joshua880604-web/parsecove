@@ -3,8 +3,9 @@
 import {jsonDocument,numberIdentity} from './json-document.js';
 import {createJsonExplorerModel} from './json-explorer-core.js';
 import {requireUnicode} from './conversion-core.js';
+import {JSONPATH_LIMITS} from './jsonpath-limits.js';
 
-export const JSONPATH_LIMITS=Object.freeze({query:4096,segments:64,predicateDepth:16,predicates:64,matches:10000,work:1000000,output:3000000,preview:20000,visible:100});
+export {JSONPATH_LIMITS};
 const missing=Object.freeze({type:'missing'});
 
 class Parser{

@@ -126,7 +126,7 @@ try:
     assert set(page.evaluate('Object.keys(localStorage)'))<= {'parsecove.theme.v1'}
     context.close()
     nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':900});nojs.route('**/*',guard)
-    static=nojs.new_page();static.goto(base+'/json-minify/');expect(static.locator('#jp-run')).to_be_disabled();expect(static.locator('.jsonpath-case')).to_contain_text('9007199254740993')
+    static=nojs.new_page();static.goto(base+'/json-minify/');expect(static.locator('#jp-run')).to_be_disabled();expect(static.locator('.jsonpath-case')).to_have_count(3);expect(static.locator('.jsonpath-case').first).to_contain_text('9007199254740993')
     static.goto(base+'/jsonl-viewer/');expect(static.locator('#jf-scope')).to_be_disabled();expect(static.locator('#jf-scope')).to_have_value('all')
     nojs.close();browser.close()
 finally:

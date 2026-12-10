@@ -2,6 +2,12 @@
 
 A browser-local developer toolbox with 25 tools, 14 guides and 3 task collections across 46 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
 
+## JSONPath task discovery and source-tree paths
+
+Search for JSONPath to reach `/json-minify/#jsonpath` directly; the data/text collection and the JSON document workspace also link to this task. Public deep links focus the query without executing it or transferring input. Source trees on both document routes offer separate Copy JSON Pointer and Copy JSONPath actions. Object keys use JSON-quoted bracket selectors, array positions use numeric indexes, and root expressions use `$`. Generated addresses respect the current query and source-location budgets; unavailable addresses disable their actions while complete source copying remains available.
+
+On the JSON document route, Use in JSONPath stages the selected location and clears old matches without rewriting either source or formatting output. Execution remains explicit. Successful queries index the current source tree; selecting a match synchronizes its original tree value without stealing focus. Complete examples cover nested literal keys, scalar array filters and recursive field searches. This remains the existing documented query subset, not a new full-conformance claim. `tests/jsonpath-address.test.mjs` verifies per-node source/range round trips, escaping, primitive roots and boundaries. `python3 tests/jsonpath_tasks.py` checks real search/task navigation, clipboard fallback, exact source handoffs, source/report invalidation, local file races, comparison paths, privacy and eight theme/layout combinations with advertising mocked. No new indexable route is created.
+
 ## JSON to JSON Schema generator
 
 `/json-to-json-schema/` infers a Draft 7 or 2020-12 draft from one JSON document or up to 100 explicit JSONL samples. All observed array elements contribute; root arrays retain their meaning. Missing members and null remain distinct. Required fields default to none; the observed-field policy intersects presence across objects at each shape. Additional properties remain allowed. Formats, sample values, examples, enums, ranges and patterns are not inferred. A separate same-page document check exercises the current generated draft without replacing the samples. Links to the existing schema validator carry no data.

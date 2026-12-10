@@ -7,7 +7,19 @@ if(dialog&&typeof dialog.showModal==='function'){
  const copyStatus=dialog.querySelector('#feedback-copy-status');
  const template=dialog.querySelector('#feedback-template');
  const copyDetails=dialog.querySelector('#feedback-copy-details');
+ const types=[...dialog.querySelectorAll('[data-feedback-kind]')];
+ const data=JSON.parse(document.getElementById('feedback-page-data').textContent);
  function resetCopy(){copyRevision++;copyStatus.textContent='';for(const button of copyButtons)button.disabled=false;}
+ function selectKind(kind){
+  const selected=data[kind];if(!selected)return;
+  resetCopy();
+  for(const button of types)button.setAttribute('aria-pressed',String(button.dataset.feedbackKind===kind));
+  dialog.querySelector('#feedback-email-draft').href=selected.email;
+  dialog.querySelector('.feedback-gmail').href=selected.gmail;
+  template.value=selected.template;
+  dialog.querySelector('#feedback-kind-note').textContent=selected.note;
+ }
+ for(const button of types){button.disabled=false;button.addEventListener('click',()=>selectKind(button.dataset.feedbackKind));}
  for(const button of copyButtons){
   button.hidden=false;
   button.addEventListener('click',async()=>{
@@ -37,7 +49,7 @@ if(dialog&&typeof dialog.showModal==='function'){
     dialog.showModal();
    }catch{return;} // Keep the ordinary email link usable if the dialog cannot open.
    event.preventDefault();
-   resetCopy();copyDetails.open=false;
+   selectKind('bug');copyDetails.open=false;
    opener=trigger;
    document.body.classList.add('feedback-open');
    dialog.querySelector('[data-feedback-kind="bug"]').focus({preventScroll:true});

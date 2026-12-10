@@ -26,10 +26,10 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
  function initMinify(){
   let mode='minify',result=null,revision=0;
   const input=$('#json-input'),output=$('#json-output'),copy=$('[data-copy="json-output"]');
-  const pathQuery=createJsonPathUI({$,$$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
+  const pathQuery=createJsonPathUI({$,$$,text,showError,download,input,onDocument(document,raw){explorer.setDocument(document,raw);},onInspect(match){explorer.reveal(match.pointer);},onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
   const repair=createJsonRepairUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');},onAdopt(value){adopt(value);},onCheckSchema(value){adopt(value);revealWorkspace($('#jschema-input'));schemaValidator.check();}});
   const schemaValidator=createJsonSchemaUI({$,text,showError,download,input,onExample(value){changed();input.value=value;text('#json-file-note','');run();}});
-  const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
+  const explorer=createJsonExplorer($('[data-json-explorer="jm"]'),{input,onQuery(expression){if(!pathQuery.stage(expression))return false;revealWorkspace($('#jp-query'));return true;},onLocate(range){$('#json-selection-note').hidden=false;text('#json-selection-note',`Selected original value at line ${range.line}, column ${range.column} (UTF-16 positions).`);}});
   function adopt(value){changed();input.value=value;text('#json-file-note','');run();}
   function reset(){schemaValidator.invalidate();explorer.clear();pathQuery.clear();repair.invalidate();$('#json-selection-note').hidden=true;result=null;output.value='';copy.disabled=true;$('#json-download').disabled=true;showError('#json-error',null);text('#json-status','Run the selected action to see a new result.');for(const id of ['#json-input-bytes','#json-output-bytes','#json-savings'])text(id,'—');}
   function changed(){revision++;$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);schemaValidator.setBusy(false);reset();}
@@ -63,12 +63,14 @@ export function initJsonWorkflow(page,{$,$$,text,showError,modes,download}){
    }catch(e){if(ticket===revision){text('#json-file-note','');showError('#json-error',e);text('#json-status','No result. Check the local file.');}}
    finally{if(ticket===revision){$('#json-run').disabled=false;pathQuery.setBusy(false);repair.setBusy(false);schemaValidator.setBusy(false);}if($('#json-file').files[0]===file)$('#json-file').value='';}
   };
-  bindWorkspace({$$,jumps:{input:()=>input,result:()=>$('#json-output-label'),tree:()=>$('[data-json-explorer="jm"] summary')},examples:{tree:()=>{
+  bindWorkspace({$$,jumps:{input:()=>input,result:()=>$('#json-output-label'),tree:()=>$('[data-json-explorer="jm"] summary'),jsonpath:()=>$('#jp-query')},examples:{tree:()=>{
    $('#json-explorer-example').click();
    if(result){explorer.reveal(JSON_EXPLORER_CASE.pointer);revealWorkspace($('#jm-pointer'));}
    else revealWorkspace($('#json-error'));
   }}});
-  labels();run();
+  function queryFragment(){if(location.hash==='#jsonpath')revealWorkspace($('#jp-query'));}
+  window.addEventListener('hashchange',queryFragment);
+  labels();run();queryFragment();
  }
  function initCompare(){
   let result=null;const tickets={left:0,right:0},pending={left:false,right:false};
