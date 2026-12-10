@@ -2,6 +2,7 @@ import {jsonDocument,numberIdentity} from './json-document.js';
 import {validateJsonSchema,SCHEMA_LIMITS} from './json-schema-core.js';
 import {pointerSegment} from './json-pointer.js';
 import {GENERATOR_LIMITS} from './json-schema-generator-limits.js';
+import {schemaSamples} from './json-schema-samples.js';
 
 export {GENERATOR_LIMITS};
 const uris={draft7:'http://json-schema.org/draft-07/schema#','2020-12':'https://json-schema.org/draft/2020-12/schema'};
@@ -13,15 +14,8 @@ function failure(message,extra={}){throw Object.assign(Error(message),extra);}
 export function generateJsonSchema(raw,{mode='json',dialect='2020-12',required='none'}={}){
  const report={state:'unavailable',samples:0,validatedSamples:0,dialect,mode,required,formatsInferred:false,examplesIncluded:false,additionalPropertiesConstrained:false};
  try{
-  if(typeof raw!=='string'||raw.length>GENERATOR_LIMITS.input)failure('Input is limited to 900,000 UTF-16 code units.');
   if(!['json','jsonl'].includes(mode)||!Object.hasOwn(uris,dialect)||!['none','observed'].includes(required))failure('Choose JSON or JSONL, a supported draft and an explicit required-field policy.');
-  if(raw.charCodeAt(0)===0xfeff)failure('Remove the leading BOM before generating a schema.');
-  let sources=[{text:raw,line:1}];
-  if(mode==='jsonl'){
-   const lines=raw.split('\n');if(lines.at(-1)==='')lines.pop();
-   if(!lines.length||lines.length>GENERATOR_LIMITS.samples)failure('JSONL accepts 1–100 samples, one complete JSON value per physical line.');
-   sources=lines.map((line,i)=>{const text=line.endsWith('\r')?line.slice(0,-1):line;if(!text.trim())failure(`JSONL line ${i+1} is blank. Remove blank records.`,{line:i+1});return {text,line:i+1};});
-  }
+  const sources=schemaSamples(raw,mode);
   const root=state();let visited=0;
   function observe(target,node,document,depth=0,path=''){
    if(++visited>GENERATOR_LIMITS.nodes)failure('Samples exceed 50,000 total values and fields.');
