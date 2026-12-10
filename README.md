@@ -1,6 +1,14 @@
 # ParseCove
 
-A browser-local developer toolbox with 24 tools, 14 guides and 3 task collections across 45 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
+A browser-local developer toolbox with 25 tools, 14 guides and 3 task collections across 46 indexable pages. Try it at [parsecove.com](https://parsecove.com/).
+
+## JSON to JSON Schema generator
+
+`/json-to-json-schema/` infers a Draft 7 or 2020-12 draft from one JSON document or up to 100 explicit JSONL samples. All observed array elements contribute; root arrays retain their meaning. Missing members and null remain distinct. Required fields default to none; the observed-field policy intersects presence across objects at each shape. Additional properties remain allowed. Formats, sample values, examples, enums, ranges and patterns are not inferred. A separate same-page document check exercises the current generated draft without replacing the samples. Links to the existing schema validator carry no data.
+
+Generation uses strict source ASTs and the existing Ajv validator inside disposable module workers. A temporary array wrapper verifies every supported root with one compilation; nothing is published unless the whole check passes. Current numeric decimal-identity preflight, compiler-scope exclusions and schema budgets apply. Inputs allow 900K UTF-16 code units, 2MB local files, 16 nested value levels and 50K aggregate values/fields; generated schemas allow 128K code units and 5K values/fields. Generation has a five-second deadline after loading and separate checks have three seconds. Editing samples/options, cancelled jobs, failed workers and superseded file reads cannot restore old exports. Inputs/results stay in memory, outside sharing, storage and request payloads.
+
+`tests/json-schema-generator.test.mjs` checks inference against independent holdout values, required/null semantics, both drafts, strict rejection, precision, prototype-like keys and resource limits. `python3 tests/json_schema_generator.py` checks actual workers, files, clipboard/downloads, new-document checks, failure/cancel/edit invalidation, private-data isolation, keyboard operation, eight theme/layout combinations and readable static content, with advertising mocked. The site now has 25 tools and 46 indexable routes.
 
 ## JSON task navigation and local JSON Schema checks
 

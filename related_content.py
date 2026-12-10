@@ -11,7 +11,8 @@ RELATED={
  'hex-to-rgb':['hex-to-rgba','px-to-rem','rem-to-px'],
  'hex-to-rgba':['hex-to-rgb','px-to-rem','rem-to-px'],
  'json-unescape':['guides/json-double-encoding','guides/json-parse-errors','json-minify','html-encode-decode'],
- 'json-minify':['json-compare','json-unescape','jsonl-viewer','guides/json-parse-errors'],
+ 'json-minify':['json-to-json-schema','json-compare','json-unescape','jsonl-viewer','guides/json-parse-errors'],
+ 'json-to-json-schema':['json-minify','jsonl-viewer','json-compare','guides/json-parse-errors'],
  'json-compare':['guides/compare-json-files','json-minify','guides/json-parse-errors','yaml-to-json'],
  'hex-to-text':['text-to-binary','base64url-decode','base64','guides/fix-invalid-base64'],
  'text-to-binary':['guides/utf8-bytes-characters','hex-to-text','base64url-decode','guides/fix-invalid-base64'],
@@ -26,7 +27,7 @@ RELATED={
  'uuid-generator':['csv-to-json','json-minify','json-compare'],
 }
 TOOL_GROUPS=[
- ('Data & text',['yaml-to-json','csv-to-json','jsonl-viewer','json-minify','json-compare','json-unescape','remove-duplicate-lines','regex-tester','uuid-generator'],'Work with configuration, records, text lists, patterns and test IDs.'),
+ ('Data & text',['yaml-to-json','csv-to-json','jsonl-viewer','json-minify','json-to-json-schema','json-compare','json-unescape','remove-duplicate-lines','regex-tester','uuid-generator'],'Work with configuration, records, text lists, patterns and test IDs.'),
  ('Encoding, URLs & images',['base64','base64url-decode','html-encode-decode','url-encode-decode','url-parser','hex-to-text','text-to-binary','base64-to-image','image-to-base64'],'Inspect URL structure, text encoding, bytes and image representations.'),
  ('CSS & layout',['px-to-rem','rem-to-px','css-clamp-generator','hex-to-rgb','hex-to-rgba'],'Choose units, fluid type, color channels and opacity for your page.'),
  ('Time & dates',['unix-timestamp-converter'],'Check timestamp units and convert explicit dates.'),

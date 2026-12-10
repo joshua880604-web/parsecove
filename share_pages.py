@@ -37,6 +37,7 @@ ART_EXAMPLES = {
     'yaml-to-json': ['id: "001"  /  {"id":"001"}', 'Keep supported values and explicit types.'],
     'csv-to-json': ['id,name  /  001,Ada', '{"id":"001","name":"Ada"}'],
     'json-minify': ['{ "id": "001" }  /  {"id":"001"}', 'Format, minify and validate one document.'],
+    'json-to-json-schema': ['{"id":"001"}  ->  id: string', 'Infer from samples. Verify the draft.'],
     'json-compare': ['{"id":"001"}  /  {"id":"002"}', 'Compare values by their paths.'],
     'css-clamp-generator': ['clamp(1rem, 0.5rem + 2vw, 2rem)', 'Choose your root and viewport endpoints.'],
     'html-encode-decode': ['A&B  /  A&amp;B', 'Choose the HTML text or attribute context.'],

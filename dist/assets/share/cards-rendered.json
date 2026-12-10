@@ -203,6 +203,13 @@
     "height": 630
   },
   {
+    "key": "json-to-json-schema",
+    "source_sha256": "6ec9e6ec62dd3db86fe10f72c3e5a5661c7f7b15357a3ca0ff64f5ede887525f",
+    "png_sha256": "54e6f46e825acc9373ec0afbf0182b8df3a2386c71d79a53f90ccf3e4b058184",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "key": "json-unescape",
     "source_sha256": "1fcf3c24cd1a2a8763d8d648519611302d31f6131665951640ece45de39eb641",
     "png_sha256": "1bf4dbef5e299af55c610cd7909019436cebd1c7fcdb1f346e90708a27a75a59",

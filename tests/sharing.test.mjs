@@ -20,8 +20,8 @@ const pages=docs.flatMap(({text})=>{
  const match=text.match(/<script type="application\/json" id="share-page-data">([\s\S]*?)<\/script>/);
  return match?[JSON.parse(match[1])]:[];
 });
-test('all 24 tools and 14 guides share only their canonical page or one of 26 listed public examples',()=>{
- assert.equal(pages.length,38);assert.equal(pages.filter(p=>p.kind==='tool').length,24);
+test('all 25 tools and 14 guides share only their canonical page or one of 26 listed public examples',()=>{
+ assert.equal(pages.length,39);assert.equal(pages.filter(p=>p.kind==='tool').length,25);
  assert.equal(pages.filter(p=>p.kind==='guide').length,14);
  let examples=0;
  for(const page of pages){
@@ -88,12 +88,12 @@ test('every indexable page has matching PNG Open Graph and large-card metadata',
   const png=await readFile(new URL('.'+url.pathname,root));
   assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
  }
- assert.equal(count,45);
+ assert.equal(count,46);
 });
-test('all 42 committed public PNGs match their generated artwork sources',async()=>{
+test('all 43 committed public PNGs match their generated artwork sources',async()=>{
  const manifest=JSON.parse(await readFile(new URL('assets/share/cards-manifest.json',root),'utf8'));
  const rendered=JSON.parse(await readFile(new URL('assets/share/cards-rendered.json',root),'utf8'));
- assert.equal(manifest.length,42);assert.equal(rendered.length,42);
+ assert.equal(manifest.length,43);assert.equal(rendered.length,43);
  for(const row of manifest){
   const source=await readFile(new URL('assets/share/'+row.source,root));
   const png=await readFile(new URL('assets/share/'+row.png,root));

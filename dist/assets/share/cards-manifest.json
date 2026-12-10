@@ -435,6 +435,21 @@
     "height": 630
   },
   {
+    "key": "json-to-json-schema",
+    "title": "JSON to JSON Schema Generator — JSON & JSONL Samples",
+    "category": "Data formats",
+    "display_url": "parsecove.com/json-to-json-schema/",
+    "examples": [
+      "{\"id\":\"001\"}  ->  id: string",
+      "Infer from samples. Verify the draft."
+    ],
+    "source": "sources/json-to-json-schema.svg",
+    "png": "cards/json-to-json-schema.png",
+    "source_sha256": "6ec9e6ec62dd3db86fe10f72c3e5a5661c7f7b15357a3ca0ff64f5ede887525f",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "key": "json-unescape",
     "title": "JSON Unescape & Escape — Quotes, Unicode and Newlines",
     "category": "Encoding",
