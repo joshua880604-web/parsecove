@@ -1,6 +1,9 @@
 import {GENERATOR_LIMITS} from './json-schema-generator-limits.js';
 import {decodeFile} from './data-common.js';
 import {createSchemaReviewUI} from './json-schema-review-ui.js';
+import {jsonSchemaLocation} from './json-schema-locations.js';
+import {renderSchemaIssueLocations} from './json-schema-location-ui.js';
+import {revealWorkspace} from './workspace-navigation.js';
 
 const examples={
  array:{mode:'json',required:'observed',raw:'[\n  {"id":"001","name":"Ada","note":null},\n  {"id":"002","note":"Ready"}\n]'},
@@ -9,7 +12,7 @@ const examples={
 };
 export function initSchemaGenerator({$,text,showError,download}){
  const input=$('#sg-input'),output=$('#sg-output'),trial=$('#sg-trial-input');
- let revision=0,job=null,fileBusy=false,published=null,trialReport=null;
+ let revision=0,job=null,fileBusy=false,published=null,trialReport=null,trialSnapshot=null;
  const review=createSchemaReviewUI({$,text,showError,download,readSamples:()=>({raw:input.value,mode:$('#sg-mode').value}),onChange({copied}){if(job?.action==='check'){revision++;stop();}if(copied)$('#sg-trial-schema').value='edited';clearTrial();}});
  function options(){return {mode:$('#sg-mode').value,dialect:$('#sg-dialect').value,required:$('#sg-required').value};}
  function candidate(){return $('#sg-trial-schema').value==='edited'?review.candidate():published?{schema:published.output,dialect:published.report.dialect,formats:false,source:'generated'}:null;}
@@ -23,13 +26,26 @@ export function initSchemaGenerator({$,text,showError,download}){
   $('#sg-trial-download').disabled=!trialReport;$('#sg-bench').setAttribute('aria-busy',String(!!job||fileBusy));
   review.setGenerated(published?.output??null);review.setSourceBusy(fileBusy||job?.action==='generate');
  }
- function clearTrial(){trialReport=null;const name=$('#sg-trial-schema').value==='edited'?'edited draft':'generated schema';text('#sg-trial-status',candidate()?`Check a separate document against the selected ${name}.`:`No current ${name}. Generate a schema or select an available edited draft.`);text('#sg-trial-issues','');controls();}
+ function clearTrial(){trialReport=null;trialSnapshot=null;const name=$('#sg-trial-schema').value==='edited'?'edited draft':'generated schema';text('#sg-trial-status',candidate()?`Check a separate document against the selected ${name}.`:`No current ${name}. Generate a schema or select an available edited draft.`);text('#sg-trial-issues','');text('#sg-trial-selection','');controls();}
+ function trialCurrent(){
+  const selected=candidate(),schemaEditor=trialSnapshot?.source==='edited'?$('#sg-review-schema'):output;
+  if(!trialSnapshot||!selected||trial.value!==trialSnapshot.raw||selected.source!==trialSnapshot.source||selected.schema!==trialSnapshot.schema||selected.formats!==trialSnapshot.formats||schemaEditor.value!==trialSnapshot.schema){clearTrial();return false;}return true;
+ }
+ function locateTrial(kind,record,issue){
+  if(!trialCurrent())return;
+  try{
+   const field=kind==='instance'?trial:trialSnapshot.source==='edited'?$('#sg-review-schema'):output;
+   const range=jsonSchemaLocation(kind==='instance'?trialSnapshot.raw:trialSnapshot.schema,issue[kind+'Target']);
+   revealWorkspace(field);field.setSelectionRange(range.editorStart,range.editorEnd);field.scrollTop=Math.max(0,(range.line-3)*(parseFloat(getComputedStyle(field).lineHeight)||22));
+   text('#sg-trial-selection',`Selected ${kind==='instance'?'JSON value or parent':trialSnapshot.source==='edited'?'edited schema rule':'generated schema rule'} at line ${range.line}, column ${range.column}. Sources are unchanged.`);
+  }catch(error){text('#sg-trial-selection','Exact location unavailable: '+error.message);}
+ }
  function invalidate(){
   revision++;stop();fileBusy=false;published=null;output.value='';text('#sg-report','');review.invalidateSamples();clearTrial();showError('#sg-error',null);text('#sg-status','Generate a schema to review and verify the current samples.');text('#sg-file-note','');controls();
  }
  function fail(message,action){
   stop();if(action==='generate'){published=null;output.value='';text('#sg-report','');text('#sg-status','No verified schema is available.');}
-  else{trialReport=null;text('#sg-trial-status','No validity verdict is available.');text('#sg-trial-issues','');}
+  else{trialReport=null;trialSnapshot=null;text('#sg-trial-status','No validity verdict is available.');text('#sg-trial-issues','');text('#sg-trial-selection','');}
   showError('#sg-error',Error(message));controls();
  }
  function start(action){
@@ -55,8 +71,9 @@ export function initSchemaGenerator({$,text,showError,download}){
       text('#sg-status',`Verified against ${r.validatedSamples} of ${r.samples} ${r.mode==='jsonl'?'JSONL samples':'JSON documents'}. Draft ${r.dialect==='draft7'?'7':r.dialect}.`);
       text('#sg-report',`Required fields: ${r.required==='none'?'none inferred':'present in every observed object at each shape'}. All array elements inspected. Additional properties remain allowed. Formats, examples and business constraints are not inferred. Sample agreement does not prove a complete business contract.`);
      }else{
-      trialReport={...result,schemaSource:selectedSchema.source};const name=selectedSchema.source==='edited'?'edited draft':'generated schema';const verdict=result.valid===true?(selectedSchema.source==='edited'?'Valid against this edited draft.':'Valid against this generated schema.'):result.valid===false?`This document does not satisfy the ${name}.`:'No validity verdict: '+result.state.replaceAll('-',' ')+'.';
-      text('#sg-trial-status',verdict);text('#sg-trial-issues',result.issues.map(issue=>`${issue.instancePath===null?'Schema':issue.instancePath||'(root)'} · ${issue.keyword}: ${issue.message}`).join('\n'));
+      const selected=candidate();if(!selected||trial.value!==raw||selected.source!==selectedSchema.source||selected.schema!==selectedSchema.schema||selected.formats!==selectedSchema.formats){clearTrial();return;}
+      trialReport={...result,schemaSource:selectedSchema.source};trialSnapshot={raw,...selectedSchema};const name=selectedSchema.source==='edited'?'edited draft':'generated schema';const verdict=result.valid===true?(selectedSchema.source==='edited'?'Valid against this edited draft.':'Valid against this generated schema.'):result.valid===false?`This document does not satisfy the ${name}.`:'No validity verdict: '+result.state.replaceAll('-',' ')+'.';
+      text('#sg-trial-status',verdict);renderSchemaIssueLocations($('#sg-trial-issues'),[{sample:null,line:null,state:result.state,valid:result.valid,issues:result.issues}],locateTrial);
      }
      controls();
     }
@@ -78,6 +95,6 @@ export function initSchemaGenerator({$,text,showError,download}){
   finally{if(ticket===revision){fileBusy=false;controls();}if($('#sg-file').files[0]===file)$('#sg-file').value='';}
  };
  $('#sg-download').onclick=()=>{if(published)download(published.output,'parsecove-generated-schema.json','application/schema+json;charset=utf-8');};
- $('#sg-trial-download').onclick=()=>{if(trialReport)download(JSON.stringify(trialReport,null,2)+'\n','parsecove-schema-check.json','application/json;charset=utf-8');};
+ $('#sg-trial-download').onclick=()=>{if(trialReport&&trialCurrent())download(JSON.stringify(trialReport,null,2)+'\n','parsecove-schema-check.json','application/json;charset=utf-8');};
  invalidate();
 }

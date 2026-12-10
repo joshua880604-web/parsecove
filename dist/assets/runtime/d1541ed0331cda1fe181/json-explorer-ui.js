@@ -1,19 +1,22 @@
 import {createJsonExplorerModel,pointerInput,highlightedJson,EXPLORER_LIMITS} from './json-explorer-core.js';
 
-export function createJsonExplorer(section,{input,onLocate=()=>{}}){
+export function createJsonExplorer(section,{input,onLocate=()=>{},onQuery=null}){
  const $=key=>section.querySelector(`[data-je="${key}"]`);
  let model=null,selected=0,context=0,page=0,expanded=new Set(),visible=[];
  const message=value=>{$('status').textContent=value;};
  function error(value){$('error').hidden=!value;$('error').textContent=value?.message??'';}
  function current(){if(!model)return false;if(input.value!==model.original.replace(/\r\n?/g,'\n')){clear('Input changed. Run the tool again to browse its current values.');return false;}return true;}
  function clear(value='Validate the current documents to browse their source values.'){
-  model=null;visible=[];expanded.clear();$('tree').replaceChildren();$('matches').replaceChildren();$('source-code').replaceChildren();$('selected-path').textContent='No current value';$('location').textContent='';$('source-note').textContent='';$('context').textContent='No current tree';$('query').value='';$('pointer').value='';$('search-status').textContent='';$('page-label').textContent='';
+  model=null;visible=[];expanded.clear();$('tree').replaceChildren();$('matches').replaceChildren();$('source-code').replaceChildren();$('selected-path').textContent='No current value';$('jsonpath').value='';$('jsonpath-note').textContent='';$('location').textContent='';$('source-note').textContent='';$('context').textContent='No current tree';$('query').value='';$('pointer').value='';$('search-status').textContent='';$('page-label').textContent='';
   for(const control of section.querySelectorAll('button,input'))control.disabled=true;error(null);message(value);
  }
  function source(){
   const item=model.entry(selected),path=model.path(selected),range=model.range(selected),value=model.value(selected),highlight=highlightedJson(value);
   $('selected-path').textContent=path===null?'Path exceeds the 4,096-character navigation limit':path===''?'(root — empty JSON Pointer)':JSON.stringify(path);
   $('pointer').value=path===null?'':JSON.stringify(path);$('copy-path').disabled=path===null;
+  const expression=model.jsonPath(selected);$('jsonpath').value=expression??'';$('copy-jsonpath').disabled=expression===null;
+  if($('use-jsonpath'))$('use-jsonpath').disabled=expression===null||!onQuery;
+  $('jsonpath-note').textContent=expression===null?'This location exceeds the query or reported JSON Pointer limit of 4,096 UTF-16 code units, or 64 query segments. Complete source copying is still available.':'JSONPath uses quoted object keys and array indexes. Copying a path does not run a query or change the source.';
   $('location').textContent=`${item.node.type} · source line ${range.line}, column ${range.column} · UTF-16 offsets ${range.start}–${range.end} (end exclusive)`;
   $('source-code').replaceChildren();for(const part of highlight.segments){if(part.type==='space'||part.type==='plain')$('source-code').append(document.createTextNode(part.text));else{const span=document.createElement('span');span.className='je-'+part.type;span.textContent=part.text;$('source-code').append(span);}}
   $('source-note').textContent=`${highlight.clipped?'Source display is limited to 20,000 characters. ':''}${highlight.limited?'Only the first 2,000 tokens are colored. ':''}Copy source value retains the complete original value, including numeric spellings and string escapes.`;
@@ -51,9 +54,9 @@ export function createJsonExplorer(section,{input,onLocate=()=>{}}){
   if(!current())return;const range=model.range(selected);input.focus();input.setSelectionRange(range.editorStart,range.editorEnd);input.scrollTop=Math.max(0,(range.line-3)*parseFloat(getComputedStyle(input).lineHeight||'22'));input.scrollIntoView({block:'center'});onLocate(range,model.path(selected));message(`Selected source line ${range.line}, column ${range.column} in the input.`);
  }
  async function copy(kind){
-  if(!current())return;const snapshot=model,value=kind==='path'?model.path(selected):model.value(selected);if(value===null)return;
-  try{await navigator.clipboard.writeText(value);if(model===snapshot)message(kind==='path'?(value===''?'Copied the empty root JSON Pointer.':'Copied the literal JSON Pointer.'):'Copied the complete original source value.');}
-  catch{if(model===snapshot)message('Clipboard unavailable. Locate the value in the input and copy it manually.');}
+  if(!current())return;const snapshot=model,value=kind==='path'?model.path(selected):kind==='jsonpath'?model.jsonPath(selected):model.value(selected);if(value===null)return;
+  try{await navigator.clipboard.writeText(value);if(model===snapshot)message(kind==='path'?(value===''?'Copied the empty root JSON Pointer.':'Copied the literal JSON Pointer.'):kind==='jsonpath'?'Copied the JSONPath for this exact value.':'Copied the complete original source value.');}
+  catch{if(model===snapshot)message(kind==='jsonpath'?'Clipboard unavailable. Select the JSONPath field and copy it manually.':'Clipboard unavailable. Locate the value in the input and copy it manually.');}
  }
  function search(){
   if(!current())return;error(null);$('matches').replaceChildren();
@@ -70,6 +73,8 @@ export function createJsonExplorer(section,{input,onLocate=()=>{}}){
  $('collapse').onclick=()=>{if(current()){expanded.clear();render();}};
  $('prev').onclick=()=>{if(current()){page--;expanded.add(context);render();}};$('next').onclick=()=>{if(current()){page++;expanded.add(context);render();}};
  $('locate').onclick=locateInput;$('copy-path').onclick=()=>copy('path');$('copy-source').onclick=()=>copy('source');
+ $('copy-jsonpath').onclick=()=>copy('jsonpath');
+ if($('use-jsonpath'))$('use-jsonpath').onclick=()=>{if(!current()||!onQuery)return;const expression=model.jsonPath(selected);if(expression!==null&&onQuery(expression)!==false)message('Loaded this location in the JSONPath query field. Choose Run JSONPath to extract it.');};
  clear();
  return {
   clear,

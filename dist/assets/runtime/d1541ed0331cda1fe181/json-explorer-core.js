@@ -1,5 +1,6 @@
 import {parsePointer,resolvePointer,pointerSegment} from './json-pointer.js';
 import {createScanner,SyntaxKind} from './vendor/jsonc-parser.js';
+import {JSONPATH_LIMITS} from './jsonpath-limits.js';
 
 export const EXPLORER_LIMITS=Object.freeze({children:50,visible:500,matches:100,query:256,pointer:4096,sourcePreview:20000,highlightTokens:2000});
 function short(value,length=140){return value.length>length?value.slice(0,length).replace(/[\uD800-\uDBFF]$/,'')+'…':value;}
@@ -30,6 +31,17 @@ export function createJsonExplorerModel(document,original=document.source){
   for(let i=0;i<start;i++){if(original[i]==='\r'){if(original[i+1]==='\n'&&i+1<start)i++;line++;column=1;}else if(original[i]==='\n'){line++;column=1;}else column++;}
   return {start,end,line,column,editorStart:original.slice(0,start).replace(/\r\n?/g,'\n').length,editorEnd:original.slice(0,end).replace(/\r\n?/g,'\n').length};
  }
+ function jsonPath(id){
+  // This query engine also reports a bounded JSON Pointer for every match.
+  if(path(id)===null)return null;
+  const parts=[];let size=1,current=entry(id);
+  while(current.parent!==null){
+   if(parts.length===JSONPATH_LIMITS.segments||current.segment.length>JSONPATH_LIMITS.query)return null;
+   const parent=entries[current.parent],part=parent.node.type==='array'?'['+current.segment+']':'['+JSON.stringify(current.segment)+']';
+   size+=part.length;if(size>JSONPATH_LIMITS.query)return null;parts.push(part);current=parent;
+  }
+  return '$'+parts.reverse().join('');
+ }
  function search(query){
   if(typeof query!=='string'||query.length>EXPLORER_LIMITS.query)throw Error('Search is limited to 256 characters.');
   if(query==='')return {count:0,ids:[]};const term=query.toLowerCase(),ids=[];let count=0;
@@ -40,7 +52,7 @@ export function createJsonExplorerModel(document,original=document.source){
   return {count,ids};
  }
  return {
-  entries,entry,path,range,search,original,
+  entries,entry,path,jsonPath,range,search,original,
   resolve(pointer){const node=resolvePointer(document.root,parsePointer(pointer));if(!node)throw Error('That JSON Pointer was not found in this document.');return nodeIds.get(node);},
   value(id){const node=entry(id).node;return document.source.slice(node.offset,node.offset+node.length);},
   label(id){const item=entry(id);return item.parent===null?'(root)':item.key?short(JSON.stringify(item.segment),100):'['+item.segment+']';},
